@@ -1091,6 +1091,7 @@ job_finished_idle(gpointer data)
      * crow_window_job_done mira qué hay ahora, no lo que había al empezar */
     if (j->dest && j->created && !g_cancellable_is_cancelled(j->cancel))
         crow_window_job_done(j->parent, j->dest, j->created, j->shown);
+    crow_windows_files_changed();   /* las búsquedas no tienen monitor */
     jobs = g_list_remove(jobs, j);
     g_object_unref(j->parent);
     if (!jobs && crow_window_count() == 0)

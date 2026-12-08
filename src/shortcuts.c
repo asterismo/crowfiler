@@ -115,8 +115,8 @@ fill(GtkTreeStore *st, CrowWindow *w)
 
     sec = section(st, _("In the filter and the search"));
     row(st, &sec, _("Remove the filter"), _("Esc"));
-    row(st, &sec, _("Show the result in its folder"), _("Ctrl+Enter"));
-    row(st, &sec, _("Stop the search / close"), _("Esc"));
+    row(st, &sec, _("Stop the search (what was found stays)"), _("Esc"));
+    row(st, &sec, _("Search again"), _("F5"));
 }
 
 static GtkWidget *open_win;

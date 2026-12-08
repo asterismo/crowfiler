@@ -16,10 +16,7 @@
 
 #define BATCH 200
 
-#define LIST_ATTRS "standard::name,standard::display-name,standard::type," \
-                   "standard::is-hidden,standard::is-backup,standard::size," \
-                   "standard::fast-content-type,standard::is-symlink," \
-                   "standard::target-uri,time::modified"
+#define LIST_ATTRS CROW_LIST_ATTRS
 
 /* ---- datos de cada fila -------------------------------------------- */
 
@@ -73,10 +70,18 @@ use_thumbs(CrowTab *t)
 }
 
 /* La miniatura ya dibujada al tamaño actual, si está en memoria. */
+/* El archivo de una fila. En una carpeta, el nombre; en una búsqueda, la
+ * ruta relativa a donde se buscó ("Fotos/2024/luna.jpg"). */
+GFile *
+tab_file(CrowTab *t, const char *name)
+{
+    return t->find ? g_file_resolve_relative_path(t->dir, name) : g_file_get_child(t->dir, name);
+}
+
 static GdkPixbuf *
 cached_thumb(CrowTab *t, const char *name, gint64 mtime)
 {
-    GFile     *f = g_file_get_child(t->dir, name);
+    GFile     *f = tab_file(t, name);
     char      *uri = g_file_get_uri(f);
     gboolean   large = prefs.icon_size > 128;
     GdkPixbuf *p = thumbs_lookup(uri, mtime, large), *res = NULL;
@@ -133,6 +138,7 @@ set_row_full(CrowTab *t, GtkTreeIter *it, GFileInfo *info, gboolean is_new)
         static int cols[N_COLS] = {
             COL_ICON, COL_NAME, COL_FILENAME, COL_COLLATE, COL_IS_DIR, COL_HIDDEN, COL_SIZE,
             COL_SIZE_STR, COL_TYPE, COL_TYPE_STR, COL_MTIME, COL_MTIME_STR, COL_GICON, COL_THUMB,
+            COL_FOLDER,
         };
         GValue v[N_COLS];
         int    i;
@@ -154,6 +160,12 @@ set_row_full(CrowTab *t, GtkTreeIter *it, GFileInfo *info, gboolean is_new)
         g_value_init(&v[11], G_TYPE_STRING);    g_value_set_static_string(&v[11], time_str);
         g_value_init(&v[12], G_TYPE_ICON);      g_value_set_object(&v[12], gicon);
         g_value_init(&v[13], G_TYPE_INT);       g_value_set_int(&v[13], tstate);
+        g_value_init(&v[14], G_TYPE_STRING);
+        if (t->find) {   /* la carpeta del resultado, relativa a donde se buscó */
+            char *d = g_path_get_dirname(name);
+            g_value_take_string(&v[14], g_str_equal(d, ".") ? g_strdup(".") : g_filename_display_name(d));
+            g_free(d);
+        }
         if (is_new)
             gtk_list_store_insert_with_valuesv(t->store, it, -1, cols, v, N_COLS);
         else
@@ -323,7 +335,7 @@ row_visible(GtkTreeModel *m, GtkTreeIter *it, gpointer data)
     gboolean hidden, ok;
     char    *name, *f;
 
-    if (!prefs.show_hidden) {
+    if (!prefs.show_hidden && !t->find) {   /* en una búsqueda lo decide la búsqueda */
         gtk_tree_model_get(m, it, COL_HIDDEN, &hidden, -1);
         if (hidden)
             return FALSE;
@@ -547,7 +559,7 @@ request_thumbs_idle(gpointer data)
                 gtk_list_store_set(t->store, it, COL_ICON, p, COL_THUMB, THUMB_OK, -1);
                 g_object_unref(p);
             } else {
-                GFile *f = g_file_get_child(t->dir, name);
+                GFile *f = tab_file(t, name);
                 gtk_list_store_set(t->store, it, COL_THUMB, THUMB_PENDING, -1);
                 thumbs_request(t->cancel, f, name, type, mtime, size,
                                prefs.icon_size > 128, on_thumb_done);
@@ -795,7 +807,8 @@ new_store(void)
                                           G_TYPE_BOOLEAN, G_TYPE_BOOLEAN,
                                           G_TYPE_INT64, G_TYPE_STRING,
                                           G_TYPE_STRING, G_TYPE_STRING,
-                                          G_TYPE_INT64, G_TYPE_STRING, G_TYPE_ICON, G_TYPE_INT);
+                                          G_TYPE_INT64, G_TYPE_STRING, G_TYPE_ICON, G_TYPE_INT,
+                                          G_TYPE_STRING);
     int i;
     for (i = 0; i < N_SORTS; i++)
         gtk_tree_sortable_set_sort_func(GTK_TREE_SORTABLE(st), i, cmp_rows, GINT_TO_POINTER(i), NULL);
@@ -867,6 +880,15 @@ load(CrowTab *t)
     g_object_set_data(G_OBJECT(t->cancel), "tab", t);
     set_loading(t, TRUE);
 
+    if (t->find) {   /* pestaña de búsqueda: sin monitor, los resultados llegan de find.c */
+        g_free(t->find_status);
+        t->find_status = g_strdup(_("searching…"));
+        find_start(t);
+        crow_window_tab_changed(t->win, t);
+        return;
+    }
+    g_free(t->find_status);
+    t->find_status = NULL;
     t->monitor = g_file_monitor_directory(t->dir, G_FILE_MONITOR_NONE, NULL, NULL);
     if (t->monitor)
         g_signal_connect(t->monitor, "changed", G_CALLBACK(monitor_changed), t);
@@ -882,6 +904,16 @@ load(CrowTab *t)
 void
 tab_go(CrowTab *t, GFile *dir, gboolean add_history)
 {
+    if (t->find) {   /* ir a una carpeta desde una búsqueda: vuelve a ser una pestaña común */
+        find_free(t->find);
+        t->find = NULL;
+        t->mode = N_VIEWS;   /* rehacer la vista, sin la columna Carpeta */
+        tab_set_view(t, prefs.view);
+        if (t->dir && g_file_equal(t->dir, dir)) {
+            load(t);
+            return;
+        }
+    }
     if (t->dir && g_file_equal(t->dir, dir)) {
         tab_reload(t);
         return;
@@ -910,7 +942,8 @@ tab_reload(CrowTab *t)
     GList *sel = tab_selected_files(t);
     if (sel) {
         g_free(t->select_after);
-        t->select_after = g_file_get_basename(sel->data);
+        t->select_after = t->find ? g_file_get_relative_path(t->dir, sel->data)
+                                  : g_file_get_basename(sel->data);
     }
     g_list_free_full(sel, g_object_unref);
     load(t);
@@ -955,8 +988,15 @@ tab_up(CrowTab *t)
 char *
 tab_title(CrowTab *t)
 {
-    char *path = g_file_get_path(t->dir);
-    char *res;
+    char *path, *res;
+
+    if (t->find) {
+        char *d = find_describe(t->find);
+        res = g_strdup_printf(_("Search: %s"), d);
+        g_free(d);
+        return res;
+    }
+    path = g_file_get_path(t->dir);
 
     if (path && g_str_equal(path, "/"))
         res = g_strdup("/");
@@ -997,7 +1037,7 @@ tab_selected_files(CrowTab *t)
         char       *name;
         if (gtk_tree_model_get_iter(t->filter, &it, l->data)) {
             gtk_tree_model_get(t->filter, &it, COL_FILENAME, &name, -1);
-            res = g_list_prepend(res, g_file_get_child(t->dir, name));
+            res = g_list_prepend(res, tab_file(t, name));
             g_free(name);
         }
     }
@@ -1282,7 +1322,7 @@ on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
     if (gtk_tree_model_get_iter(t->filter, &it, p)) {
         gtk_tree_model_get(t->filter, &it, COL_IS_DIR, &is_dir, COL_FILENAME, &name, -1);
         if (is_dir) {
-            GFile *f = g_file_get_child(t->dir, name);
+            GFile *f = tab_file(t, name);
             crow_window_add_tab(t->win, f, FALSE);
             g_object_unref(f);
         }
@@ -1357,6 +1397,19 @@ make_treeview(CrowTab *t)
         g_signal_connect(c, "notify::width", G_CALLBACK(on_col_width), NULL);
         gtk_tree_view_append_column(GTK_TREE_VIEW(tv), c);
         t->cols[i] = c;
+    }
+    if (t->find) {   /* búsqueda: en qué carpeta está cada resultado */
+        c = gtk_tree_view_column_new();
+        gtk_tree_view_column_set_title(c, _("Folder"));
+        r = gtk_cell_renderer_text_new();
+        g_object_set(r, "ellipsize", PANGO_ELLIPSIZE_MIDDLE,
+                     "ypad", prefs.density == 0 ? 0 : prefs.density == 1 ? 1 : 4, NULL);
+        gtk_tree_view_column_pack_start(c, r, TRUE);
+        gtk_tree_view_column_add_attribute(c, r, "text", COL_FOLDER);
+        gtk_tree_view_column_set_resizable(c, TRUE);
+        gtk_tree_view_column_set_sizing(c, GTK_TREE_VIEW_COLUMN_FIXED);
+        gtk_tree_view_column_set_fixed_width(c, 260);
+        gtk_tree_view_insert_column(GTK_TREE_VIEW(tv), c, 1);
     }
     /* filas de alto fijo: mucho más rápido con miles de archivos */
     gtk_tree_view_set_fixed_height_mode(GTK_TREE_VIEW(tv), TRUE);
@@ -1469,7 +1522,8 @@ tab_set_view(CrowTab *t, ViewMode mode)
     gtk_widget_show(t->iconview ? t->iconview : t->treeview);
 
     if (sel) {   /* la selección pasa de una vista a la otra */
-        char *name = g_file_get_basename(sel->data);
+        char *name = t->find ? g_file_get_relative_path(t->dir, sel->data)
+                             : g_file_get_basename(sel->data);
         select_name(t, name);
         g_free(name);
         g_list_free_full(sel, g_object_unref);
@@ -1480,8 +1534,23 @@ tab_set_view(CrowTab *t, ViewMode mode)
 
 /* ---- crear y destruir ----------------------------------------------- */
 
+static CrowTab *tab_new_full(CrowWindow *w, GFile *dir, CrowFind *find);
+
 CrowTab *
 tab_new(CrowWindow *w, GFile *dir)
+{
+    return tab_new_full(w, dir, NULL);
+}
+
+/* Pestaña de resultados: vista detallada, con la columna Carpeta. */
+CrowTab *
+tab_new_search(CrowWindow *w, CrowFind *find)
+{
+    return tab_new_full(w, find->root, find);
+}
+
+static CrowTab *
+tab_new_full(CrowWindow *w, GFile *dir, CrowFind *find)
 {
     CrowTab   *t = g_new0(CrowTab, 1);
     GtkWidget *content;
@@ -1527,9 +1596,111 @@ tab_new(CrowWindow *w, GFile *dir)
     gtk_box_pack_start(GTK_BOX(t->label_box), t->label, TRUE, TRUE, 0);
 
     t->mode = N_VIEWS;   /* todavía ninguna */
-    tab_set_view(t, prefs.view);
-    tab_go(t, dir, FALSE);
+    if (find) {
+        t->find = find;
+        t->dir = g_object_ref(find->root);
+        tab_set_view(t, VIEW_DETAILS);
+        load(t);
+    } else {
+        tab_set_view(t, prefs.view);
+        tab_go(t, dir, FALSE);
+    }
     return t;
+}
+
+/* Otra búsqueda en la misma pestaña (Ctrl+Mayús+F desde una búsqueda). */
+void
+tab_set_search(CrowTab *t, CrowFind *find)
+{
+    if (t->find)
+        find_free(t->find);
+    t->find = find;
+    if (!g_file_equal(t->dir, find->root)) {
+        t->back = g_list_prepend(t->back, g_object_ref(t->dir));
+        g_object_unref(t->dir);
+        t->dir = g_object_ref(find->root);
+    }
+    if (t->filter_raw)
+        tab_set_filter(t, NULL);
+    t->mode = N_VIEWS;   /* rehacer la detallada: la columna Carpeta */
+    tab_set_view(t, VIEW_DETAILS);
+    load(t);
+}
+
+/* Llegan resultados de find.c (en el hilo principal). infos: GFileInfo
+ * con el nombre cambiado por la ruta relativa. */
+void
+tab_find_results(CrowTab *t, GList *infos, const char *status, gboolean done)
+{
+    GList *l;
+    for (l = infos; l; l = l->next)
+        upsert(t, l->data);
+    g_free(t->find_status);
+    t->find_status = g_strdup(status);
+    if (done)
+        finish_loading(t);
+    else
+        crow_window_update_status(t->win);
+}
+
+/* Esc: detener la búsqueda; queda lo encontrado hasta ahí. */
+void
+tab_find_stop(CrowTab *t)
+{
+    if (!t->find || !t->loading)
+        return;
+    stop_listing(t);
+    g_free(t->find_status);
+    t->find_status = g_strdup(_("stopped"));
+    finish_loading(t);
+}
+
+/* Después de borrar, mover o mandar a la papelera: los resultados que ya
+ * no existen se van de la lista (una búsqueda no tiene monitor). */
+void
+tab_find_prune(CrowTab *t)
+{
+    GHashTableIter hi;
+    gpointer       key, val;
+    GPtrArray     *gone;
+    guint          i;
+
+    if (!t->find)
+        return;
+    gone = g_ptr_array_new_with_free_func(g_free);
+    g_hash_table_iter_init(&hi, t->rows);
+    while (g_hash_table_iter_next(&hi, &key, &val)) {
+        GFile *f = tab_file(t, key);
+        if (!g_file_query_exists(f, NULL))
+            g_ptr_array_add(gone, g_strdup(key));
+        g_object_unref(f);
+    }
+    for (i = 0; i < gone->len; i++)
+        remove_name(t, g_ptr_array_index(gone, i));
+    g_ptr_array_free(gone, TRUE);
+    crow_window_update_status(t->win);
+}
+
+/* Renombrado desde la búsqueda: la fila vieja se va y entra la nueva. */
+void
+tab_find_renamed(CrowTab *t, GFile *old, GFile *now)
+{
+    char      *rel_old = g_file_get_relative_path(t->dir, old);
+    char      *rel_new = g_file_get_relative_path(t->dir, now);
+    GFileInfo *info;
+
+    if (rel_old)
+        remove_name(t, rel_old);
+    info = rel_new ? g_file_query_info(now, LIST_ATTRS, G_FILE_QUERY_INFO_NONE, NULL, NULL) : NULL;
+    if (info) {
+        g_file_info_set_name(info, rel_new);
+        upsert(t, info);
+        select_name(t, rel_new);
+        g_object_unref(info);
+    }
+    g_free(rel_old);
+    g_free(rel_new);
+    crow_window_update_status(t->win);
 }
 
 void
@@ -1539,6 +1710,9 @@ tab_free(CrowTab *t)
         g_source_remove(t->thumb_idle);
     if (t->attach_id)
         g_source_remove(t->attach_id);
+    if (t->find)
+        find_free(t->find);
+    g_free(t->find_status);
     g_signal_handlers_disconnect_by_data(t->vadj, t);
     g_object_unref(t->vadj);
     stop_listing(t);

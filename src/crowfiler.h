@@ -61,6 +61,7 @@ enum {
     COL_MTIME_STR,
     COL_GICON,       /* GIcon, para volver a dibujar al cambiar el tamaño */
     COL_THUMB,       /* THUMB_NONE, _PENDING, _OK o _FAILED */
+    COL_FOLDER,      /* en una búsqueda: la carpeta, relativa a donde se buscó */
     N_COLS
 };
 
@@ -82,6 +83,31 @@ struct _ThumbJob {
 
 typedef struct _CrowWindow CrowWindow;
 typedef struct _CrowTab    CrowTab;
+
+/* lo que se pide de cada archivo para una fila */
+#define CROW_LIST_ATTRS "standard::name,standard::display-name,standard::type," \
+                        "standard::is-hidden,standard::is-backup,standard::size," \
+                        "standard::fast-content-type,standard::is-symlink," \
+                        "standard::target-uri,time::modified"
+
+/* ---- buscar al estilo find (find.c) ----------------------------------- */
+typedef struct {
+    GFile   *root;        /* dónde se busca */
+    char    *name;        /* patrón del nombre: "*.pdf", "*.jpg; *.png", o una regex */
+    gboolean regex;       /* el patrón es una expresión regular */
+    gboolean match_case;  /* distinguir mayúsculas (y tildes) */
+    int      type;        /* 0 todo, 1 archivos, 2 carpetas */
+    int      size_op;     /* 0 cualquiera, 1 al menos, 2 como mucho */
+    double   size_val;
+    int      size_unit;   /* 0 bytes, 1 KB, 2 MB, 3 GB */
+    int      date_op;     /* 0 cualquiera, 1 en los últimos N días, 2 hace más de N días */
+    int      days;
+    char    *content;     /* texto que tiene que estar adentro (o NULL) */
+    gboolean subdirs;     /* entrar en las subcarpetas */
+    int      depth;       /* niveles como mucho (0: todos) */
+    gboolean hidden;      /* mirar también los ocultos */
+    gboolean same_fs;     /* no salir de este disco (como find -xdev) */
+} CrowFind;
 
 struct _CrowTab {
     CrowWindow   *win;
@@ -116,6 +142,8 @@ struct _CrowTab {
     guint      attach_id;           /* conectarlo igual si el listado tarda */
     char      *filter_raw;          /* lo escrito en "Filtrar" (Ctrl+F), o NULL */
     char      *filter_key;          /* lo mismo, en minúsculas y normalizado */
+    CrowFind  *find;                /* pestaña de resultados de una búsqueda, o NULL */
+    char      *find_status;         /* nota de la búsqueda: "buscando…", "detenida" */
 };
 
 struct _CrowWindow {
@@ -172,6 +200,8 @@ void prefs_save(void);
 /* ---- ventana (window.c) --------------------------------------------- */
 CrowWindow *crow_window_new(void);
 CrowTab    *crow_window_add_tab(CrowWindow *w, GFile *dir, gboolean switch_to);
+CrowTab    *crow_window_add_search(CrowWindow *w, CrowFind *find);
+void        crow_windows_files_changed(void);
 CrowTab    *crow_window_current_tab(CrowWindow *w);
 void        crow_window_close_tab(CrowWindow *w, CrowTab *t);
 void        crow_window_tab_changed(CrowWindow *w, CrowTab *t);  /* ubicación o contenido */
@@ -194,11 +224,22 @@ void     term_destroy(CrowWindow *w);
 void     term_open_external(GtkWindow *parent, GFile *dir);
 
 /* ---- buscar (search.c) y atajos (shortcuts.c) ------------------------ */
-void search_show(CrowWindow *w, GFile *dir, const char *text);
+void      find_dialog(CrowWindow *w);
+void      find_start(CrowTab *t);
+CrowFind *find_copy(const CrowFind *f);
+void      find_free(CrowFind *f);
+char     *find_describe(const CrowFind *f);
 void shortcuts_show(CrowWindow *w);
 
 /* ---- pestañas (tab.c) ----------------------------------------------- */
 CrowTab *tab_new(CrowWindow *w, GFile *dir);
+CrowTab *tab_new_search(CrowWindow *w, CrowFind *find);   /* se queda con find */
+void     tab_set_search(CrowTab *t, CrowFind *find);       /* idem */
+GFile   *tab_file(CrowTab *t, const char *name);   /* nombre de la fila -> archivo */
+void     tab_find_results(CrowTab *t, GList *infos, const char *status, gboolean done);
+void     tab_find_stop(CrowTab *t);
+void     tab_find_prune(CrowTab *t);
+void     tab_find_renamed(CrowTab *t, GFile *old, GFile *now);
 void     tab_free(CrowTab *t);
 void     tab_go(CrowTab *t, GFile *dir, gboolean add_history);
 void     tab_reload(CrowTab *t);

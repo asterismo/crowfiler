@@ -1,0 +1,408 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the crowfiler package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: crowfiler 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
+"POT-Creation-Date: 2026-12-07 21:42-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/main.c:23
+#, c-format
+msgid ""
+"Usage: %s [FOLDER ...]\n"
+"\n"
+"Opens each folder in its own tab (your home folder if none is given).\n"
+"A file opens its folder with the file selected.\n"
+msgstr ""
+
+#: src/window.c:78
+msgid "Close tab"
+msgstr ""
+
+#: src/window.c:157
+#, c-format
+msgid "Free: %s"
+msgstr ""
+
+#: src/window.c:196
+#, c-format
+msgid "%d item (%d hidden)"
+msgid_plural "%d items (%d hidden)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c:199
+#, c-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c:207
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c:210
+#, c-format
+msgid "%d selected (%s)"
+msgid_plural "%d selected (%s)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/window.c:494
+msgid ""
+"The crow remembers where it stashed every thing.\n"
+"A lightweight file manager in GTK2."
+msgstr ""
+
+#: src/window.c:498
+msgid "GNU General Public License, version 3 or later."
+msgstr ""
+
+#: src/window.c:504
+msgid "_File"
+msgstr ""
+
+#: src/window.c:505
+msgid "_Edit"
+msgstr ""
+
+#: src/window.c:506
+msgid "_View"
+msgstr ""
+
+#: src/window.c:507
+msgid "_Sort by"
+msgstr ""
+
+#: src/window.c:508
+msgid "_Go"
+msgstr ""
+
+#: src/window.c:509
+msgid "_Help"
+msgstr ""
+
+#: src/window.c:511
+msgid "New _Tab"
+msgstr ""
+
+#: src/window.c:511
+msgid "Open a new tab here"
+msgstr ""
+
+#: src/window.c:512
+msgid "New _Window"
+msgstr ""
+
+#: src/window.c:513 src/util.c:254
+msgid "_Open"
+msgstr ""
+
+#: src/window.c:514
+msgid "_Close Tab"
+msgstr ""
+
+#: src/window.c:515
+msgid "Close Win_dow"
+msgstr ""
+
+#: src/window.c:516
+msgid "_Quit"
+msgstr ""
+
+#: src/window.c:518
+msgid "Select _All"
+msgstr ""
+
+#: src/window.c:520
+msgid "_Larger Icons"
+msgstr ""
+
+#: src/window.c:520
+msgid "Larger icons"
+msgstr ""
+
+#: src/window.c:521
+msgid "S_maller Icons"
+msgstr ""
+
+#: src/window.c:521
+msgid "Smaller icons"
+msgstr ""
+
+#: src/window.c:522
+msgid "_Normal Size"
+msgstr ""
+
+#: src/window.c:523
+msgid "_Reload"
+msgstr ""
+
+#: src/window.c:523
+msgid "Reload this folder"
+msgstr ""
+
+#: src/window.c:525
+msgid "_Back"
+msgstr ""
+
+#: src/window.c:525
+msgid "Go to the previous folder"
+msgstr ""
+
+#: src/window.c:526
+msgid "_Forward"
+msgstr ""
+
+#: src/window.c:526
+msgid "Go to the next folder"
+msgstr ""
+
+#: src/window.c:527
+msgid "_Up"
+msgstr ""
+
+#: src/window.c:527
+msgid "Go to the parent folder"
+msgstr ""
+
+#: src/window.c:528
+msgid "_Home Folder"
+msgstr ""
+
+#: src/window.c:528
+msgid "Go to your home folder"
+msgstr ""
+
+#: src/window.c:529
+msgid "_Location…"
+msgstr ""
+
+#: src/window.c:530
+msgid "_Next Tab"
+msgstr ""
+
+#: src/window.c:531
+msgid "_Previous Tab"
+msgstr ""
+
+#: src/window.c:533
+msgid "_About"
+msgstr ""
+
+#: src/window.c:537
+msgid "_Hidden Files"
+msgstr ""
+
+#: src/window.c:537
+msgid "Show hidden files"
+msgstr ""
+
+#: src/window.c:538
+msgid "Side _Panel"
+msgstr ""
+
+#: src/window.c:539
+msgid "_Descending"
+msgstr ""
+
+#: src/window.c:540
+msgid "_Folders First"
+msgstr ""
+
+#: src/window.c:544
+msgid "_Icons"
+msgstr ""
+
+#: src/window.c:544
+msgid "Icon view"
+msgstr ""
+
+#: src/window.c:545
+msgid "_Details"
+msgstr ""
+
+#: src/window.c:545
+msgid "Detailed list"
+msgstr ""
+
+#: src/window.c:546
+msgid "_Compact"
+msgstr ""
+
+#: src/window.c:546
+msgid "Compact list"
+msgstr ""
+
+#: src/window.c:550
+msgid "_Name"
+msgstr ""
+
+#: src/window.c:551
+msgid "_Size"
+msgstr ""
+
+#: src/window.c:552
+msgid "_Type"
+msgstr ""
+
+#: src/window.c:553
+msgid "_Modified"
+msgstr ""
+
+#: src/window.c:767
+msgid "Tab"
+msgstr ""
+
+#: src/window.c:785
+msgid "Type a folder and press Enter (~ is your home folder)"
+msgstr ""
+
+#: src/window.c:831
+msgid "Icon size"
+msgstr ""
+
+#: src/tab.c:103
+msgid "Folder"
+msgstr ""
+
+#: src/tab.c:417
+#, c-format
+msgid "You don't have permission to open “%s”."
+msgstr ""
+
+#: src/tab.c:419
+#, c-format
+msgid "“%s” doesn't exist."
+msgstr ""
+
+#: src/tab.c:421
+#, c-format
+msgid "Could not open “%s”: %s"
+msgstr ""
+
+#: src/tab.c:605 src/places.c:132
+msgid "Home"
+msgstr ""
+
+#: src/tab.c:607 src/places.c:144
+msgid "Trash"
+msgstr ""
+
+#: src/tab.c:729
+msgid "Could not open the file"
+msgstr ""
+
+#: src/tab.c:759
+#, c-format
+msgid "Open %d item?"
+msgid_plural "Open %d items?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/tab.c:850
+msgid "Name"
+msgstr ""
+
+#: src/tab.c:851
+msgid "Size"
+msgstr ""
+
+#: src/tab.c:852
+msgid "Type"
+msgstr ""
+
+#: src/tab.c:853
+msgid "Modified"
+msgstr ""
+
+#: src/places.c:107
+msgid "Bookmarks"
+msgstr ""
+
+#: src/places.c:131
+msgid "Places"
+msgstr ""
+
+#: src/places.c:140
+msgid "File System"
+msgstr ""
+
+#: src/util.c:96
+#, c-format
+msgid "%d byte"
+msgid_plural "%d bytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/util.c:98
+#, c-format
+msgid "%.1f KB"
+msgstr ""
+
+#: src/util.c:100
+#, c-format
+msgid "%.1f MB"
+msgstr ""
+
+#: src/util.c:101
+#, c-format
+msgid "%.1f GB"
+msgstr ""
+
+#. TRANSLATORS: archivo modificado hoy
+#: src/util.c:119
+msgid "Today %H:%M"
+msgstr ""
+
+#. TRANSLATORS: formato de fecha de g_date_time_format
+#: src/util.c:122
+msgid "%Y-%m-%d %H:%M"
+msgstr ""
+
+#: src/util.c:220
+msgid "Could not run the program"
+msgstr ""
+
+#: src/util.c:250
+#, c-format
+msgid "“%s” is a program. Run it?"
+msgstr ""
+
+#: src/util.c:252
+msgid "Only run programs you trust."
+msgstr ""
+
+#: src/util.c:254
+msgid "_Run"
+msgstr ""
+
+#: src/util.c:281
+#, c-format
+msgid "Could not open “%s”"
+msgstr ""
+
+#: src/util.c:295
+#, c-format
+msgid "No application is set to open “%s”"
+msgstr ""
+
+#: src/util.c:296
+msgid "“Open with” will come in a later version."
+msgstr ""

@@ -1,0 +1,171 @@
+/* crowfiler.h - CrowFiler: administrador de archivos liviano en GTK2
+ *
+ * Copyright (C) 2026 Sculptor Astro Soft
+ *
+ * Este programa es software libre: podés redistribuirlo y/o modificarlo
+ * bajo los términos de la Licencia Pública General GNU publicada por la
+ * Free Software Foundation, versión 3 o (a tu elección) cualquier
+ * versión posterior. Se distribuye SIN NINGUNA GARANTÍA. Ver COPYING.
+ */
+#ifndef CROWFILER_H
+#define CROWFILER_H
+
+#include <gtk/gtk.h>
+#include <gio/gio.h>
+#include <gdk/gdkkeysyms.h>
+#include <libintl.h>
+
+/* Traducciones (gettext). Los textos del código están en inglés; el
+ * español y los demás idiomas están en po/. */
+#define GETTEXT_PACKAGE "crowfiler"
+#define _(s)  gettext(s)
+#define N_(s) (s)
+
+#define CROW_NAME    "CrowFiler"
+#define CROW_VERSION "0.1.0"
+#define CROW_URL     "https://github.com/asterismo/crowfiler"
+
+/* Colores de la familia (PelicanMail, RhinoChat, LynxView) */
+#define CROW_DARK   0x2B2D42
+#define CROW_ORANGE 0xFF9F1C
+#define CROW_YELLOW 0xFFC93C
+#define CROW_BLUE   0x457B9D
+
+/* ---- vistas -------------------------------------------------------- */
+typedef enum { VIEW_ICONS, VIEW_DETAILS, VIEW_COMPACT, N_VIEWS } ViewMode;
+
+/* columnas de orden (también son columnas del modelo, ver abajo) */
+typedef enum { SORT_NAME, SORT_SIZE, SORT_TYPE, SORT_MTIME, N_SORTS } SortKey;
+
+/* tamaños de ícono de la vista de íconos (después también de miniaturas) */
+#define ICON_SIZE_MIN     24
+#define ICON_SIZE_MAX     256
+#define ICON_SIZE_DEFAULT 48
+#define LIST_ICON_SIZE    16   /* vista detallada */
+#define COMPACT_ICON_SIZE 24   /* vista compacta */
+
+/* columnas del modelo de cada pestaña */
+enum {
+    COL_ICON,        /* GdkPixbuf al tamaño de la vista actual */
+    COL_NAME,        /* nombre para mostrar (UTF-8) */
+    COL_FILENAME,    /* nombre en disco (bytes, puede no ser UTF-8) */
+    COL_COLLATE,     /* clave de orden natural ("archivo2" < "archivo10") */
+    COL_IS_DIR,
+    COL_HIDDEN,
+    COL_SIZE,        /* gint64 (goffset): archivos de más de 2 GB en 32 bits */
+    COL_SIZE_STR,
+    COL_TYPE,        /* tipo MIME */
+    COL_TYPE_STR,    /* descripción del tipo ("Imagen PNG") */
+    COL_MTIME,       /* gint64, segundos */
+    COL_MTIME_STR,
+    COL_GICON,       /* GIcon, para volver a dibujar al cambiar el tamaño */
+    N_COLS
+};
+
+typedef struct _CrowWindow CrowWindow;
+typedef struct _CrowTab    CrowTab;
+
+struct _CrowTab {
+    CrowWindow   *win;
+    GFile        *dir;
+    GList        *back, *forward;   /* historial: GFile* */
+
+    GtkListStore *store;
+    GtkTreeModel *filter;           /* oculta los archivos ocultos */
+    GHashTable   *rows;             /* nombre en disco -> GtkTreeIter* */
+    int           n_items, n_hidden;
+    goffset       total_size;
+
+    GCancellable *cancel;           /* listado en curso */
+    GFileMonitor *monitor;
+    gboolean      loading;
+    char         *select_after;     /* seleccionar al terminar de listar */
+    char         *error;            /* error del último listado, o NULL */
+
+    /* widgets */
+    GtkWidget *page;                /* GtkVBox con la barra de error y el scroll */
+    GtkWidget *errbar, *errlabel;
+    GtkWidget *scroll;
+    GtkWidget *iconview;            /* vista de íconos y compacta */
+    GtkWidget *treeview;            /* vista detallada */
+    GtkTreeViewColumn *cols[N_SORTS];
+    GtkWidget *label, *label_box, *spinner;
+    ViewMode   mode;                /* vista armada en este momento */
+};
+
+struct _CrowWindow {
+    GtkWidget      *win, *menubar, *toolbar, *location, *notebook;
+    GtkWidget      *paned, *sidebar;
+    GtkWidget      *st_items, *st_sel, *st_free, *zoom;
+    GtkUIManager   *ui;
+    GtkActionGroup *actions;
+    gboolean        syncing;          /* actualizando menús desde el código */
+    guint           status_idle;
+    GCancellable   *free_cancel;      /* consulta de espacio libre */
+};
+
+/* ---- preferencias (prefs.c) ----------------------------------------- */
+typedef struct {
+    ViewMode view;
+    int      icon_size;
+    SortKey  sort;
+    gboolean sort_desc;
+    gboolean show_hidden;
+    gboolean dirs_first;
+    gboolean sidebar;
+    int      sidebar_width;
+    int      win_w, win_h;
+    gboolean maximized;
+    int      col_width[N_SORTS];    /* anchos de la vista detallada */
+} Prefs;
+
+extern Prefs prefs;
+void prefs_load(void);
+void prefs_save(void);
+
+/* ---- ventana (window.c) --------------------------------------------- */
+CrowWindow *crow_window_new(void);
+CrowTab    *crow_window_add_tab(CrowWindow *w, GFile *dir, gboolean switch_to);
+CrowTab    *crow_window_current_tab(CrowWindow *w);
+void        crow_window_close_tab(CrowWindow *w, CrowTab *t);
+void        crow_window_tab_changed(CrowWindow *w, CrowTab *t);  /* ubicación o contenido */
+void        crow_window_update_status(CrowWindow *w);
+void        crow_window_for_each_tab(CrowWindow *w, void (*fn)(CrowTab *));
+void        crow_window_set_sort(CrowWindow *w, SortKey key, gboolean desc);
+void        crow_window_go(CrowWindow *w, GFile *dir, gboolean new_tab);
+
+/* ---- pestañas (tab.c) ----------------------------------------------- */
+CrowTab *tab_new(CrowWindow *w, GFile *dir);
+void     tab_free(CrowTab *t);
+void     tab_go(CrowTab *t, GFile *dir, gboolean add_history);
+void     tab_reload(CrowTab *t);
+void     tab_back(CrowTab *t);
+void     tab_forward(CrowTab *t);
+void     tab_up(CrowTab *t);
+void     tab_set_view(CrowTab *t, ViewMode mode);
+void     tab_apply_icon_size(CrowTab *t);
+void     tab_apply_sort(CrowTab *t);
+void     tab_apply_hidden(CrowTab *t);
+GList   *tab_selected_files(CrowTab *t);     /* GFile*, liberar con g_list_free_full */
+int      tab_selection_info(CrowTab *t, goffset *size);
+void     tab_select_all(CrowTab *t);
+void     tab_focus(CrowTab *t);
+void     tab_activate_selection(CrowTab *t, gboolean new_tab);
+char    *tab_title(CrowTab *t);
+
+/* ---- lugares (places.c) --------------------------------------------- */
+GtkWidget *places_new(CrowWindow *w);
+void       places_refresh(CrowWindow *w);
+void       places_select_current(CrowWindow *w);
+
+/* ---- utilidades (util.c) -------------------------------------------- */
+GdkPixbuf *icon_for_gicon(GIcon *gicon, int size, gboolean is_dir);
+void       icon_cache_clear(void);
+char      *format_size(goffset size);
+char      *format_time(gint64 t);
+char      *display_path(GFile *f);         /* ~/foo, /, trash:/// … */
+GFile     *parse_location(const char *text, GFile *cwd);
+void       open_file(GtkWindow *parent, GFile *file, GFileInfo *info);
+void       error_dialog(GtkWindow *parent, const char *primary, const char *secondary);
+
+#endif

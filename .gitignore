@@ -1,0 +1,5 @@
+*.o
+/crowfiler
+/locale/
+/.installed-prefix
+*.tar.gz

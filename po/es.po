@@ -118,6 +118,18 @@ msgstr "_Renombrar…"
 msgid "Move to the _Trash"
 msgstr "Mandar a la _papelera"
 
+msgid "_Delete Permanently…"
+msgstr "_Borrar definitivamente…"
+
+msgid "Cu_t"
+msgstr "Cor_tar"
+
+msgid "_Copy"
+msgstr "_Copiar"
+
+msgid "_Paste"
+msgstr "_Pegar"
+
 msgid "_Close Tab"
 msgstr "_Cerrar pestaña"
 
@@ -541,3 +553,161 @@ msgstr "General"
 
 msgid "Permissions"
 msgstr "Permisos"
+
+msgid "copy"
+msgstr "copia"
+
+#, c-format
+msgid "Incomplete copy: %s of %s were written"
+msgstr "Copia incompleta: se escribieron %s de %s"
+
+msgid "Copying"
+msgstr "Copiando"
+
+msgid "Moving"
+msgstr "Moviendo"
+
+msgid "Deleting"
+msgstr "Borrando"
+
+msgid "_Resume"
+msgstr "_Seguir"
+
+msgid "_Pause"
+msgstr "_Pausar"
+
+msgid "The operation is still running. Cancel it?"
+msgstr "La operación todavía está en curso. ¿Cancelarla?"
+
+msgid "What was already copied stays where it is. To keep the window out of the way, minimize it instead."
+msgstr "Lo que ya se copió queda donde está. Para que la ventana no moleste, mejor minimizala."
+
+msgid "_Keep Going"
+msgstr "_Seguir"
+
+msgid "_Cancel the Operation"
+msgstr "_Cancelar la operación"
+
+msgid "Copying files"
+msgstr "Copiando archivos"
+
+msgid "Moving files"
+msgstr "Moviendo archivos"
+
+msgid "Deleting files"
+msgstr "Borrando archivos"
+
+msgid "From:"
+msgstr "Desde:"
+
+msgid "To:"
+msgstr "Hacia:"
+
+msgid "File:"
+msgstr "Archivo:"
+
+#, c-format
+msgid "Preparing… %u items"
+msgstr "Preparando… %u elementos"
+
+msgid "Paused"
+msgstr "En pausa"
+
+#, c-format
+msgid "Paused — %s of %s, %u of %u items"
+msgstr "En pausa — %s de %s, %u de %u elementos"
+
+#, c-format
+msgid "%s of %s (%s/s) — %u of %u items — %s left"
+msgstr "%s de %s (%s/s) — %u de %u elementos — faltan %s"
+
+#, c-format
+msgid "%s of %s — %u of %u items"
+msgstr "%s de %s — %u de %u elementos"
+
+msgid "folder"
+msgstr "carpeta"
+
+msgid "Confirm folder merge"
+msgstr "Confirmar la combinación de carpetas"
+
+msgid "Confirm file replace"
+msgstr "Confirmar el reemplazo del archivo"
+
+msgid "_Skip (keep the existing one)"
+msgstr "_Saltar (mantener el que está)"
+
+msgid "_Merge"
+msgstr "_Combinar"
+
+msgid "_Overwrite"
+msgstr "_Sobrescribir"
+
+#, c-format
+msgid ""
+"<big><b>There is already a folder called “%s” here.</b></big>\n"
+"Merging puts the new files inside it; files with the same name will be asked about one by one."
+msgstr ""
+"<big><b>Ya hay una carpeta que se llama «%s» acá.</b></big>\n"
+"Al combinar, los archivos nuevos van adentro; por los que tengan el mismo nombre se pregunta uno por uno."
+
+#, c-format
+msgid ""
+"<big><b>There is already a file called “%s” here.</b></big>\n"
+"Do you want to replace the existing file with the new one?"
+msgstr ""
+"<big><b>Ya hay un archivo que se llama «%s» acá.</b></big>\n"
+"¿Querés reemplazar el archivo que está por el nuevo?"
+
+msgid "Existing file:"
+msgstr "Archivo que está:"
+
+msgid "New file:"
+msgstr "Archivo nuevo:"
+
+msgid "The new file is more recent."
+msgstr "El archivo nuevo es más reciente."
+
+msgid "The existing file is more recent."
+msgstr "El archivo que está es más reciente."
+
+msgid "_Rename the new one"
+msgstr "_Renombrar el nuevo"
+
+msgid "_Apply this choice to all the files"
+msgstr "_Aplicar a todos los archivos"
+
+#, c-format
+msgid "Problem with “%s”"
+msgstr "Problema con «%s»"
+
+msgid "_Skip"
+msgstr "_Saltar"
+
+msgid "Skip _all errors"
+msgstr "Saltar _todos los errores"
+
+#, c-format
+msgid "%d item could not be processed"
+msgid_plural "%d items could not be processed"
+msgstr[0] "%d elemento no se pudo procesar"
+msgstr[1] "%d elementos no se pudieron procesar"
+
+msgid "A folder can't go inside itself"
+msgstr "Una carpeta no puede ir adentro de sí misma"
+
+msgid "Choose a destination outside the folder."
+msgstr "Elegí un destino fuera de la carpeta."
+
+#, c-format
+msgid "Delete “%s” permanently?"
+msgstr "¿Borrar «%s» definitivamente?"
+
+#, c-format
+msgid "Delete %d item permanently?"
+msgid_plural "Delete %d items permanently?"
+msgstr[0] "¿Borrar %d elemento definitivamente?"
+msgstr[1] "¿Borrar %d elementos definitivamente?"
+
+msgid "They won't go to the trash and can't be recovered."
+msgstr "No van a la papelera y no se pueden recuperar."

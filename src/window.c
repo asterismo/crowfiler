@@ -552,6 +552,84 @@ static void a_trash(GtkAction *a, CrowWindow *w)
     g_list_free_full(files, g_object_unref);
 }
 
+static void a_copy(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    if (files)
+        clip_set(files, FALSE);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_cut(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    if (files)
+        clip_set(files, TRUE);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_paste(GtkAction *a, CrowWindow *w)
+{
+    CUR(w);
+    clip_paste(w, t->dir);
+}
+
+static void a_delete(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    delete_files(GTK_WINDOW(w->win), files);
+    g_list_free_full(files, g_object_unref);
+}
+
+static GFile   *done_dest;    /* para select_in_tab (hilo principal) */
+static GList   *done_names;
+static gboolean done_seen;
+
+static void
+select_in_tab(CrowTab *t)
+{
+    if (t->dir && g_file_equal(t->dir, done_dest)) {
+        tab_select_when_ready(t, done_names->data);
+        done_seen = TRUE;
+    }
+}
+
+int
+crow_window_count(void)
+{
+    return n_windows;
+}
+
+/* Terminó una tarea. Se mira cómo están las pestañas AHORA (pudieron
+ * cambiar de carpeta o cerrarse mientras se copiaba): en las que muestran
+ * el destino queda seleccionado lo pegado. Si fue una tarea larga y
+ * ninguna lo muestra, se abre una pestaña nueva, sin cambiar a ella. */
+void
+crow_window_job_done(GtkWindow *win, GFile *dest, GList *names, gboolean long_job)
+{
+    CrowWindow *w = g_object_get_data(G_OBJECT(win), "crow-window");
+
+    if (!w || !names)
+        return;   /* la ventana ya no existe: no hay nada que actualizar */
+    done_dest = dest;
+    done_names = names;
+    done_seen = FALSE;
+    crow_window_for_each_tab(w, select_in_tab);
+    if (!done_seen && long_job) {
+        CrowTab *t = crow_window_add_tab(w, dest, FALSE);
+        g_free(t->select_after);
+        t->select_after = g_strdup(names->data);
+    }
+    done_dest = NULL;
+    done_names = NULL;
+}
+
 static void a_new_folder(GtkAction *a, CrowWindow *w)
 {
     char *name;
@@ -641,8 +719,12 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
         }
         g_free(type);
         SEP();
+        ADD(action_item(w, "Cut"));
+        ADD(action_item(w, "Copy"));
+        SEP();
         ADD(action_item(w, "Rename"));
         ADD(action_item(w, "Trash"));
+        ADD(action_item(w, "Delete"));
         SEP();
         ADD(action_item(w, "Properties"));
     } else {
@@ -652,6 +734,7 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
         int i;
 
         ADD(action_item(w, "NewFolder"));
+        ADD(action_item(w, "Paste"));
         SEP();
         ADD(action_item(w, "SelectAll"));
         ADD(action_item(w, "ShowHidden"));
@@ -685,6 +768,9 @@ crow_window_update_actions(CrowWindow *w)
     gtk_action_set_sensitive(act(w, "OpenWith"), n > 0);
     gtk_action_set_sensitive(act(w, "Rename"), n == 1);
     gtk_action_set_sensitive(act(w, "Trash"), n > 0);
+    gtk_action_set_sensitive(act(w, "Delete"), n > 0);
+    gtk_action_set_sensitive(act(w, "Copy"), n > 0);
+    gtk_action_set_sensitive(act(w, "Cut"), n > 0);
 }
 
 static void a_about(GtkAction *a, CrowWindow *w)
@@ -720,6 +806,10 @@ static const GtkActionEntry entries[] = {
     { "Properties", GTK_STOCK_PROPERTIES, N_("P_roperties"), "<alt>Return", NULL, G_CALLBACK(a_properties) },
     { "Rename",    NULL,               N_("_Rename…"),    "F2", NULL, G_CALLBACK(a_rename) },
     { "Trash",     "user-trash",       N_("Move to the _Trash"), "Delete", NULL, G_CALLBACK(a_trash) },
+    { "Delete",    GTK_STOCK_DELETE,   N_("_Delete Permanently…"), "<shift>Delete", NULL, G_CALLBACK(a_delete) },
+    { "Cut",       GTK_STOCK_CUT,      N_("Cu_t"),        "<control>X", NULL, G_CALLBACK(a_cut) },
+    { "Copy",      GTK_STOCK_COPY,     N_("_Copy"),       "<control>C", NULL, G_CALLBACK(a_copy) },
+    { "Paste",     GTK_STOCK_PASTE,    N_("_Paste"),      "<control>V", NULL, G_CALLBACK(a_paste) },
     { "CloseTab",  GTK_STOCK_CLOSE,    N_("_Close Tab"),  "<control>W", NULL, G_CALLBACK(a_close_tab) },
     { "CloseWin",  NULL,               N_("Close Win_dow"), "<control><shift>W", NULL, G_CALLBACK(a_close_win) },
     { "Quit",      GTK_STOCK_QUIT,     N_("_Quit"),       "<control>Q", NULL, G_CALLBACK(a_quit) },
@@ -773,7 +863,8 @@ static const char *ui_xml =
 "   <separator/><menuitem action='NewFolder'/><menuitem action='Properties'/>"
 "   <separator/><menuitem action='CloseTab'/><menuitem action='CloseWin'/><menuitem action='Quit'/>"
 "  </menu>"
-"  <menu action='EditMenu'><menuitem action='Rename'/><menuitem action='Trash'/>"
+"  <menu action='EditMenu'><menuitem action='Cut'/><menuitem action='Copy'/><menuitem action='Paste'/>"
+"   <separator/><menuitem action='Rename'/><menuitem action='Trash'/><menuitem action='Delete'/>"
 "   <separator/><menuitem action='SelectAll'/></menu>"
 "  <menu action='ViewMenu'>"
 "   <menuitem action='ViewIcons'/><menuitem action='ViewDetails'/><menuitem action='ViewCompact'/>"
@@ -949,7 +1040,9 @@ on_destroy(GtkWidget *win, CrowWindow *w)
     }
     g_object_unref(w->ui);
     g_free(w);
-    if (--n_windows == 0)
+    g_object_set_data(G_OBJECT(win), "crow-window", NULL);
+    /* si quedan copias en marcha, el programa espera a que terminen */
+    if (--n_windows == 0 && !jobs_running())
         gtk_main_quit();
 }
 
@@ -964,6 +1057,7 @@ crow_window_new(void)
 
     n_windows++;
     w->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    g_object_set_data(G_OBJECT(w->win), "crow-window", w);
     gtk_window_set_default_size(GTK_WINDOW(w->win), prefs.win_w, prefs.win_h);
     gtk_window_set_role(GTK_WINDOW(w->win), "crowfiler-main");
     if (prefs.maximized)

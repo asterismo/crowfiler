@@ -33,11 +33,11 @@ igual.
 
 ## Estado
 
-**Versión 0.3.0: etapa 3 de 6.** Ya se puede navegar, ver miniaturas,
-abrir con cualquier aplicación, renombrar, mandar a la papelera y ver las
-propiedades. Todavía no copia, mueve ni borra del todo (ver *Plan*).
+**Versión 0.4.0: etapa 4 de 6.** Ya se usa para el trabajo de todos los
+días: navegar, ver miniaturas, abrir, copiar, mover, renombrar y borrar.
+Faltan los pendrives en el panel lateral y los extras (ver *Plan*).
 
-## Qué hace (versión 0.3.0)
+## Qué hace (versión 0.4.0)
 
 - **Pestañas**, cada una con su propia carpeta y su propio historial
   (atrás/adelante).
@@ -115,6 +115,43 @@ propiedades. Todavía no copia, mueve ni borra del todo (ver *Plan*).
   - *Permisos*: leer, escribir y ejecutar (o entrar, en las carpetas) para
     el dueño, el grupo y los otros; se aplican al marcarlos y se ven también
     en números (`644`).
+- **Copiar, cortar y pegar** (*Ctrl+C*, *Ctrl+X*, *Ctrl+V*), con el mismo
+  portapapeles que Thunar, PCManFM y Nautilus: se puede copiar en uno y
+  pegar en otro. Pegar en la misma carpeta hace una copia
+  («foto (copia).jpg»).
+- **Arrastrar y soltar**, dentro de CrowFiler y desde y hacia otros
+  programas. Soltar sobre una carpeta la usa de destino (se resalta).
+  Sin teclas, en el mismo disco se mueve y entre discos se copia;
+  con *Ctrl* se copia y con *Mayús* se mueve.
+- **Borrar definitivamente** (*Mayús+Supr*), después de confirmar.
+- **Todo en segundo plano**, cada tarea en su propio hilo:
+  - Si dura más de medio segundo aparece una ventana como la de PCManFM:
+    desde, hacia, archivo actual, porcentaje, cuánto va, velocidad y
+    cuánto falta, con **Pausar/Seguir** y **Cancelar**.
+  - Es una ventana común, con su decoración: se mueve y se minimiza, y en
+    la barra de tareas el título muestra el porcentaje. Si hay que
+    preguntar algo, se trae sola adelante. Cerrarla a mitad de camino
+    pregunta si cancelar: la copia nunca se corta sin querer.
+  - La tarea no depende de la pestaña: podés cambiar de carpeta, cerrar la
+    pestaña o la ventana, y la copia termina igual. Si se cierra el
+    programa, espera a que terminen las copias en curso.
+  - Al terminar, lo pegado queda seleccionado en las pestañas que muestran
+    el destino. Si fue una tarea larga y ninguna lo muestra, se abre una
+    pestaña nueva con el destino (sin cambiar a ella).
+- **Cuando el nombre ya existe**, pregunta mostrando los dos archivos
+  (miniatura, tamaño, fecha y cuál es más reciente):
+  - *Saltar* (mantener el que está), *Sobrescribir* o *Renombrar el nuevo*,
+    con un nombre libre ya propuesto que se puede cambiar.
+  - Con las carpetas, *Combinar*: lo nuevo va adentro y por cada archivo
+    repetido se pregunta.
+  - *Aplicar a todos los archivos* para no contestar lo mismo cien veces.
+- **Integridad**:
+  - Cada archivo se copia por tandas y se verifica por tamaño al terminar.
+  - Si algo falla o se cancela, no queda un archivo a medias.
+  - Al mover entre discos, cada original se borra recién cuando su copia
+    está entera; lo que se saltó o falló queda donde estaba.
+  - Mover en el mismo disco es un renombre: instantáneo.
+  - Una carpeta no se puede copiar ni mover adentro de sí misma.
 - **Barra de ubicación**: se puede escribir una ruta, `~/algo`, una ruta
   relativa o una URI (`trash:///`, `sftp://…`). Si es la ruta de un
   archivo, se abre su carpeta con el archivo marcado. Se llega con *Ctrl+L*.
@@ -145,6 +182,8 @@ propiedades. Todavía no copia, mueve ni borra del todo (ver *Plan*).
 <p align="center"><img src="data/screenshots/miniaturas.png" alt="Miniaturas a 128 px" width="640"></p>
 
 <p align="center"><img src="data/screenshots/menu.png" alt="Menú del clic derecho" width="520"></p>
+
+<p align="center"><img src="data/screenshots/progreso.png" alt="Copia en pausa" width="520"></p>
 
 | Detallada | Compacta | Pestañas |
 |---|---|---|
@@ -209,7 +248,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de CrowFiler con
 `slackbuild/crowfiler.SlackBuild` y lo instala con `upgradepkg`. Los
 paquetes quedan en `/tmp`. El SlackBuild detecta solo si la máquina es
 i586/i686 (32 bits) o x86_64, y también sirve suelto, al estilo
-SlackBuilds.org, con `crowfiler-0.3.0.tar.gz` en `slackbuild/`.
+SlackBuilds.org, con `crowfiler-0.4.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -258,7 +297,9 @@ y los `.po`.
 |---|---|---|---|
 | `Enter`, doble clic | Abrir | `Ctrl+Enter` | Abrir en una pestaña nueva |
 | `Ctrl+Mayús+O` | Abrir con otra aplicación | `Alt+Enter` | Propiedades |
+| `Ctrl+C` / `Ctrl+X` | Copiar / cortar | `Ctrl+V` | Pegar |
 | `F2` | Renombrar | `Supr` | Mandar a la papelera |
+| `Mayús+Supr` | Borrar definitivamente | `Ctrl` / `Mayús` al soltar | Copiar / mover |
 | `Ctrl+Mayús+N` | Carpeta nueva | `Ctrl+A` | Seleccionar todo |
 | `Ctrl+T` / `Ctrl+W` | Abrir / cerrar pestaña | `Ctrl+N` | Ventana nueva |
 | `Ctrl+Tab`, `Ctrl+AvPág` | Pestaña siguiente | `Alt+1…9` | Ir a la pestaña |
@@ -288,8 +329,8 @@ crowfiler ~/notas.txt       # su carpeta, con el archivo marcado
 3. ~~Menú del clic derecho, *Abrir con* (el diálogo de PelicanMail),
    renombrar, papelera, carpeta nueva y propiedades con permisos~~ ✔
    (copiar, cortar y pegar van con la etapa 4)
-4. Copiar, mover y borrar en segundo plano con barra de progreso; arrastrar
-   y soltar
+4. ~~Copiar, cortar, pegar, mover y borrar en segundo plano, con progreso y
+   pausa; preguntar si el nombre ya existe; arrastrar y soltar~~ ✔
 5. Dispositivos USB en el panel lateral: montar, desmontar y expulsar sin
    ser root (GIO + gvfs + udisks2); agregar y quitar marcadores
 6. Extras: abrir una terminal acá, comprimir y extraer, buscar en la carpeta
@@ -310,6 +351,8 @@ src/places.c    panel lateral: lugares y marcadores
 src/thumbs.c    miniaturas: hilo trabajador, caché freedesktop, generadores
 src/openwith.c  Abrir con: submenú de aplicaciones y diálogo para elegir otra
 src/ops.c       renombrar, papelera, carpeta nueva
+src/jobs.c      copiar, mover y borrar en hilos, ventana de progreso, conflictos
+src/clip.c      portapapeles (formato de GNOME/Thunar) y arrastrar y soltar
 src/props.c     propiedades: general (tamaño en segundo plano) y permisos
 src/util.c      íconos (con caché), formatos, rutas, abrir con la app asociada
 src/prefs.c     preferencias (~/.config/crowfiler/crowfiler.conf)

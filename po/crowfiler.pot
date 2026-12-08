@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: crowfiler 0.2.0\n"
+"Project-Id-Version: crowfiler 0.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-07 22:14-0300\n"
+"POT-Creation-Date: 2026-12-07 22:29-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -64,229 +64,257 @@ msgid_plural "%d selected (%s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/window.c:516
+#: src/window.c:620
+msgid "Open Wit_h"
+msgstr ""
+
+#: src/window.c:658 src/window.c:710
+msgid "_Sort by"
+msgstr ""
+
+#: src/window.c:697
 msgid ""
 "The crow remembers where it stashed every thing.\n"
 "A lightweight file manager in GTK2."
 msgstr ""
 
-#: src/window.c:520
+#: src/window.c:701
 msgid "GNU General Public License, version 3 or later."
 msgstr ""
 
-#: src/window.c:526
+#: src/window.c:707
 msgid "_File"
 msgstr ""
 
-#: src/window.c:527
+#: src/window.c:708
 msgid "_Edit"
 msgstr ""
 
-#: src/window.c:528
+#: src/window.c:709
 msgid "_View"
 msgstr ""
 
-#: src/window.c:529
-msgid "_Sort by"
-msgstr ""
-
-#: src/window.c:530
+#: src/window.c:711
 msgid "_Go"
 msgstr ""
 
-#: src/window.c:531
+#: src/window.c:712
 msgid "_Help"
 msgstr ""
 
-#: src/window.c:533
+#: src/window.c:714
 msgid "New _Tab"
 msgstr ""
 
-#: src/window.c:533
+#: src/window.c:714
 msgid "Open a new tab here"
 msgstr ""
 
-#: src/window.c:534
+#: src/window.c:715
 msgid "New _Window"
 msgstr ""
 
-#: src/window.c:535 src/util.c:254
+#: src/window.c:716 src/util.c:254
 msgid "_Open"
 msgstr ""
 
-#: src/window.c:536
+#: src/window.c:717
+msgid "Open in New _Tab"
+msgstr ""
+
+#: src/window.c:718
+msgid "Open With _Other Application…"
+msgstr ""
+
+#: src/window.c:719
+msgid "New _Folder…"
+msgstr ""
+
+#: src/window.c:720
+msgid "P_roperties"
+msgstr ""
+
+#: src/window.c:721
+msgid "_Rename…"
+msgstr ""
+
+#: src/window.c:722
+msgid "Move to the _Trash"
+msgstr ""
+
+#: src/window.c:723
 msgid "_Close Tab"
 msgstr ""
 
-#: src/window.c:537
+#: src/window.c:724
 msgid "Close Win_dow"
 msgstr ""
 
-#: src/window.c:538
+#: src/window.c:725
 msgid "_Quit"
 msgstr ""
 
-#: src/window.c:540
+#: src/window.c:727
 msgid "Select _All"
 msgstr ""
 
-#: src/window.c:542
+#: src/window.c:729
 msgid "_Larger Icons"
 msgstr ""
 
-#: src/window.c:542
+#: src/window.c:729
 msgid "Larger icons"
 msgstr ""
 
-#: src/window.c:543
+#: src/window.c:730
 msgid "S_maller Icons"
 msgstr ""
 
-#: src/window.c:543
+#: src/window.c:730
 msgid "Smaller icons"
 msgstr ""
 
-#: src/window.c:544
+#: src/window.c:731
 msgid "_Normal Size"
 msgstr ""
 
-#: src/window.c:545
+#: src/window.c:732
 msgid "_Reload"
 msgstr ""
 
-#: src/window.c:545
+#: src/window.c:732
 msgid "Reload this folder"
 msgstr ""
 
-#: src/window.c:547
+#: src/window.c:734
 msgid "_Back"
 msgstr ""
 
-#: src/window.c:547
+#: src/window.c:734
 msgid "Go to the previous folder"
 msgstr ""
 
-#: src/window.c:548
+#: src/window.c:735
 msgid "_Forward"
 msgstr ""
 
-#: src/window.c:548
+#: src/window.c:735
 msgid "Go to the next folder"
 msgstr ""
 
-#: src/window.c:549
+#: src/window.c:736
 msgid "_Up"
 msgstr ""
 
-#: src/window.c:549
+#: src/window.c:736
 msgid "Go to the parent folder"
 msgstr ""
 
-#: src/window.c:550
+#: src/window.c:737
 msgid "_Home Folder"
 msgstr ""
 
-#: src/window.c:550
+#: src/window.c:737
 msgid "Go to your home folder"
 msgstr ""
 
-#: src/window.c:551
+#: src/window.c:738
 msgid "_Location…"
 msgstr ""
 
-#: src/window.c:552
+#: src/window.c:739
 msgid "_Next Tab"
 msgstr ""
 
-#: src/window.c:553
+#: src/window.c:740
 msgid "_Previous Tab"
 msgstr ""
 
-#: src/window.c:555
+#: src/window.c:742
 msgid "The Sculptor Astro Soft _Family…"
 msgstr ""
 
-#: src/window.c:556
+#: src/window.c:743
 msgid "_About"
 msgstr ""
 
-#: src/window.c:560
+#: src/window.c:747
 msgid "_Thumbnails"
 msgstr ""
 
-#: src/window.c:560
+#: src/window.c:747
 msgid "Show image and video thumbnails"
 msgstr ""
 
-#: src/window.c:561
+#: src/window.c:748
 msgid "_Hidden Files"
 msgstr ""
 
-#: src/window.c:561
+#: src/window.c:748
 msgid "Show hidden files"
 msgstr ""
 
-#: src/window.c:562
+#: src/window.c:749
 msgid "Side _Panel"
 msgstr ""
 
-#: src/window.c:563
+#: src/window.c:750
 msgid "_Descending"
 msgstr ""
 
-#: src/window.c:564
+#: src/window.c:751
 msgid "_Folders First"
 msgstr ""
 
-#: src/window.c:568
+#: src/window.c:755
 msgid "_Icons"
 msgstr ""
 
-#: src/window.c:568
+#: src/window.c:755
 msgid "Icon view"
 msgstr ""
 
-#: src/window.c:569
+#: src/window.c:756
 msgid "_Details"
 msgstr ""
 
-#: src/window.c:569
+#: src/window.c:756
 msgid "Detailed list"
 msgstr ""
 
-#: src/window.c:570
+#: src/window.c:757
 msgid "_Compact"
 msgstr ""
 
-#: src/window.c:570
+#: src/window.c:757
 msgid "Compact list"
 msgstr ""
 
-#: src/window.c:574
+#: src/window.c:761
 msgid "_Name"
 msgstr ""
 
-#: src/window.c:575
+#: src/window.c:762
 msgid "_Size"
 msgstr ""
 
-#: src/window.c:576
+#: src/window.c:763
 msgid "_Type"
 msgstr ""
 
-#: src/window.c:577
+#: src/window.c:764
 msgid "_Modified"
 msgstr ""
 
-#: src/window.c:791
+#: src/window.c:982
 msgid "Tab"
 msgstr ""
 
-#: src/window.c:809
+#: src/window.c:1000
 msgid "Type a folder and press Enter (~ is your home folder)"
 msgstr ""
 
-#: src/window.c:855
+#: src/window.c:1046
 msgid "Icon size"
 msgstr ""
 
@@ -294,53 +322,53 @@ msgstr ""
 msgid "Folder"
 msgstr ""
 
-#: src/tab.c:588
+#: src/tab.c:589
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr ""
 
-#: src/tab.c:590
+#: src/tab.c:591
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr ""
 
-#: src/tab.c:592
+#: src/tab.c:593
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr ""
 
-#: src/tab.c:778 src/places.c:132
+#: src/tab.c:779 src/places.c:132
 msgid "Home"
 msgstr ""
 
-#: src/tab.c:780 src/places.c:144
+#: src/tab.c:781 src/places.c:144
 msgid "Trash"
 msgstr ""
 
-#: src/tab.c:902
+#: src/tab.c:952
 msgid "Could not open the file"
 msgstr ""
 
-#: src/tab.c:932
+#: src/tab.c:982
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tab.c:1023
+#: src/tab.c:1125
 msgid "Name"
 msgstr ""
 
-#: src/tab.c:1024
+#: src/tab.c:1126
 msgid "Size"
 msgstr ""
 
-#: src/tab.c:1025
+#: src/tab.c:1127
 msgid "Type"
 msgstr ""
 
-#: src/tab.c:1026
+#: src/tab.c:1128
 msgid "Modified"
 msgstr ""
 
@@ -417,4 +445,253 @@ msgstr ""
 
 #: src/util.c:296
 msgid "“Open with” will come in a later version."
+msgstr ""
+
+#: src/openwith.c:66
+#, c-format
+msgid "Could not start %s"
+msgstr ""
+
+#: src/openwith.c:141
+msgid "Open With"
+msgstr ""
+
+#: src/openwith.c:150
+#, c-format
+msgid ""
+"Choose the application to open <b>%s</b>\n"
+"<small>%s</small>"
+msgstr ""
+
+#: src/openwith.c:182
+msgid "Co_mmand:"
+msgstr ""
+
+#: src/openwith.c:186
+msgid "Or type a command; the file is added at the end"
+msgstr ""
+
+#: src/openwith.c:194
+#, c-format
+msgid "_Always use it for “%s”"
+msgstr ""
+
+#: src/openwith.c:215
+msgid "That command can't be used"
+msgstr ""
+
+#: src/openwith.c:240
+#, c-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/openwith.c:252 src/props.c:149
+msgid "Could not save it as the default application"
+msgstr ""
+
+#: src/ops.c:49
+msgid "The name can't be empty"
+msgstr ""
+
+#: src/ops.c:51
+msgid "The name can't contain “/”"
+msgstr ""
+
+#: src/ops.c:52
+msgid "A “/” separates folders in a path."
+msgstr ""
+
+#: src/ops.c:76 src/ops.c:102
+msgid "Could not rename"
+msgstr ""
+
+#: src/ops.c:84
+msgid "Rename"
+msgstr ""
+
+#: src/ops.c:84
+msgid "New name:"
+msgstr ""
+
+#: src/ops.c:84
+msgid "_Rename"
+msgstr ""
+
+#: src/ops.c:98 src/ops.c:141
+#, c-format
+msgid "There is already something called “%s” here"
+msgstr ""
+
+#: src/ops.c:99 src/ops.c:142
+msgid "Choose another name."
+msgstr ""
+
+#: src/ops.c:117 src/ops.c:125 src/ops.c:131
+msgid "New Folder"
+msgstr ""
+
+#: src/ops.c:131
+msgid "Folder name:"
+msgstr ""
+
+#: src/ops.c:131
+msgid "C_reate"
+msgstr ""
+
+#: src/ops.c:145
+msgid "Could not create the folder"
+msgstr ""
+
+#: src/ops.c:191
+#, c-format
+msgid "%d item could not be moved to the trash"
+msgid_plural "%d items could not be moved to the trash"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ops.c:194
+msgid ""
+"This disk has no trash (for example, some USB sticks or network folders)."
+msgstr ""
+
+#: src/props.c:70
+#, c-format
+msgid "%s (%s bytes)"
+msgstr ""
+
+#. TRANSLATORS: fecha completa en el diálogo de propiedades
+#: src/props.c:86
+msgid "%A %d %B %Y, %H:%M:%S"
+msgstr ""
+
+#: src/props.c:99
+#, c-format
+msgid "%s file"
+msgid_plural "%s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/props.c:100
+#, c-format
+msgid "%s folder"
+msgid_plural "%s folders"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/props.c:189
+msgid "Could not change the permissions"
+msgstr ""
+
+#: src/props.c:200
+msgid "Owner"
+msgstr ""
+
+#: src/props.c:200
+msgid "Group"
+msgstr ""
+
+#: src/props.c:200
+msgid "Others"
+msgstr ""
+
+#: src/props.c:202
+msgid "Read"
+msgstr ""
+
+#: src/props.c:202
+msgid "Write"
+msgstr ""
+
+#: src/props.c:202
+msgid "Enter"
+msgstr ""
+
+#: src/props.c:202
+msgid "Run"
+msgstr ""
+
+#: src/props.c:218
+msgid "Owner / group:"
+msgstr ""
+
+#: src/props.c:247
+msgid "In numbers:"
+msgstr ""
+
+#: src/props.c:257
+msgid "Only the owner can change the permissions."
+msgstr ""
+
+#: src/props.c:288
+msgid "Could not read the properties"
+msgstr ""
+
+#: src/props.c:293
+#, c-format
+msgid "%s — Properties"
+msgstr ""
+
+#: src/props.c:295
+#, c-format
+msgid "%d item — Properties"
+msgid_plural "%d items — Properties"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/props.c:356
+msgid "Type:"
+msgstr ""
+
+#: src/props.c:360
+msgid "Location:"
+msgstr ""
+
+#: src/props.c:365
+msgid "Link to:"
+msgstr ""
+
+#: src/props.c:368
+msgid "Contents:"
+msgstr ""
+
+#: src/props.c:368 src/props.c:408
+msgid "Counting…"
+msgstr ""
+
+#: src/props.c:372
+msgid "Size:"
+msgstr ""
+
+#: src/props.c:376
+msgid "Modified:"
+msgstr ""
+
+#: src/props.c:379
+msgid "Accessed:"
+msgstr ""
+
+#: src/props.c:386
+msgid "Opens with:"
+msgstr ""
+
+#: src/props.c:387
+msgid "(nothing)"
+msgstr ""
+
+#: src/props.c:389
+msgid "C_hange…"
+msgstr ""
+
+#: src/props.c:408
+msgid "Total size:"
+msgstr ""
+
+#: src/props.c:411
+msgid "General"
+msgstr ""
+
+#: src/props.c:419
+msgid "Permissions"
 msgstr ""

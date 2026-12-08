@@ -22,7 +22,7 @@
 #define N_(s) (s)
 
 #define CROW_NAME    "CrowFiler"
-#define CROW_VERSION "0.2.0"
+#define CROW_VERSION "0.3.0"
 #define CROW_URL     "https://github.com/asterismo/crowfiler"
 
 /* Colores de la familia (PelicanMail, RhinoChat, LynxView) */
@@ -97,6 +97,7 @@ struct _CrowTab {
     GFileMonitor *monitor;
     gboolean      loading;
     char         *select_after;     /* seleccionar al terminar de listar */
+    char         *pending_select;   /* seleccionar cuando aparezca (carpeta nueva, renombrado) */
     char         *error;            /* error del último listado, o NULL */
 
     /* widgets */
@@ -154,6 +155,8 @@ void        crow_window_update_status(CrowWindow *w);
 void        crow_window_for_each_tab(CrowWindow *w, void (*fn)(CrowTab *));
 void        crow_window_set_sort(CrowWindow *w, SortKey key, gboolean desc);
 void        crow_window_go(CrowWindow *w, GFile *dir, gboolean new_tab);
+void        crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item);
+void        crow_window_update_actions(CrowWindow *w);
 
 /* ---- pestañas (tab.c) ----------------------------------------------- */
 CrowTab *tab_new(CrowWindow *w, GFile *dir);
@@ -173,6 +176,20 @@ void     tab_select_all(CrowTab *t);
 void     tab_focus(CrowTab *t);
 void     tab_activate_selection(CrowTab *t, gboolean new_tab);
 char    *tab_title(CrowTab *t);
+void     tab_select_when_ready(CrowTab *t, const char *name);
+char    *tab_selection_type(CrowTab *t, gboolean *has_dir, gboolean *has_file);
+
+/* ---- abrir con (openwith.c) ----------------------------------------- */
+GList    *apps_for_type(const char *type);
+gboolean  launch_with(GtkWindow *parent, GAppInfo *app, GList *files);
+GAppInfo *choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *remember);
+void      open_with_dialog(GtkWindow *parent, GList *files, const char *type);
+
+/* ---- operaciones (ops.c) y propiedades (props.c) --------------------- */
+char *rename_file(GtkWindow *parent, GFile *file);
+char *new_folder(GtkWindow *parent, GFile *dir);
+int   trash_files(GtkWindow *parent, GList *files);
+void  props_show(GtkWindow *parent, GList *files);
 
 /* ---- miniaturas (thumbs.c) ------------------------------------------ */
 void       thumbs_init(void);

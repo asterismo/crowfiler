@@ -213,6 +213,7 @@ status_idle_cb(gpointer data)
     }
     gtk_label_set_text(GTK_LABEL(w->st_sel), s);
     g_free(s);
+    crow_window_update_actions(w);
     return FALSE;
 }
 
@@ -506,6 +507,186 @@ static void a_family(GtkAction *a, CrowWindow *w)
     family_show(GTK_WINDOW(w->win), "crowfiler");
 }
 
+/* ---- archivos: abrir con, renombrar, papelera, carpeta nueva --------- */
+
+static void a_open_tab(GtkAction *a, CrowWindow *w) { CUR(w); tab_activate_selection(t, TRUE); }
+
+static void a_open_with(GtkAction *a, CrowWindow *w)
+{
+    GList   *files;
+    char    *type;
+    gboolean has_dir, has_file;
+    CUR(w);
+
+    files = tab_selected_files(t);
+    type = tab_selection_type(t, &has_dir, &has_file);
+    if (files)
+        open_with_dialog(GTK_WINDOW(w->win), files, has_dir && !has_file ? "inode/directory" : type);
+    g_free(type);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_rename(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    char  *name;
+    CUR(w);
+
+    files = tab_selected_files(t);
+    if (files && !files->next) {
+        name = rename_file(GTK_WINDOW(w->win), files->data);
+        tab_select_when_ready(t, name);
+        g_free(name);
+    }
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_trash(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+
+    files = tab_selected_files(t);
+    if (files)
+        trash_files(GTK_WINDOW(w->win), files);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_new_folder(GtkAction *a, CrowWindow *w)
+{
+    char *name;
+    CUR(w);
+
+    name = new_folder(GTK_WINDOW(w->win), t->dir);
+    tab_select_when_ready(t, name);
+    g_free(name);
+}
+
+static void a_properties(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+
+    files = tab_selected_files(t);
+    if (!files)   /* sin nada elegido: la carpeta actual */
+        files = g_list_prepend(NULL, g_object_ref(t->dir));
+    props_show(GTK_WINDOW(w->win), files);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void
+on_open_with_app(GtkMenuItem *mi, CrowWindow *w)
+{
+    GAppInfo *app = g_object_get_data(G_OBJECT(mi), "app");
+    GList    *files;
+    CUR(w);
+
+    files = tab_selected_files(t);
+    launch_with(GTK_WINDOW(w->win), app, files);
+    g_list_free_full(files, g_object_unref);
+}
+
+static GtkWidget *
+action_item(CrowWindow *w, const char *name)
+{
+    return gtk_action_create_menu_item(act(w, name));
+}
+
+/* Menú del clic derecho: sobre elementos o sobre el fondo de la carpeta. */
+void
+crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
+{
+    GtkWidget *menu = gtk_menu_new();
+    GtkWidget *m;
+    CrowTab   *t = crow_window_current_tab(w);
+
+    if (!t)
+        return;
+#define ADD(x) gtk_menu_shell_append(GTK_MENU_SHELL(menu), (x))
+#define SEP()  ADD(gtk_separator_menu_item_new())
+    if (on_item) {
+        gboolean has_dir, has_file;
+        char    *type = tab_selection_type(t, &has_dir, &has_file);
+
+        m = action_item(w, "Open");
+        ADD(m);
+        if (has_dir)
+            ADD(action_item(w, "OpenNewTab"));
+
+        /* Abrir con ▸ las aplicaciones del tipo, si todos son del mismo */
+        if (has_file && !has_dir && type) {
+            GList     *apps = apps_for_type(type), *l;
+            GtkWidget *sub = gtk_menu_new();
+            m = gtk_menu_item_new_with_mnemonic(_("Open Wit_h"));
+            for (l = apps; l; l = l->next) {
+                GAppInfo  *app = l->data;
+                GtkWidget *it = gtk_image_menu_item_new_with_label(g_app_info_get_name(app));
+                GIcon     *icon = g_app_info_get_icon(app);
+                if (icon)
+                    gtk_image_menu_item_set_image(GTK_IMAGE_MENU_ITEM(it),
+                        gtk_image_new_from_gicon(icon, GTK_ICON_SIZE_MENU));
+                gtk_image_menu_item_set_always_show_image(GTK_IMAGE_MENU_ITEM(it), TRUE);
+                g_object_set_data_full(G_OBJECT(it), "app", g_object_ref(app), g_object_unref);
+                g_signal_connect(it, "activate", G_CALLBACK(on_open_with_app), w);
+                gtk_menu_shell_append(GTK_MENU_SHELL(sub), it);
+            }
+            if (apps)
+                gtk_menu_shell_append(GTK_MENU_SHELL(sub), gtk_separator_menu_item_new());
+            gtk_menu_shell_append(GTK_MENU_SHELL(sub), action_item(w, "OpenWith"));
+            gtk_menu_item_set_submenu(GTK_MENU_ITEM(m), sub);
+            ADD(m);
+            g_list_free_full(apps, g_object_unref);
+        } else {
+            ADD(action_item(w, "OpenWith"));
+        }
+        g_free(type);
+        SEP();
+        ADD(action_item(w, "Rename"));
+        ADD(action_item(w, "Trash"));
+        SEP();
+        ADD(action_item(w, "Properties"));
+    } else {
+        GtkWidget *sub = gtk_menu_new();
+        static const char *sorts[] = { "SortName", "SortSize", "SortType", "SortMtime",
+                                       NULL, "SortDesc", "DirsFirst" };
+        int i;
+
+        ADD(action_item(w, "NewFolder"));
+        SEP();
+        ADD(action_item(w, "SelectAll"));
+        ADD(action_item(w, "ShowHidden"));
+        m = gtk_menu_item_new_with_mnemonic(_("_Sort by"));
+        for (i = 0; i < (int)G_N_ELEMENTS(sorts); i++)
+            gtk_menu_shell_append(GTK_MENU_SHELL(sub), sorts[i] ? action_item(w, sorts[i])
+                                                                : gtk_separator_menu_item_new());
+        gtk_menu_item_set_submenu(GTK_MENU_ITEM(m), sub);
+        ADD(m);
+        ADD(action_item(w, "Reload"));
+        SEP();
+        ADD(action_item(w, "Properties"));
+    }
+#undef ADD
+#undef SEP
+    gtk_widget_show_all(menu);
+    g_signal_connect(menu, "selection-done", G_CALLBACK(gtk_widget_destroy), NULL);
+    gtk_menu_popup(GTK_MENU(menu), NULL, NULL, NULL, NULL, ev ? ev->button : 0,
+                   ev ? ev->time : gtk_get_current_event_time());
+}
+
+void
+crow_window_update_actions(CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    goffset  size;
+    int      n = t ? tab_selection_info(t, &size) : 0;
+
+    gtk_action_set_sensitive(act(w, "Open"), n > 0);
+    gtk_action_set_sensitive(act(w, "OpenNewTab"), n > 0);
+    gtk_action_set_sensitive(act(w, "OpenWith"), n > 0);
+    gtk_action_set_sensitive(act(w, "Rename"), n == 1);
+    gtk_action_set_sensitive(act(w, "Trash"), n > 0);
+}
+
 static void a_about(GtkAction *a, CrowWindow *w)
 {
     const char *authors[] = { "Sculptor Astro Soft", NULL };
@@ -533,6 +714,12 @@ static const GtkActionEntry entries[] = {
     { "NewTab",    "tab-new",          N_("New _Tab"),    "<control>T", N_("Open a new tab here"), G_CALLBACK(a_new_tab) },
     { "NewWindow", "window-new",       N_("New _Window"), "<control>N", NULL, G_CALLBACK(a_new_window) },
     { "Open",      GTK_STOCK_OPEN,     N_("_Open"),       "", NULL, G_CALLBACK(a_open) },
+    { "OpenNewTab", "tab-new",         N_("Open in New _Tab"), "<control>Return", NULL, G_CALLBACK(a_open_tab) },
+    { "OpenWith",  NULL,               N_("Open With _Other Application…"), "<control><shift>O", NULL, G_CALLBACK(a_open_with) },
+    { "NewFolder", "folder-new",       N_("New _Folder…"), "<control><shift>N", NULL, G_CALLBACK(a_new_folder) },
+    { "Properties", GTK_STOCK_PROPERTIES, N_("P_roperties"), "<alt>Return", NULL, G_CALLBACK(a_properties) },
+    { "Rename",    NULL,               N_("_Rename…"),    "F2", NULL, G_CALLBACK(a_rename) },
+    { "Trash",     "user-trash",       N_("Move to the _Trash"), "Delete", NULL, G_CALLBACK(a_trash) },
     { "CloseTab",  GTK_STOCK_CLOSE,    N_("_Close Tab"),  "<control>W", NULL, G_CALLBACK(a_close_tab) },
     { "CloseWin",  NULL,               N_("Close Win_dow"), "<control><shift>W", NULL, G_CALLBACK(a_close_win) },
     { "Quit",      GTK_STOCK_QUIT,     N_("_Quit"),       "<control>Q", NULL, G_CALLBACK(a_quit) },
@@ -582,10 +769,12 @@ static const char *ui_xml =
 " <menubar name='Menu'>"
 "  <menu action='FileMenu'>"
 "   <menuitem action='NewTab'/><menuitem action='NewWindow'/>"
-"   <separator/><menuitem action='Open'/>"
+"   <separator/><menuitem action='Open'/><menuitem action='OpenNewTab'/><menuitem action='OpenWith'/>"
+"   <separator/><menuitem action='NewFolder'/><menuitem action='Properties'/>"
 "   <separator/><menuitem action='CloseTab'/><menuitem action='CloseWin'/><menuitem action='Quit'/>"
 "  </menu>"
-"  <menu action='EditMenu'><menuitem action='SelectAll'/></menu>"
+"  <menu action='EditMenu'><menuitem action='Rename'/><menuitem action='Trash'/>"
+"   <separator/><menuitem action='SelectAll'/></menu>"
 "  <menu action='ViewMenu'>"
 "   <menuitem action='ViewIcons'/><menuitem action='ViewDetails'/><menuitem action='ViewCompact'/>"
 "   <separator/><menuitem action='Thumbnails'/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomNormal'/>"
@@ -664,8 +853,10 @@ on_key_press(GtkWidget *win, GdkEventKey *ev, CrowWindow *w)
     guint      mods = ev->state & gtk_accelerator_get_default_mod_mask();
     CrowTab   *t = crow_window_current_tab(w);
 
+    /* en la barra de ubicación, Supr, F2 o Inicio son del texto, no de
+     * los archivos: primero se le ofrece la tecla a la entrada */
     if (GTK_IS_ENTRY(focus))
-        return FALSE;
+        return gtk_window_propagate_key_event(GTK_WINDOW(win), ev);
     /* Retroceso sube de carpeta, como en ROX-Filer y Thunar */
     if (ev->keyval == GDK_BackSpace && mods == 0 && t) {
         tab_up(t);
@@ -877,5 +1068,6 @@ crow_window_new(void)
     g_signal_connect(w->win, "destroy", G_CALLBACK(on_destroy), w);
 
     sync_view_controls(w);
+    crow_window_update_actions(w);
     return w;
 }

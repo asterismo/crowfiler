@@ -57,6 +57,12 @@ msgid_plural "%d selected (%s)"
 msgstr[0] "%d seleccionado (%s)"
 msgstr[1] "%d seleccionados (%s)"
 
+msgid "Open Wit_h"
+msgstr "Abrir _con"
+
+msgid "_Sort by"
+msgstr "_Ordenar por"
+
 msgid ""
 "The crow remembers where it stashed every thing.\n"
 "A lightweight file manager in GTK2."
@@ -76,9 +82,6 @@ msgstr "_Editar"
 msgid "_View"
 msgstr "_Ver"
 
-msgid "_Sort by"
-msgstr "_Ordenar por"
-
 msgid "_Go"
 msgstr "_Ir"
 
@@ -96,6 +99,24 @@ msgstr "Nueva _ventana"
 
 msgid "_Open"
 msgstr "_Abrir"
+
+msgid "Open in New _Tab"
+msgstr "Abrir en una _pestaña nueva"
+
+msgid "Open With _Other Application…"
+msgstr "Abrir con _otra aplicación…"
+
+msgid "New _Folder…"
+msgstr "_Carpeta nueva…"
+
+msgid "P_roperties"
+msgstr "P_ropiedades"
+
+msgid "_Rename…"
+msgstr "_Renombrar…"
+
+msgid "Move to the _Trash"
+msgstr "Mandar a la _papelera"
 
 msgid "_Close Tab"
 msgstr "_Cerrar pestaña"
@@ -327,3 +348,196 @@ msgstr "No hay ninguna aplicación configurada para abrir «%s»"
 
 msgid "“Open with” will come in a later version."
 msgstr "«Abrir con» llega en una versión próxima."
+
+#, c-format
+msgid "Could not start %s"
+msgstr "No se pudo iniciar %s"
+
+msgid "Open With"
+msgstr "Abrir con"
+
+#, c-format
+msgid ""
+"Choose the application to open <b>%s</b>\n"
+"<small>%s</small>"
+msgstr ""
+"Elegí la aplicación para abrir <b>%s</b>\n"
+"<small>%s</small>"
+
+msgid "Co_mmand:"
+msgstr "Co_mando:"
+
+msgid "Or type a command; the file is added at the end"
+msgstr "O escribí un comando; el archivo se agrega al final"
+
+#, c-format
+msgid "_Always use it for “%s”"
+msgstr "Usarla _siempre para «%s»"
+
+msgid "That command can't be used"
+msgstr "Ese comando no se puede usar"
+
+#, c-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d archivo"
+msgstr[1] "%d archivos"
+
+msgid "Could not save it as the default application"
+msgstr "No se pudo dejar como aplicación predeterminada"
+
+msgid "The name can't be empty"
+msgstr "El nombre no puede quedar vacío"
+
+msgid "The name can't contain “/”"
+msgstr "El nombre no puede tener «/»"
+
+msgid "A “/” separates folders in a path."
+msgstr "La «/» separa las carpetas en una ruta."
+
+msgid "Could not rename"
+msgstr "No se pudo renombrar"
+
+msgid "Rename"
+msgstr "Renombrar"
+
+msgid "New name:"
+msgstr "Nombre nuevo:"
+
+msgid "_Rename"
+msgstr "_Renombrar"
+
+#, c-format
+msgid "There is already something called “%s” here"
+msgstr "Ya hay algo que se llama «%s» acá"
+
+msgid "Choose another name."
+msgstr "Elegí otro nombre."
+
+msgid "New Folder"
+msgstr "Carpeta nueva"
+
+msgid "Folder name:"
+msgstr "Nombre de la carpeta:"
+
+msgid "C_reate"
+msgstr "C_rear"
+
+msgid "Could not create the folder"
+msgstr "No se pudo crear la carpeta"
+
+#, c-format
+msgid "%d item could not be moved to the trash"
+msgid_plural "%d items could not be moved to the trash"
+msgstr[0] "%d elemento no se pudo mandar a la papelera"
+msgstr[1] "%d elementos no se pudieron mandar a la papelera"
+
+msgid "This disk has no trash (for example, some USB sticks or network folders)."
+msgstr "Este disco no tiene papelera (por ejemplo, algunos pendrives o carpetas de red)."
+
+#, c-format
+msgid "%s (%s bytes)"
+msgstr "%s (%s bytes)"
+
+msgid "%A %d %B %Y, %H:%M:%S"
+msgstr "%A %d de %B de %Y, %H:%M:%S"
+
+#, c-format
+msgid "%s file"
+msgid_plural "%s files"
+msgstr[0] "%s archivo"
+msgstr[1] "%s archivos"
+
+#, c-format
+msgid "%s folder"
+msgid_plural "%s folders"
+msgstr[0] "%s carpeta"
+msgstr[1] "%s carpetas"
+
+msgid "Could not change the permissions"
+msgstr "No se pudieron cambiar los permisos"
+
+msgid "Owner"
+msgstr "Dueño"
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Others"
+msgstr "Otros"
+
+msgid "Read"
+msgstr "Leer"
+
+msgid "Write"
+msgstr "Escribir"
+
+msgid "Enter"
+msgstr "Entrar"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Owner / group:"
+msgstr "Dueño / grupo:"
+
+msgid "In numbers:"
+msgstr "En números:"
+
+msgid "Only the owner can change the permissions."
+msgstr "Solo el dueño puede cambiar los permisos."
+
+msgid "Could not read the properties"
+msgstr "No se pudieron leer las propiedades"
+
+#, c-format
+msgid "%s — Properties"
+msgstr "%s — Propiedades"
+
+#, c-format
+msgid "%d item — Properties"
+msgid_plural "%d items — Properties"
+msgstr[0] "%d elemento — Propiedades"
+msgstr[1] "%d elementos — Propiedades"
+
+msgid "Type:"
+msgstr "Tipo:"
+
+msgid "Location:"
+msgstr "Ubicación:"
+
+msgid "Link to:"
+msgstr "Enlace a:"
+
+msgid "Contents:"
+msgstr "Contenido:"
+
+msgid "Counting…"
+msgstr "Contando…"
+
+msgid "Size:"
+msgstr "Tamaño:"
+
+msgid "Modified:"
+msgstr "Modificado:"
+
+msgid "Accessed:"
+msgstr "Último acceso:"
+
+msgid "Opens with:"
+msgstr "Se abre con:"
+
+msgid "(nothing)"
+msgstr "(ninguna)"
+
+msgid "C_hange…"
+msgstr "_Cambiar…"
+
+msgid "Total size:"
+msgstr "Tamaño total:"
+
+msgid "General"
+msgstr "General"
+
+msgid "Permissions"
+msgstr "Permisos"

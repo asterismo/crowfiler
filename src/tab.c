@@ -1168,6 +1168,7 @@ make_treeview(CrowTab *t)
                      G_CALLBACK(on_selection_changed), t);
     g_signal_connect(tv, "button-press-event", G_CALLBACK(on_button_press), t);
     g_signal_connect(tv, "popup-menu", G_CALLBACK(on_popup_menu), t);
+    tab_setup_dnd(t, tv);
     return tv;
 }
 
@@ -1199,6 +1200,7 @@ make_iconview(CrowTab *t, gboolean compact)
     g_signal_connect(iv, "selection-changed", G_CALLBACK(on_selection_changed), t);
     g_signal_connect(iv, "button-press-event", G_CALLBACK(on_button_press), t);
     g_signal_connect(iv, "popup-menu", G_CALLBACK(on_popup_menu), t);
+    tab_setup_dnd(t, iv);
     g_signal_connect_after(iv, "size-allocate", G_CALLBACK(on_iconview_size), t);
     return iv;
 }

@@ -22,7 +22,7 @@
 #define N_(s) (s)
 
 #define CROW_NAME    "CrowFiler"
-#define CROW_VERSION "0.3.0"
+#define CROW_VERSION "0.4.0"
 #define CROW_URL     "https://github.com/asterismo/crowfiler"
 
 /* Colores de la familia (PelicanMail, RhinoChat, LynxView) */
@@ -184,6 +184,20 @@ GList    *apps_for_type(const char *type);
 gboolean  launch_with(GtkWindow *parent, GAppInfo *app, GList *files);
 GAppInfo *choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *remember);
 void      open_with_dialog(GtkWindow *parent, GList *files, const char *type);
+
+/* ---- tareas en segundo plano (jobs.c) -------------------------------- */
+typedef enum { JOB_COPY, JOB_MOVE, JOB_DELETE } JobKind;
+void     job_start(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest);
+void     delete_files(GtkWindow *parent, GList *files);
+gboolean jobs_running(void);
+void     crow_window_job_done(GtkWindow *win, GFile *dest, GList *names, gboolean long_job);
+int      crow_window_count(void);
+
+/* ---- portapapeles y arrastrar (clip.c) ------------------------------- */
+void     clip_set(GList *files, gboolean cut);
+void     clip_paste(CrowWindow *w, GFile *dest);
+GList   *uris_to_files(const char *const *uris);
+void     tab_setup_dnd(CrowTab *t, GtkWidget *view);
 
 /* ---- operaciones (ops.c) y propiedades (props.c) --------------------- */
 char *rename_file(GtkWindow *parent, GFile *file);

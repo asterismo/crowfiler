@@ -14,6 +14,7 @@
 #include <gio/gio.h>
 #include <gdk/gdkkeysyms.h>
 #include <libintl.h>
+#include "exo/exo-icon-view.h"
 
 /* Traducciones (gettext). Los textos del código están en inglés; el
  * español y los demás idiomas están en po/. */
@@ -22,7 +23,7 @@
 #define N_(s) (s)
 
 #define CROW_NAME    "CrowFiler"
-#define CROW_VERSION "0.5.0"
+#define CROW_VERSION "0.6.0"
 #define CROW_URL     "https://github.com/asterismo/crowfiler"
 
 /* Colores de la familia (PelicanMail, RhinoChat, LynxView) */
@@ -111,6 +112,10 @@ struct _CrowTab {
     GtkWidget *label, *label_box, *spinner;
     guint      thumb_idle;          /* pedir las miniaturas de lo visible */
     ViewMode   mode;                /* vista armada en este momento */
+    gboolean   detached;            /* listando: el modelo todavía no está en la vista */
+    guint      attach_id;           /* conectarlo igual si el listado tarda */
+    char      *filter_raw;          /* lo escrito en "Filtrar" (Ctrl+F), o NULL */
+    char      *filter_key;          /* lo mismo, en minúsculas y normalizado */
 };
 
 struct _CrowWindow {
@@ -124,6 +129,17 @@ struct _CrowWindow {
     GCancellable   *free_cancel;      /* consulta de espacio libre */
     char           *flash;            /* aviso momentáneo en la barra de estado */
     guint           flash_id;
+
+    /* terminal de abajo (term.c) */
+    GtkWidget      *vpaned, *term_box, *term;
+    GPid            term_pid, term_shell;
+    gboolean        term_is_vte;
+    char           *term_dir;         /* donde creemos que está el shell */
+    gint64          term_expect_until;
+    guint           term_poll;
+
+    /* filtrar la carpeta (Ctrl+F) */
+    GtkWidget      *filterbar, *filter_entry;
 };
 
 /* ---- preferencias (prefs.c) ----------------------------------------- */
@@ -141,6 +157,12 @@ typedef struct {
     int      col_width[N_SORTS];    /* anchos de la vista detallada */
     gboolean thumbnails;            /* miniaturas en la vista de íconos */
     int      thumb_max_mb;          /* no hacer miniaturas de archivos más grandes */
+    int      archive_format;        /* el último elegido al comprimir */
+    int      density;               /* espaciado: 0 compacto, 1 normal, 2 amplio */
+    gboolean terminal;              /* terminal abajo (F4) */
+    int      terminal_height;
+    char    *terminal_font;         /* de la terminal de abajo */
+    char    *terminal_cmd;          /* la externa (Ctrl+Alt+T); vacío: la primera que haya */
 } Prefs;
 
 extern Prefs prefs;
@@ -159,6 +181,21 @@ void        crow_window_set_sort(CrowWindow *w, SortKey key, gboolean desc);
 void        crow_window_go(CrowWindow *w, GFile *dir, gboolean new_tab);
 void        crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item);
 void        crow_window_update_actions(CrowWindow *w);
+
+void        crow_window_terminal_shown(CrowWindow *w, gboolean on);
+
+/* ---- terminal (term.c) ---------------------------------------------- */
+void     term_toggle(CrowWindow *w);
+void     term_set_visible(CrowWindow *w, gboolean on);
+void     term_follow(CrowWindow *w, GFile *dir);
+gboolean term_key(CrowWindow *w, GdkEventKey *ev);
+gboolean term_has_focus(CrowWindow *w);
+void     term_destroy(CrowWindow *w);
+void     term_open_external(GtkWindow *parent, GFile *dir);
+
+/* ---- buscar (search.c) y atajos (shortcuts.c) ------------------------ */
+void search_show(CrowWindow *w, GFile *dir, const char *text);
+void shortcuts_show(CrowWindow *w);
 
 /* ---- pestañas (tab.c) ----------------------------------------------- */
 CrowTab *tab_new(CrowWindow *w, GFile *dir);
@@ -180,6 +217,9 @@ void     tab_activate_selection(CrowTab *t, gboolean new_tab);
 char    *tab_title(CrowTab *t);
 void     tab_select_when_ready(CrowTab *t, const char *name);
 char    *tab_selection_type(CrowTab *t, gboolean *has_dir, gboolean *has_file);
+void     tab_set_filter(CrowTab *t, const char *text);
+void     tab_apply_density(CrowTab *t);
+int      tab_visible_count(CrowTab *t);
 
 /* ---- abrir con (openwith.c) ----------------------------------------- */
 GList    *apps_for_type(const char *type);
@@ -187,13 +227,27 @@ gboolean  launch_with(GtkWindow *parent, GAppInfo *app, GList *files);
 GAppInfo *choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *remember);
 void      open_with_dialog(GtkWindow *parent, GList *files, const char *type);
 
+/* ---- nombre bajo el ícono, como en PCManFM (celltext.c) ------------- */
+GtkCellRenderer *crow_cell_text_new(void);
+gboolean         crow_cell_text_is_cut(GtkCellRenderer *cell, GtkWidget *widget, const char *text);
+
 /* ---- tareas en segundo plano (jobs.c) -------------------------------- */
-typedef enum { JOB_COPY, JOB_MOVE, JOB_DELETE } JobKind;
+typedef enum { JOB_COPY, JOB_MOVE, JOB_DELETE, JOB_COMPRESS, JOB_EXTRACT } JobKind;
 void     job_start(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest);
+void     job_start_archive(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest,
+                           int fmt, const char *name);
 void     delete_files(GtkWindow *parent, GList *files);
 gboolean jobs_running(void);
 void     crow_window_job_done(GtkWindow *win, GFile *dest, GList *names, gboolean long_job);
 int      crow_window_count(void);
+
+/* ---- comprimir y extraer (archive.c) -------------------------------- */
+void        archive_compress_dialog(GtkWindow *parent, GFile *dir, GList *files);
+gboolean    archive_can_extract(GFile *f);
+void        archive_extract(GtkWindow *parent, GList *archives, GFile *dest);
+void        archive_extract_to_dialog(GtkWindow *parent, GList *archives, GFile *start);
+const char *archive_manager_name(void);       /* "Xarchiver", o NULL si no hay */
+void        archive_open_in_manager(GtkWindow *parent, GList *files);
 
 /* ---- portapapeles y arrastrar (clip.c) ------------------------------- */
 void     clip_set(GList *files, gboolean cut);

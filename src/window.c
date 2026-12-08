@@ -10,6 +10,11 @@
 static int    n_windows;
 static GList *windows;   /* CrowWindow* abiertas */
 
+static void filter_sync(CrowWindow *w, CrowTab *t);
+static void a_filter(GtkAction *a, CrowWindow *w);
+static void a_search(GtkAction *a, CrowWindow *w);
+static void a_shortcuts(GtkAction *a, CrowWindow *w);
+
 static const int zoom_steps[] = { 24, 32, 48, 64, 96, 128, 192, 256 };
 
 /* ---- pestañas ------------------------------------------------------- */
@@ -193,6 +198,9 @@ status_idle_cb(gpointer data)
     shown = t->n_items - (prefs.show_hidden ? 0 : t->n_hidden);
     if (t->error)
         s = g_strdup("");
+    else if (t->filter_key)
+        s = g_strdup_printf(ngettext("%d of %d item (filtered)", "%d of %d items (filtered)", shown),
+                            tab_visible_count(t), shown);
     else if (t->n_hidden && !prefs.show_hidden)
         s = g_strdup_printf(ngettext("%d item (%d hidden)", "%d items (%d hidden)", shown),
                             shown, t->n_hidden);
@@ -286,6 +294,8 @@ crow_window_tab_changed(CrowWindow *w, CrowTab *t)
             tab_set_view(t, prefs.view);
         query_free_space(w, t);
         places_select_current(w);
+        term_follow(w, t->dir);
+        filter_sync(w, t);
         crow_window_update_status(w);
     }
     g_free(path);
@@ -527,6 +537,30 @@ static void a_view(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
     sync_view_controls(w);
 }
 
+static void
+each_density(CrowTab *t)
+{
+    tab_apply_density(t);
+}
+
+static void
+each_window_density(gpointer data, gpointer user)
+{
+    CrowWindow *w = data;
+    w->syncing = TRUE;
+    gtk_radio_action_set_current_value(GTK_RADIO_ACTION(act(w, "DensityTight")), prefs.density);
+    w->syncing = FALSE;
+    crow_window_for_each_tab(w, each_density);
+}
+
+static void a_density(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    prefs.density = gtk_radio_action_get_current_value(cur);
+    g_list_foreach(windows, each_window_density, NULL);   /* en todas las ventanas */
+}
+
 static void a_sort(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
 {
     if (w->syncing)
@@ -568,6 +602,26 @@ static void a_thumbnails(GtkToggleAction *a, CrowWindow *w)
         return;
     prefs.thumbnails = gtk_toggle_action_get_active(a);
     crow_window_for_each_tab(w, each_thumbs);
+}
+
+static void a_terminal(GtkToggleAction *a, CrowWindow *w)
+{
+    if (!w->syncing)
+        term_set_visible(w, gtk_toggle_action_get_active(a));
+}
+
+void
+crow_window_terminal_shown(CrowWindow *w, gboolean on)
+{
+    w->syncing = TRUE;
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Terminal")), on);
+    w->syncing = FALSE;
+}
+
+static void a_open_terminal(GtkAction *a, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    term_open_external(GTK_WINDOW(w->win), t ? t->dir : NULL);
 }
 
 static void a_sidebar(GtkToggleAction *a, CrowWindow *w)
@@ -653,6 +707,61 @@ static void a_delete(GtkAction *a, CrowWindow *w)
     CUR(w);
     files = tab_selected_files(t);
     delete_files(GTK_WINDOW(w->win), files);
+    g_list_free_full(files, g_object_unref);
+}
+
+/* ---- comprimir y extraer ------------------------------------------- */
+
+/* ¿Todo lo elegido se puede extraer? (hasta 200: más no tiene sentido) */
+static gboolean
+all_archives(GList *files)
+{
+    GList *l;
+    int    n = 0;
+    if (!files)
+        return FALSE;
+    for (l = files; l; l = l->next)
+        if (++n > 200 || !archive_can_extract(l->data))
+            return FALSE;
+    return TRUE;
+}
+
+static void a_compress(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    archive_compress_dialog(GTK_WINDOW(w->win), t->dir, files);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_extract_here(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    if (all_archives(files))
+        archive_extract(GTK_WINDOW(w->win), files, t->dir);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_extract_to(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    if (all_archives(files))
+        archive_extract_to_dialog(GTK_WINDOW(w->win), files, t->dir);
+    g_list_free_full(files, g_object_unref);
+}
+
+static void a_open_archiver(GtkAction *a, CrowWindow *w)
+{
+    GList *files;
+    CUR(w);
+    files = tab_selected_files(t);
+    if (all_archives(files))
+        archive_open_in_manager(GTK_WINDOW(w->win), files);
     g_list_free_full(files, g_object_unref);
 }
 
@@ -791,6 +900,14 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
         ADD(action_item(w, "Cut"));
         ADD(action_item(w, "Copy"));
         SEP();
+        if (gtk_action_get_sensitive(act(w, "ExtractHere"))) {
+            ADD(action_item(w, "ExtractHere"));
+            ADD(action_item(w, "ExtractTo"));
+            if (gtk_action_get_visible(act(w, "OpenArchiver")))
+                ADD(action_item(w, "OpenArchiver"));
+        }
+        ADD(action_item(w, "Compress"));
+        SEP();
         ADD(action_item(w, "Rename"));
         ADD(action_item(w, "Trash"));
         ADD(action_item(w, "Delete"));
@@ -840,6 +957,18 @@ crow_window_update_actions(CrowWindow *w)
     gtk_action_set_sensitive(act(w, "Delete"), n > 0);
     gtk_action_set_sensitive(act(w, "Copy"), n > 0);
     gtk_action_set_sensitive(act(w, "Cut"), n > 0);
+    gtk_action_set_sensitive(act(w, "Compress"), n > 0);
+    {
+        gboolean arc = FALSE;
+        if (n > 0 && n <= 200) {
+            GList *files = tab_selected_files(t);
+            arc = all_archives(files);
+            g_list_free_full(files, g_object_unref);
+        }
+        gtk_action_set_sensitive(act(w, "ExtractHere"), arc);
+        gtk_action_set_sensitive(act(w, "ExtractTo"), arc);
+        gtk_action_set_sensitive(act(w, "OpenArchiver"), arc);
+    }
 }
 
 static void a_about(GtkAction *a, CrowWindow *w)
@@ -866,6 +995,7 @@ static const GtkActionEntry entries[] = {
     { "EditMenu", NULL, N_("_Edit"), NULL, NULL, NULL },
     { "ViewMenu", NULL, N_("_View"), NULL, NULL, NULL },
     { "SortMenu", NULL, N_("_Sort by"), NULL, NULL, NULL },
+    { "DensityMenu", NULL, N_("S_pacing"), NULL, NULL, NULL },
     { "GoMenu",   NULL, N_("_Go"), NULL, NULL, NULL },
     { "HelpMenu", NULL, N_("_Help"), NULL, NULL, NULL },
 
@@ -874,6 +1004,11 @@ static const GtkActionEntry entries[] = {
     { "Open",      GTK_STOCK_OPEN,     N_("_Open"),       "", NULL, G_CALLBACK(a_open) },
     { "OpenNewTab", "tab-new",         N_("Open in New _Tab"), "<control>Return", NULL, G_CALLBACK(a_open_tab) },
     { "OpenWith",  NULL,               N_("Open With _Other Application…"), "<control><shift>O", NULL, G_CALLBACK(a_open_with) },
+    { "Compress",  "package-x-generic", N_("_Compress…"), "<control><shift>C", N_("Make an archive with the selected items"), G_CALLBACK(a_compress) },
+    { "ExtractHere", NULL,             N_("E_xtract Here"), "<control><shift>E", NULL, G_CALLBACK(a_extract_here) },
+    { "ExtractTo", NULL,               N_("Extract _To…"), "<control><shift>X", NULL, G_CALLBACK(a_extract_to) },
+    { "OpenArchiver", NULL,            N_("Open in the Archive Manager"), "<control><shift>A", NULL, G_CALLBACK(a_open_archiver) },
+    { "OpenTerminal", "utilities-terminal", N_("Open a Te_rminal Here"), "<control><alt>T", NULL, G_CALLBACK(a_open_terminal) },
     { "NewFolder", "folder-new",       N_("New _Folder…"), "<control><shift>N", NULL, G_CALLBACK(a_new_folder) },
     { "Properties", GTK_STOCK_PROPERTIES, N_("P_roperties"), "<alt>Return", NULL, G_CALLBACK(a_properties) },
     { "Rename",    NULL,               N_("_Rename…"),    "F2", NULL, G_CALLBACK(a_rename) },
@@ -887,6 +1022,9 @@ static const GtkActionEntry entries[] = {
     { "Quit",      GTK_STOCK_QUIT,     N_("_Quit"),       "<control>Q", NULL, G_CALLBACK(a_quit) },
 
     { "SelectAll", GTK_STOCK_SELECT_ALL, N_("Select _All"), "<control>A", NULL, G_CALLBACK(a_select_all) },
+    { "Filter",    GTK_STOCK_FIND,     N_("_Filter…"),    "<control>F", N_("Show only the names that contain a text"), G_CALLBACK(a_filter) },
+    { "Search",    NULL,               N_("_Search in Subfolders…"), "<control><shift>F", NULL, G_CALLBACK(a_search) },
+    { "Shortcuts", NULL,               N_("_Keyboard Shortcuts"), "F1", NULL, G_CALLBACK(a_shortcuts) },
 
     { "ZoomIn",     GTK_STOCK_ZOOM_IN,  N_("_Larger Icons"),  "<control>plus", N_("Larger icons"), G_CALLBACK(a_zoom_in) },
     { "ZoomOut",    GTK_STOCK_ZOOM_OUT, N_("S_maller Icons"), "<control>minus", N_("Smaller icons"), G_CALLBACK(a_zoom_out) },
@@ -910,6 +1048,7 @@ static const GtkToggleActionEntry toggles[] = {
     { "Thumbnails", NULL, N_("_Thumbnails"),    "<control>M", N_("Show image and video thumbnails"), G_CALLBACK(a_thumbnails), TRUE },
     { "ShowHidden", NULL, N_("_Hidden Files"),  "<control>H", N_("Show hidden files"), G_CALLBACK(a_hidden), FALSE },
     { "Sidebar",    NULL, N_("Side _Panel"),    "F9", NULL, G_CALLBACK(a_sidebar), TRUE },
+    { "Terminal",   "utilities-terminal", N_("T_erminal"), "F4", N_("A terminal below, in this folder"), G_CALLBACK(a_terminal), FALSE },
     { "SortDesc",   NULL, N_("_Descending"),    NULL, NULL, G_CALLBACK(a_sort_desc), FALSE },
     { "DirsFirst",  NULL, N_("_Folders First"), NULL, NULL, G_CALLBACK(a_dirs_first), TRUE },
 };
@@ -918,6 +1057,12 @@ static const GtkRadioActionEntry view_entries[] = {
     { "ViewIcons",   NULL, N_("_Icons"),   "<control>1", N_("Icon view"), VIEW_ICONS },
     { "ViewDetails", NULL, N_("_Details"), "<control>2", N_("Detailed list"), VIEW_DETAILS },
     { "ViewCompact", NULL, N_("_Compact"), "<control>3", N_("Compact list"), VIEW_COMPACT },
+};
+
+static const GtkRadioActionEntry density_entries[] = {
+    { "DensityTight",  NULL, N_("_Tight"), "<control><alt>1", N_("Less space between icons"), 0 },
+    { "DensityNormal", NULL, N_("_Normal"),  "<control><alt>2", N_("Spacing like PCManFM"), 1 },
+    { "DensityLoose",  NULL, N_("_Loose"),   "<control><alt>3", N_("More space between icons"), 2 },
 };
 
 static const GtkRadioActionEntry sort_entries[] = {
@@ -933,22 +1078,27 @@ static const char *ui_xml =
 "  <menu action='FileMenu'>"
 "   <menuitem action='NewTab'/><menuitem action='NewWindow'/>"
 "   <separator/><menuitem action='Open'/><menuitem action='OpenNewTab'/><menuitem action='OpenWith'/>"
+"   <separator/><menuitem action='Compress'/><menuitem action='ExtractHere'/><menuitem action='ExtractTo'/>"
+"   <menuitem action='OpenArchiver'/>"
+"   <separator/><menuitem action='OpenTerminal'/>"
 "   <separator/><menuitem action='NewFolder'/><menuitem action='Properties'/>"
 "   <separator/><menuitem action='CloseTab'/><menuitem action='CloseWin'/><menuitem action='Quit'/>"
 "  </menu>"
 "  <menu action='EditMenu'><menuitem action='Cut'/><menuitem action='Copy'/><menuitem action='Paste'/>"
 "   <separator/><menuitem action='Rename'/><menuitem action='Trash'/><menuitem action='Delete'/>"
-"   <separator/><menuitem action='SelectAll'/></menu>"
+"   <separator/><menuitem action='SelectAll'/>"
+"   <separator/><menuitem action='Filter'/><menuitem action='Search'/></menu>"
 "  <menu action='ViewMenu'>"
 "   <menuitem action='ViewIcons'/><menuitem action='ViewDetails'/><menuitem action='ViewCompact'/>"
 "   <separator/><menuitem action='Thumbnails'/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomNormal'/>"
+"   <menu action='DensityMenu'><menuitem action='DensityTight'/><menuitem action='DensityNormal'/><menuitem action='DensityLoose'/></menu>"
 "   <separator/>"
 "   <menu action='SortMenu'>"
 "    <menuitem action='SortName'/><menuitem action='SortSize'/>"
 "    <menuitem action='SortType'/><menuitem action='SortMtime'/>"
 "    <separator/><menuitem action='SortDesc'/><menuitem action='DirsFirst'/>"
 "   </menu>"
-"   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/>"
+"   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/><menuitem action='Terminal'/>"
 "   <separator/><menuitem action='Reload'/>"
 "  </menu>"
 "  <menu action='GoMenu'>"
@@ -957,11 +1107,11 @@ static const char *ui_xml =
 "   <menuitem action='Bookmark'/><menuitem action='FocusSidebar'/>"
 "   <separator/><menuitem action='NextTab'/><menuitem action='PrevTab'/>"
 "  </menu>"
-"  <menu action='HelpMenu'><menuitem action='About'/></menu>"
+"  <menu action='HelpMenu'><menuitem action='Shortcuts'/><menuitem action='About'/></menu>"
 " </menubar>"
 " <toolbar name='Toolbar'>"
 "  <toolitem action='Back'/><toolitem action='Forward'/><toolitem action='Up'/>"
-"  <toolitem action='Home'/><toolitem action='Reload'/>"
+"  <toolitem action='Home'/><toolitem action='Reload'/><toolitem action='ShowHidden'/>"
 "  <placeholder name='LocationHere'/>"
 "  <toolitem action='NewTab'/>"
 " </toolbar>"
@@ -1018,6 +1168,13 @@ on_key_press(GtkWidget *win, GdkEventKey *ev, CrowWindow *w)
     guint      mods = ev->state & gtk_accelerator_get_default_mod_mask();
     CrowTab   *t = crow_window_current_tab(w);
 
+    /* en la terminal, las teclas son de la terminal (salvo F4) */
+    if (term_key(w, ev))
+        return TRUE;
+    if (ev->keyval == GDK_F4 && mods == 0) {
+        term_toggle(w);
+        return TRUE;
+    }
     /* en la barra de ubicación, Supr, F2 o Inicio son del texto, no de
      * los archivos: primero se le ofrece la tecla a la entrada */
     if (GTK_IS_ENTRY(focus))
@@ -1084,7 +1241,136 @@ on_button_press(GtkWidget *win, GdkEventButton *ev, CrowWindow *w)
     return FALSE;
 }
 
+/* ---- filtrar la carpeta (Ctrl+F) -------------------------------------- */
+
+static void
+on_filter_changed(GtkEditable *e, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    if (t && !w->syncing)
+        tab_set_filter(t, gtk_entry_get_text(GTK_ENTRY(e)));
+}
+
+static void
+filter_close(CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    w->syncing = TRUE;
+    gtk_entry_set_text(GTK_ENTRY(w->filter_entry), "");
+    w->syncing = FALSE;
+    if (t) {
+        tab_set_filter(t, NULL);
+        tab_focus(t);
+    }
+    gtk_widget_hide(w->filterbar);
+}
+
+static gboolean
+on_filter_key(GtkWidget *e, GdkEventKey *ev, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    if (ev->keyval == GDK_Escape) {
+        filter_close(w);
+        return TRUE;
+    }
+    /* Enter o flecha abajo: a los archivos, con el filtro puesto */
+    if ((ev->keyval == GDK_Return || ev->keyval == GDK_KP_Enter || ev->keyval == GDK_Down) && t) {
+        tab_focus(t);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static void
+on_filter_close_clicked(GtkButton *b, CrowWindow *w)
+{
+    filter_close(w);
+}
+
+static GtkWidget *
+filter_bar_new(CrowWindow *w)
+{
+    GtkWidget *hb = gtk_hbox_new(FALSE, 6), *lbl, *close;
+    gtk_container_set_border_width(GTK_CONTAINER(hb), 3);
+    lbl = gtk_label_new_with_mnemonic(_("_Filter:"));
+    w->filter_entry = gtk_entry_new();
+    gtk_widget_set_tooltip_text(w->filter_entry,
+        _("Shows only the names that contain this text. Esc removes the filter."));
+    gtk_label_set_mnemonic_widget(GTK_LABEL(lbl), w->filter_entry);
+    g_signal_connect(w->filter_entry, "changed", G_CALLBACK(on_filter_changed), w);
+    g_signal_connect(w->filter_entry, "key-press-event", G_CALLBACK(on_filter_key), w);
+    close = gtk_button_new();
+    gtk_button_set_relief(GTK_BUTTON(close), GTK_RELIEF_NONE);
+    gtk_button_set_image(GTK_BUTTON(close), gtk_image_new_from_stock(GTK_STOCK_CLOSE, GTK_ICON_SIZE_MENU));
+    gtk_widget_set_tooltip_text(close, _("Remove the filter (Esc)"));
+    g_signal_connect(close, "clicked", G_CALLBACK(on_filter_close_clicked), w);
+    gtk_box_pack_start(GTK_BOX(hb), lbl, FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(hb), w->filter_entry, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), close, FALSE, FALSE, 0);
+    return hb;
+}
+
+/* La barra muestra el filtro de la pestaña actual (cada una tiene el suyo). */
+static void
+filter_sync(CrowWindow *w, CrowTab *t)
+{
+    const char *cur;
+    if (!w->filterbar)
+        return;
+    cur = gtk_entry_get_text(GTK_ENTRY(w->filter_entry));
+    if (t && t->filter_raw) {
+        if (strcmp(cur, t->filter_raw)) {
+            w->syncing = TRUE;
+            gtk_entry_set_text(GTK_ENTRY(w->filter_entry), t->filter_raw);
+            w->syncing = FALSE;
+        }
+        gtk_widget_show(w->filterbar);
+    } else if (!gtk_widget_has_focus(w->filter_entry)) {
+        w->syncing = TRUE;
+        gtk_entry_set_text(GTK_ENTRY(w->filter_entry), "");
+        w->syncing = FALSE;
+        gtk_widget_hide(w->filterbar);
+    }
+}
+
+static void a_filter(GtkAction *a, CrowWindow *w)
+{
+    gtk_widget_show(w->filterbar);
+    gtk_widget_grab_focus(w->filter_entry);
+    gtk_editable_select_region(GTK_EDITABLE(w->filter_entry), 0, -1);
+}
+
+static void a_search(GtkAction *a, CrowWindow *w)
+{
+    CUR(w);
+    search_show(w, t->dir, gtk_entry_get_text(GTK_ENTRY(w->filter_entry)));
+}
+
+static void a_shortcuts(GtkAction *a, CrowWindow *w)
+{
+    shortcuts_show(w);
+}
+
 /* ---- crear y cerrar ------------------------------------------------- */
+
+static gboolean
+show_term_idle(gpointer data)
+{
+    CrowWindow *w = data;
+    CrowTab    *t = crow_window_current_tab(w);
+    term_set_visible(w, TRUE);
+    if (t)
+        tab_focus(t);   /* al arrancar, el foco en los archivos */
+    return FALSE;
+}
+
+static gboolean
+on_first_map(GtkWidget *win, GdkEvent *ev, CrowWindow *w)
+{
+    g_signal_handlers_disconnect_by_func(win, on_first_map, w);
+    g_timeout_add(150, show_term_idle, w);
+    return FALSE;
+}
 
 static gboolean
 on_configure(GtkWidget *win, GdkEventConfigure *ev, CrowWindow *w)
@@ -1110,6 +1396,9 @@ on_destroy(GtkWidget *win, CrowWindow *w)
 
     if (prefs.sidebar)
         prefs.sidebar_width = gtk_paned_get_position(GTK_PANED(w->paned));
+    if (w->term_box && gtk_widget_get_visible(w->term_box))
+        prefs.terminal_height = MAX(60, w->term_box->allocation.height);
+    term_destroy(w);
     prefs_save();
 
     if (w->status_idle)
@@ -1124,12 +1413,12 @@ on_destroy(GtkWidget *win, CrowWindow *w)
         tab_free(t);
     }
     g_object_unref(w->ui);
-    g_free(w);
     g_object_set_data(G_OBJECT(win), "crow-window", NULL);
     windows = g_list_remove(windows, w);
     if (w->flash_id)
         g_source_remove(w->flash_id);
     g_free(w->flash);
+    g_free(w);   /* lo último: antes se liberaba y después se leía flash_id */
     /* si quedan copias en marcha, el programa espera a que terminen */
     if (--n_windows == 0 && !jobs_running())
         gtk_main_quit();
@@ -1162,9 +1451,30 @@ crow_window_new(void)
                                        prefs.view, G_CALLBACK(a_view), w);
     gtk_action_group_add_radio_actions(w->actions, sort_entries, G_N_ELEMENTS(sort_entries),
                                        prefs.sort, G_CALLBACK(a_sort), w);
+    gtk_action_group_add_radio_actions(w->actions, density_entries, G_N_ELEMENTS(density_entries),
+                                       CLAMP(prefs.density, 0, 2), G_CALLBACK(a_density), w);
     g_object_set(act(w, "Back"), "is-important", TRUE, NULL);
     g_object_set(act(w, "NewTab"), "short-label", _("Tab"), NULL);
     gtk_action_set_icon_name(act(w, "NewTab"), "tab-new");
+    gtk_action_set_icon_name(act(w, "Compress"), "package-x-generic");
+    {   /* botón de archivos ocultos: el ícono que tenga el tema (si no, solo el texto) */
+        static const char *eyes[] = { "view-hidden", "view-reveal", "stock_show-hidden",
+                                      "view-visible", "eye", NULL };
+        GtkIconTheme *th = gtk_icon_theme_get_default();
+        for (i = 0; eyes[i]; i++)
+            if (gtk_icon_theme_has_icon(th, eyes[i])) {
+                gtk_action_set_icon_name(act(w, "ShowHidden"), eyes[i]);
+                break;
+            }
+        g_object_set(act(w, "ShowHidden"), "is-important", TRUE, "short-label", _("Hidden"), NULL);
+    }
+    if (archive_manager_name()) {   /* "Abrir con Xarchiver", con el nombre del que haya */
+        char *l = g_strdup_printf(_("Open with %s"), archive_manager_name());
+        gtk_action_set_label(act(w, "OpenArchiver"), l);
+        g_free(l);
+    } else {
+        gtk_action_set_visible(act(w, "OpenArchiver"), FALSE);
+    }
 
     w->ui = gtk_ui_manager_new();
     gtk_ui_manager_insert_action_group(w->ui, w->actions, 0);
@@ -1207,7 +1517,18 @@ crow_window_new(void)
     w->paned = gtk_hpaned_new();
     w->sidebar = places_new(w);
     gtk_paned_pack1(GTK_PANED(w->paned), w->sidebar, FALSE, FALSE);
-    gtk_paned_pack2(GTK_PANED(w->paned), w->notebook, TRUE, TRUE);
+    {
+        GtkWidget *right = gtk_vbox_new(FALSE, 0);
+        w->filterbar = filter_bar_new(w);
+        gtk_box_pack_start(GTK_BOX(right), w->filterbar, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(right), w->notebook, TRUE, TRUE, 0);
+        /* pestañas arriba, terminal abajo (F4) */
+        w->vpaned = gtk_vpaned_new();
+        w->term_box = gtk_vbox_new(FALSE, 0);
+        gtk_paned_pack1(GTK_PANED(w->vpaned), right, TRUE, FALSE);
+        gtk_paned_pack2(GTK_PANED(w->vpaned), w->term_box, FALSE, TRUE);
+        gtk_paned_pack2(GTK_PANED(w->paned), w->vpaned, TRUE, TRUE);
+    }
     gtk_paned_set_position(GTK_PANED(w->paned), prefs.sidebar_width);
 
     /* barra de estado: elementos | selección | espacio libre | tamaño */
@@ -1244,6 +1565,10 @@ crow_window_new(void)
     gtk_container_add(GTK_CONTAINER(w->win), vbox);
     gtk_widget_show_all(vbox);
     gtk_widget_set_visible(w->sidebar, prefs.sidebar);
+    gtk_widget_hide(w->term_box);
+    gtk_widget_hide(w->filterbar);
+    if (prefs.terminal)   /* estaba abierta al salir: vuelve, ya con la ventana armada */
+        g_signal_connect(w->win, "map-event", G_CALLBACK(on_first_map), w);
 
     g_signal_connect(w->win, "key-press-event", G_CALLBACK(on_key_press), w);
     g_signal_connect(w->win, "button-press-event", G_CALLBACK(on_button_press), w);

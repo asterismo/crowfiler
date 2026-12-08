@@ -1,0 +1,23 @@
+ExoIconView para CrowFiler
+==========================
+
+Estos archivos son la vista de íconos de PCManFM: la copia de ExoIconView
+(de libexo, del proyecto Xfce) que mantiene libfm para GTK2 y GTK3.
+
+  Origen:  https://github.com/lxde/libfm  (src/gtk/exo/, src/gtk-compat.h,
+           src/glib-compat.h), commit f3861c0d6a1a0c720ede5d7ae4941e515240ce5e
+  Autores: ver README.libfm y los encabezados de cada archivo.
+  Licencia: exo-*.c/h, GNU LGPL versión 2 o posterior; gtk-compat.h y
+            glib-compat.h, GNU GPL versión 2 o posterior. Las dos permiten
+            usarlos dentro de CrowFiler, que es GPL versión 3 o posterior.
+
+Por qué: el GtkIconView de GTK2 vuelve a medir el texto de todos los
+elementos cada vez que cambia uno (por ejemplo, cuando llega una
+miniatura). Con miles de archivos eso traba el scroll. ExoIconView guarda
+las medidas y solo rehace lo que cambió: actualizar 1000 elementos de una
+carpeta de 7000 tarda unos 100 ms en vez de casi 4 segundos.
+
+Un solo cambio en exo-icon-view.c/h, marcado con «CrowFiler»:
+exo_icon_view_set_justify_columns() reparte el ancho que sobra a la
+derecha entre las columnas (column_extra) sin volver a medir los
+elementos. El resto se compila tal cual (ver el Makefile).

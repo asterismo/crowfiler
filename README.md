@@ -34,12 +34,12 @@ igual.
 
 ## Estado
 
-**Versión 0.5.0: etapa 5 de 6.** Ya se usa para el trabajo de todos los
-días: navegar, ver miniaturas, abrir, copiar, mover, renombrar, borrar,
-marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
-(ver *Plan*).
+**Versión 0.6.0: las seis etapas del plan están hechas.** Navegar, ver
+miniaturas, abrir, copiar, mover, renombrar, borrar, marcadores y
+pendrives, y además una terminal abajo (*F4*), comprimir y extraer, filtrar
+y buscar.
 
-## Qué hace (versión 0.5.0)
+## Qué hace (versión 0.6.0)
 
 - **Pestañas**, cada una con su propia carpeta y su propio historial
   (atrás/adelante).
@@ -50,14 +50,37 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
     Las pestañas se pueden reordenar arrastrándolas.
   - Con una sola pestaña, la fila de pestañas no se muestra.
 - **Tres vistas**, que se cambian desde *Ver*:
-  - **Íconos** (*Ctrl+1*). El tamaño va de 24 a 256 px con el
+  - **Íconos** (*Ctrl+1*), como en PCManFM: el nombre centrado debajo, en
+    dos renglones como mucho y con «…» si no entra (el nombre completo
+    sale al pasar el mouse), sin guiones agregados al partir palabras y
+    con poco espacio entre filas. El tamaño va de 24 a 256 px con el
     deslizador de la barra de estado o con *Ctrl+*`+` y *Ctrl+*`-`
     (*Ctrl+0* vuelve al normal).
   - **Detallada** (*Ctrl+2*), con columnas de nombre, tamaño, tipo y fecha.
     Un clic en el encabezado ordena por esa columna y otro clic invierte el
     orden. El ancho de las columnas se recuerda.
   - **Compacta** (*Ctrl+3*): íconos chicos con el nombre al lado, en
-    columnas.
+    columnas que se leen de arriba abajo (la rueda del mouse las corre de
+    costado).
+  - En íconos y compacta se selecciona **arrastrando un rectángulo**, y
+    **escribir el principio de un nombre** salta a ese archivo.
+  - **Columnas justificadas**: al agrandar o achicar la ventana, el espacio
+    que sobra se reparte entre las columnas, en vez de quedar un hueco a la
+    derecha que crece hasta que entra otra columna.
+  - **Espaciado** (*Ver → Espaciado*): *Compacto* (*Ctrl+Alt+1*), *Normal*
+    (*Ctrl+Alt+2*, el de PCManFM) o *Amplio* (*Ctrl+Alt+3*). Cambia el ancho
+    de las etiquetas, la separación entre filas y columnas, y el alto de las
+    filas en la vista detallada.
+- **Rápido con carpetas enormes**: una carpeta de 7600 archivos abre en
+  menos de medio segundo y el scroll no se traba mientras llegan las
+  miniaturas.
+  - La lista se arma sin la vista conectada y se ordena una sola vez al
+    terminar (agregarlos de a uno, ordenados y con la vista conectada,
+    tardaba más de 12 segundos).
+  - La vista de íconos es la de PCManFM (*ExoIconView*, de libfm), que
+    guarda la medida de cada elemento: el GtkIconView de GTK2 vuelve a
+    medir los 7600 nombres cada vez que cambia uno (por ejemplo, cuando
+    llega una miniatura), y con eso el scroll se trababa.
 - **Miniaturas** de fotos, imágenes y videos en la vista de íconos
   (*Ver → Miniaturas*, *Ctrl+M*), del tamaño de los íconos: se agrandan y
   achican con ellos, de 24 a 256 px.
@@ -80,7 +103,9 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
     abiertas el programa ocupa unos 40 MB.
 - **Orden natural**: `foto2` va antes que `foto10`, sin distinguir
   mayúsculas, y las carpetas van primero (se puede desactivar).
-- **Archivos ocultos** con *Ctrl+H*. La barra de estado dice cuántos hay.
+- **Archivos ocultos** con *Ctrl+H*, con el botón *Ocultos* de la barra de
+  herramientas, desde *Ver* o desde el clic derecho sobre el fondo. La barra
+  de estado dice cuántos hay.
 - **Doble clic** (o *Enter*):
   - Una carpeta entra en ella.
   - Un archivo se abre con la aplicación asociada del sistema, la misma que
@@ -91,8 +116,8 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
 - **Menú del clic derecho** (o la tecla *Menú* / *Mayús+F10*):
   - Sobre archivos: *Abrir*, *Abrir en una pestaña nueva* (carpetas),
     *Abrir con ▸* con las aplicaciones de ese tipo (la predeterminada
-    primero) y *Abrir con otra aplicación…*, *Renombrar*, *Mandar a la
-    papelera* y *Propiedades*. Si el clic cae sobre un archivo que no estaba
+    primero) y *Abrir con otra aplicación…*, *Comprimir…* (y *Extraer* si
+    son comprimidos), *Renombrar*, *Mandar a la papelera* y *Propiedades*. Si el clic cae sobre un archivo que no estaba
     elegido, queda elegido solo ese, como en Thunar.
   - Sobre el fondo: *Carpeta nueva*, *Seleccionar todo*, *Archivos ocultos*,
     *Ordenar por ▸*, *Actualizar* y las propiedades de la carpeta.
@@ -154,6 +179,70 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
     está entera; lo que se saltó o falló queda donde estaba.
   - Mover en el mismo disco es un renombre: instantáneo.
   - Una carpeta no se puede copiar ni mover adentro de sí misma.
+- **Comprimir** (*Ctrl+Mayús+C*): lo elegido va a un comprimido nuevo en
+  la misma carpeta. Se elige el nombre y el formato: `.tar.gz` (el de
+  siempre en Linux), `.tar.xz` (más chico), `.tar.bz2`, `.zip` (para
+  Windows y Mac) o `.7z` (si está 7-Zip). El último formato usado queda
+  elegido para la próxima vez.
+- **Extraer aquí** (*Ctrl+Mayús+E*) y **Extraer en…** (*Ctrl+Mayús+X*):
+  `.tar`, `.tar.gz`/`.tgz`, `.tar.xz`, `.tar.bz2`, `.tar.zst`, `.zip`, `.7z`,
+  `.rar` (con 7-Zip) y archivos sueltos `.gz`, `.xz`, `.bz2`, `.zst`.
+  - Si adentro hay una sola cosa (una carpeta o un archivo), queda tal
+    cual; si hay varias, van a una carpeta con el nombre del comprimido.
+    Nunca se mezcla con lo que ya había ni se pisa nada: si el nombre
+    existe, queda «Fotos (2)».
+  - Con varios comprimidos elegidos, cada uno es una tarea aparte.
+- **Abrir con Xarchiver** (*Ctrl+Mayús+A*), para mirar adentro de un
+  comprimido sin extraerlo (o con Engrampa, File Roller o Ark, el que
+  haya).
+- **Comprimir y extraer son tareas como las copias**: la misma ventana de
+  progreso, con **Pausar** (el programa se detiene de verdad) y
+  **Cancelar**, y la pestaña con el resultado al terminar.
+  - **Integridad**: el comprimido se arma con un nombre oculto, se
+    **verifica** entero (`gzip -t`, `xz -t`, `unzip -t`, `7z t`) y recién
+    entonces toma su nombre. Si falla o se cancela, no queda nada a medias.
+  - Al extraer, todo va primero a una carpeta oculta en el destino; si
+    algo falla, se borra entera y se muestra el error del programa.
+  - Usa `tar`, `gzip`, `xz`, `bzip2`, `zip`, `unzip` y `7z`, que ya están en
+    cualquier Linux (7-Zip es opcional).
+- **Terminal abajo** (*F4*, o *Ver → Terminal*), en la carpeta de la
+  pestaña:
+  - Con **vte2** (VTE 0.28, la de GTK2) es una terminal de verdad dentro de
+    la ventana. **Sigue a la pestaña**: al cambiar de carpeta, si la
+    terminal está esperando un comando, se le escribe el `cd`; si un
+    programa está corriendo, no se la toca. Y al revés: un `cd` en la
+    terminal lleva la pestaña a esa carpeta.
+  - Con el foco en la terminal, las teclas son de la terminal: *Ctrl+C*
+    corta un programa (no copia archivos) y *Supr* borra una letra. Para
+    copiar y pegar, *Ctrl+Mayús+C* y *Ctrl+Mayús+V*.
+  - *F4*: si la terminal no está, aparece; si está, el foco va a ella; si
+    ya estás escribiendo en ella, se esconde (el shell sigue vivo y al
+    volver está igual). `exit` la cierra.
+  - Sin vte2 se usa un **xterm** metido en la ventana, sin dependencias
+    nuevas. Arranca en la carpeta de la pestaña y un `cd` en el xterm
+    lleva la pestaña atrás, pero no al revés (a un xterm no se le puede
+    escribir desde afuera). Con xterm, *F4* muestra y esconde.
+  - Colores Tango, fuente `Monospace 10` (`terminal_font` en la
+    configuración). La altura se recuerda, y si estaba abierta al salir,
+    vuelve.
+- **Abrir una terminal aquí** (*Ctrl+Alt+T*): la terminal del escritorio
+  (`x-terminal-emulator`, `xfce4-terminal`, `mate-terminal`, `lxterminal`…
+  o la que pongas en `terminal_command`) en la carpeta actual.
+- **Filtrar** (*Ctrl+F*): mientras escribís, quedan solo los nombres que
+  contienen ese texto, sin importar mayúsculas ni tildes («arbol» encuentra
+  «Árbol»). *Enter* o *↓* van a los archivos con el filtro puesto; *Esc* lo
+  quita. Cada pestaña tiene el suyo y al cambiar de carpeta se va solo.
+- **Buscar en las subcarpetas** (*Ctrl+Mayús+F*): una ventana aparte, que
+  se puede dejar abierta, con nombre, carpeta, tamaño y fecha de lo que
+  encuentra. Busca en un hilo aparte y los resultados van apareciendo; se
+  pueden usar comodines (`*.pdf`, `foto??.jpg`).
+  - Doble clic abre el archivo (o la carpeta en CrowFiler).
+  - *Mostrar en la carpeta* (*Ctrl+Enter*) lleva la ventana de CrowFiler a
+    esa carpeta con el archivo marcado.
+  - *Esc* detiene la búsqueda; otro *Esc* cierra la ventana.
+- **Atajos de teclado** (*F1*): la lista de todos, armada a partir de los
+  menús (así nunca queda desactualizada), más los del panel, la terminal
+  y la búsqueda.
 - **Barra de ubicación**: se puede escribir una ruta, `~/algo`, una ruta
   relativa o una URI (`trash:///`, `sftp://…`). Si es la ruta de un
   archivo, se abre su carpeta con el archivo marcado. Se llega con *Ctrl+L*.
@@ -200,8 +289,9 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
 - **Barra de estado**: cantidad de elementos y de ocultos, cuántos
   seleccionados y cuánto pesan, y el espacio libre del disco.
 - **Archivos de más de 2 GB** también en 32 bits (`-D_FILE_OFFSET_BITS=64`).
-- Recuerda la vista, el tamaño de los íconos, las miniaturas, el orden, los ocultos, el
-  panel y el tamaño de la ventana en `~/.config/crowfiler/crowfiler.conf`.
+- Recuerda la vista, el tamaño de los íconos, las miniaturas, el orden, los
+  ocultos, el panel, la terminal, el último formato de compresión y el
+  tamaño de la ventana en `~/.config/crowfiler/crowfiler.conf`.
 
 <p align="center"><img src="data/screenshots/miniaturas.png" alt="Miniaturas a 128 px" width="640"></p>
 
@@ -210,6 +300,16 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
 <p align="center"><img src="data/screenshots/progreso.png" alt="Copia en pausa" width="520"></p>
 
 <p align="center"><img src="data/screenshots/panel.png" alt="Panel lateral con un pendrive" width="520"></p>
+
+<p align="center"><img src="data/screenshots/terminal.png" alt="La terminal de abajo siguiendo a la pestaña" width="640"></p>
+
+| Comprimir | Comprimiendo, en pausa | Extraer |
+|---|---|---|
+| <img src="data/screenshots/comprimir.png" width="260" alt="Diálogo de comprimir"> | <img src="data/screenshots/progreso-comprimir.png" width="260" alt="Comprimiendo en pausa"> | <img src="data/screenshots/comprimidos.png" width="260" alt="Menú de un comprimido"> |
+
+| Buscar en las subcarpetas | Atajos de teclado (F1) |
+|---|---|
+| <img src="data/screenshots/buscar.png" width="390" alt="Buscar"> | <img src="data/screenshots/atajos.png" width="390" alt="Atajos de teclado"> |
 
 | Detallada | Compacta | Pestañas |
 |---|---|---|
@@ -226,6 +326,11 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
 | `shared-mime-info` | l | reconocer los tipos de archivo |
 | `xdg-utils` | x | respaldo para abrir archivos (`xdg-open`) |
 | `ffmpegthumbnailer` | SlackBuilds.org | miniaturas de videos (opcional) |
+| `tar`, `gzip`, `xz`, `bzip2`, `zip`, `unzip` | a / ap | comprimir y extraer |
+| `p7zip` | SlackBuilds.org | `.7z` y `.rar` (opcional) |
+| `vte2` | SlackBuilds.org | la terminal de abajo integrada (opcional; sin ella, `xterm`) |
+| `xterm` | x | la terminal de abajo si no hay vte2 |
+| `xarchiver` | SlackBuilds.org | mirar adentro de un comprimido (opcional) |
 | `gcc`, `make`, `pkg-config` | d | compilar |
 | `gettext-tools` | d | traducciones (opcional) |
 
@@ -237,8 +342,14 @@ GLib 2.70). CrowFiler no usa nada de GLib más nuevo que la 2.70:
 
 ```sh
 sudo apt install build-essential pkg-config gettext libgtk2.0-dev gvfs
+sudo apt install zip unzip xterm          # comprimir y extraer; la terminal de abajo
 sudo apt install ffmpegthumbnailer        # opcional: miniaturas de videos
+sudo apt install p7zip-full xarchiver     # opcional: .7z y .rar; mirar comprimidos
+sudo apt install libvte-dev               # opcional: la terminal integrada (VTE 0.28)
 ```
+
+`libvte-dev` es VTE 0.28, la versión para GTK2 (está en Ubuntu 24.04). Si
+tu versión no la trae, CrowFiler usa `xterm` para la terminal de abajo.
 
 ## Instalar
 
@@ -264,6 +375,10 @@ make
 sudo make install             # PREFIX=/usr/local por defecto
 ```
 
+`make` usa vte2 si está instalada (lo dice `pkg-config vte`); `make VTE=no`
+compila sin ella, con el xterm de respaldo. El SlackBuild hace lo mismo:
+si instalaste `vte2` de SlackBuilds.org antes, la terminal queda integrada.
+
 **Paquete de Slackware (SlackBuild)**
 
 ```sh
@@ -274,7 +389,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de CrowFiler con
 `slackbuild/crowfiler.SlackBuild` y lo instala con `upgradepkg`. Los
 paquetes quedan en `/tmp`. El SlackBuild detecta solo si la máquina es
 i586/i686 (32 bits) o x86_64, y también sirve suelto, al estilo
-SlackBuilds.org, con `crowfiler-0.5.0.tar.gz` en `slackbuild/`.
+SlackBuilds.org, con `crowfiler-0.6.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -333,9 +448,15 @@ y los `.po`.
 | `Alt+Inicio` | Carpeta personal | `Ctrl+L` | Escribir la ubicación |
 | `Ctrl+1` / `2` / `3` | Íconos / detallada / compacta | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Tamaño de los íconos |
 | `Ctrl+M` | Miniaturas | `Ctrl+H` | Archivos ocultos |
+| `Ctrl+Alt+1` / `2` / `3` | Espaciado compacto / normal / amplio | | |
 | `F9` | Panel lateral | `F5` | Actualizar |
 | `Ctrl+D` | Agregar a marcadores | `Ctrl+F6` | Ir al panel lateral |
 | `Ctrl+E` (en el panel) | Expulsar el dispositivo | `Alt+↑` / `Alt+↓` (en el panel) | Subir / bajar el marcador |
+| `Ctrl+Mayús+C` | Comprimir | `Ctrl+Mayús+A` | Abrir con Xarchiver |
+| `Ctrl+Mayús+E` | Extraer aquí | `Ctrl+Mayús+X` | Extraer en… |
+| `F4` | Terminal abajo | `Ctrl+Alt+T` | Abrir una terminal aquí |
+| `Ctrl+Mayús+C` / `V` (en la terminal) | Copiar / pegar | `Ctrl+F` | Filtrar la carpeta |
+| `Ctrl+Mayús+F` | Buscar en las subcarpetas | `F1` | Atajos de teclado |
 | `Menú`, `Mayús+F10` | Menú del clic derecho | | |
 | `Ctrl+Mayús+W` | Cerrar la ventana | `Ctrl+Q` | Salir |
 
@@ -362,7 +483,9 @@ crowfiler ~/notas.txt       # su carpeta, con el archivo marcado
 5. ~~Panel lateral: carpetas predeterminadas, dispositivos USB (montar,
    desmontar y expulsar sin ser root, sin cortar copias en curso) y
    marcadores (agregar, renombrar, ordenar, quitar, arrastrar)~~ ✔
-6. Extras: abrir una terminal acá, comprimir y extraer, buscar en la carpeta
+6. ~~Extras: terminal abajo (*F4*, con vte2 o xterm) y terminal externa,
+   comprimir y extraer en segundo plano con verificación, filtrar y buscar
+   en las subcarpetas, ventana de atajos (*F1*)~~ ✔
 
 ## Estructura
 
@@ -382,10 +505,17 @@ src/thumbs.c    miniaturas: hilo trabajador, caché freedesktop, generadores
 src/openwith.c  Abrir con: submenú de aplicaciones y diálogo para elegir otra
 src/ops.c       renombrar, papelera, carpeta nueva
 src/jobs.c      copiar, mover y borrar en hilos, ventana de progreso, conflictos
+src/archive.c   comprimir y extraer (tar, zip, 7z) como tareas, con pausa y
+                verificación
+src/term.c      terminal de abajo (vte2 o xterm) y terminal externa
+src/search.c    buscar en las subcarpetas (ventana aparte, en un hilo)
+src/shortcuts.c Ayuda → Atajos de teclado, armada desde los menús
 src/clip.c      portapapeles (formato de GNOME/Thunar) y arrastrar y soltar
 src/props.c     propiedades: general (tamaño en segundo plano) y permisos
 src/util.c      íconos (con caché), formatos, rutas, abrir con la app asociada
 src/prefs.c     preferencias (~/.config/crowfiler/crowfiler.conf)
+src/celltext.c  el nombre bajo el ícono: renglones con «…», sin guiones
+src/exo/        la vista de íconos de PCManFM (ExoIconView de libfm, LGPL 2+)
 ```
 
 ## Ícono
@@ -403,3 +533,7 @@ los seis juntos.
 
 Código: GNU GPL v3 o posterior (ver `COPYING`). Copyright © 2026 Santiago Roland Alvarez (@asterismo).
 Ícono: CC BY-SA 4.0.
+
+La vista de íconos de `src/exo/` es ExoIconView, de libexo (Xfce), en la
+versión que mantiene libfm (LXDE) para PCManFM, con licencia LGPL 2 o
+posterior; ver `src/exo/README`.

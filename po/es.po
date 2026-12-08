@@ -34,6 +34,12 @@ msgid "Free: %s"
 msgstr "Libre: %s"
 
 #, c-format
+msgid "%d of %d item (filtered)"
+msgid_plural "%d of %d items (filtered)"
+msgstr[0] "%d de %d elemento (filtrado)"
+msgstr[1] "%d de %d elementos (filtrados)"
+
+#, c-format
 msgid "%d item (%d hidden)"
 msgid_plural "%d items (%d hidden)"
 msgstr[0] "%d elemento (%d ocultos)"
@@ -90,6 +96,9 @@ msgstr "_Editar"
 msgid "_View"
 msgstr "_Ver"
 
+msgid "S_pacing"
+msgstr "_Espaciado"
+
 msgid "_Go"
 msgstr "_Ir"
 
@@ -113,6 +122,24 @@ msgstr "Abrir en una _pestaña nueva"
 
 msgid "Open With _Other Application…"
 msgstr "Abrir con _otra aplicación…"
+
+msgid "_Compress…"
+msgstr "_Comprimir…"
+
+msgid "Make an archive with the selected items"
+msgstr "Hacer un comprimido con lo elegido"
+
+msgid "E_xtract Here"
+msgstr "E_xtraer aquí"
+
+msgid "Extract _To…"
+msgstr "Extraer _en…"
+
+msgid "Open in the Archive Manager"
+msgstr "Abrir en el gestor de comprimidos"
+
+msgid "Open a Te_rminal Here"
+msgstr "Abrir una te_rminal aquí"
 
 msgid "New _Folder…"
 msgstr "_Carpeta nueva…"
@@ -149,6 +176,18 @@ msgstr "_Salir"
 
 msgid "Select _All"
 msgstr "Seleccionar _todo"
+
+msgid "_Filter…"
+msgstr "_Filtrar…"
+
+msgid "Show only the names that contain a text"
+msgstr "Mostrar solo los nombres que contienen un texto"
+
+msgid "_Search in Subfolders…"
+msgstr "_Buscar en las subcarpetas…"
+
+msgid "_Keyboard Shortcuts"
+msgstr "_Atajos de teclado"
 
 msgid "_Larger Icons"
 msgstr "Íconos más _grandes"
@@ -228,6 +267,12 @@ msgstr "Mostrar los archivos ocultos"
 msgid "Side _Panel"
 msgstr "_Panel lateral"
 
+msgid "T_erminal"
+msgstr "T_erminal"
+
+msgid "A terminal below, in this folder"
+msgstr "Una terminal abajo, en esta carpeta"
+
 msgid "_Descending"
 msgstr "_Descendente"
 
@@ -252,6 +297,24 @@ msgstr "Co_mpacta"
 msgid "Compact list"
 msgstr "Lista compacta"
 
+msgid "_Tight"
+msgstr "_Compacto"
+
+msgid "Less space between icons"
+msgstr "Menos espacio entre los íconos"
+
+msgid "_Normal"
+msgstr "_Normal"
+
+msgid "Spacing like PCManFM"
+msgstr "El espaciado de PCManFM"
+
+msgid "_Loose"
+msgstr "_Amplio"
+
+msgid "More space between icons"
+msgstr "Más espacio entre los íconos"
+
 msgid "_Name"
 msgstr "_Nombre"
 
@@ -264,8 +327,24 @@ msgstr "T_ipo"
 msgid "_Modified"
 msgstr "_Fecha de modificación"
 
+msgid "_Filter:"
+msgstr "_Filtrar:"
+
+msgid "Shows only the names that contain this text. Esc removes the filter."
+msgstr "Muestra solo los nombres que contienen este texto. Esc quita el filtro."
+
+msgid "Remove the filter (Esc)"
+msgstr "Quitar el filtro (Esc)"
+
 msgid "Tab"
 msgstr "Pestaña"
+
+msgid "Hidden"
+msgstr "Ocultos"
+
+#, c-format
+msgid "Open with %s"
+msgstr "Abrir con %s"
 
 msgid "Type a folder and press Enter (~ is your home folder)"
 msgstr "Escribí una carpeta y apretá Enter (~ es tu carpeta personal)"
@@ -634,6 +713,12 @@ msgstr "Copiando"
 msgid "Moving"
 msgstr "Moviendo"
 
+msgid "Compressing"
+msgstr "Comprimiendo"
+
+msgid "Extracting"
+msgstr "Extrayendo"
+
 msgid "Deleting"
 msgstr "Borrando"
 
@@ -661,6 +746,12 @@ msgstr "Copiando archivos"
 msgid "Moving files"
 msgstr "Moviendo archivos"
 
+msgid "Compressing files"
+msgstr "Comprimiendo archivos"
+
+msgid "Extracting files"
+msgstr "Extrayendo archivos"
+
 msgid "Deleting files"
 msgstr "Borrando archivos"
 
@@ -670,6 +761,9 @@ msgstr "Desde:"
 msgid "To:"
 msgstr "Hacia:"
 
+msgid "Archive:"
+msgstr "Comprimido:"
+
 msgid "File:"
 msgstr "Archivo:"
 
@@ -677,8 +771,26 @@ msgstr "Archivo:"
 msgid "Preparing… %u items"
 msgstr "Preparando… %u elementos"
 
+msgid "Checking the archive"
+msgstr "Verificando el comprimido"
+
+msgid "Checking that the archive is complete and can be read…"
+msgstr "Verificando que el comprimido esté entero y se pueda leer…"
+
 msgid "Paused"
 msgstr "En pausa"
+
+#, c-format
+msgid "Paused — %s of %s"
+msgstr "En pausa — %s de %s"
+
+#, c-format
+msgid "%s of %s (%s/s) — %s left"
+msgstr "%s de %s (%s/s) — faltan %s"
+
+#, c-format
+msgid "%s of %s"
+msgstr "%s de %s"
 
 #, c-format
 msgid "Paused — %s of %s, %u of %u items"
@@ -755,6 +867,14 @@ msgid "Skip _all errors"
 msgstr "Saltar _todos los errores"
 
 #, c-format
+msgid "“%s” could not be created"
+msgstr "No se pudo crear «%s»"
+
+#, c-format
+msgid "“%s” could not be extracted"
+msgstr "No se pudo extraer «%s»"
+
+#, c-format
 msgid "%d item could not be processed"
 msgid_plural "%d items could not be processed"
 msgstr[0] "%d elemento no se pudo procesar"
@@ -778,3 +898,261 @@ msgstr[1] "¿Borrar %d elementos definitivamente?"
 
 msgid "They won't go to the trash and can't be recovered."
 msgstr "No van a la papelera y no se pueden recuperar."
+
+msgid "the usual one on Linux"
+msgstr "el de siempre en Linux"
+
+msgid "smaller, slower"
+msgstr "más chico, más lento"
+
+msgid "older, for compatibility"
+msgstr "más viejo, por compatibilidad"
+
+msgid "for Windows and Mac"
+msgstr "para Windows y Mac"
+
+msgid "very small, with 7-Zip"
+msgstr "muy chico, con 7-Zip"
+
+#, c-format
+msgid "“%s” ended with an error."
+msgstr "«%s» terminó con un error."
+
+msgid "Unknown error."
+msgstr "Error desconocido."
+
+msgid "This kind of file can't be extracted."
+msgstr "Este tipo de archivo no se puede extraer."
+
+msgid "The archive is empty."
+msgstr "El comprimido está vacío."
+
+#, c-format
+msgid "To extract it, install “%s”."
+msgstr "Para extraerlo, instalá «%s»."
+
+#, c-format
+msgid "“%s” already exists. Replace it?"
+msgstr "«%s» ya existe. ¿Reemplazarlo?"
+
+msgid "The old file is replaced only when the new archive is complete and checked."
+msgstr "El archivo viejo se reemplaza recién cuando el nuevo está entero y verificado."
+
+msgid "_Replace"
+msgstr "_Reemplazar"
+
+msgid "Can't compress here"
+msgstr "No se puede comprimir acá"
+
+msgid "Archives can only be made in local folders."
+msgstr "Solo se pueden hacer comprimidos en carpetas locales."
+
+msgid "archive"
+msgstr "comprimido"
+
+msgid "Compress"
+msgstr "Comprimir"
+
+msgid "_Compress"
+msgstr "_Comprimir"
+
+#, c-format
+msgid "Compress %d item into a new archive"
+msgid_plural "Compress %d items into a new archive"
+msgstr[0] "Comprimir %d elemento en un comprimido nuevo"
+msgstr[1] "Comprimir %d elementos en un comprimido nuevo"
+
+msgid "_Name:"
+msgstr "_Nombre:"
+
+msgid "_Format:"
+msgstr "_Formato:"
+
+msgid "For .7z, install p7zip (7z)."
+msgstr "Para .7z, instalá p7zip (7z)."
+
+msgid "That name can't be used"
+msgstr "Ese nombre no se puede usar"
+
+msgid "Type a name without “/”."
+msgstr "Escribí un nombre sin «/»."
+
+#, c-format
+msgid "To make %s archives, install the program that makes them (tar, gzip, xz, bzip2, zip or 7z)."
+msgstr "Para hacer comprimidos %s, instalá el programa que los hace (tar, gzip, xz, bzip2, zip o 7z)."
+
+msgid "This format isn't available"
+msgstr "Este formato no está disponible"
+
+msgid "Can't extract here"
+msgstr "No se puede extraer acá"
+
+msgid "Archives can only be extracted into local folders."
+msgstr "Los comprimidos solo se pueden extraer en carpetas locales."
+
+msgid "Extract To"
+msgstr "Extraer en"
+
+msgid "_Extract"
+msgstr "_Extraer"
+
+msgid "Could not open the archive"
+msgstr "No se pudo abrir el comprimido"
+
+msgid "Could not start the terminal"
+msgstr "No se pudo abrir la terminal"
+
+msgid "There's no terminal to show"
+msgstr "No hay ninguna terminal para mostrar"
+
+msgid "Install xterm, or compile CrowFiler with vte2 (VTE 0.28 for GTK2) for a built-in terminal."
+msgstr "Instalá xterm, o compilá CrowFiler con vte2 (VTE 0.28 para GTK2) para tener una terminal integrada."
+
+msgid "Could not open the terminal"
+msgstr "No se pudo abrir la terminal"
+
+msgid "No terminal program was found. Set one in “terminal_command” in ~/.config/crowfiler/crowfiler.conf."
+msgstr "No se encontró ningún programa de terminal. Poné uno en «terminal_command», en ~/.config/crowfiler/crowfiler.conf."
+
+msgid "_Stop"
+msgstr "_Detener"
+
+msgid "_Search"
+msgstr "_Buscar"
+
+msgid "Nothing found."
+msgstr "No se encontró nada."
+
+#, c-format
+msgid "%u found; showing the first %u. Try a longer name."
+msgstr "%u encontrados; se muestran los primeros %u. Probá con un nombre más largo."
+
+#, c-format
+msgid "%u found in %u folders"
+msgid_plural "%u found in %u folders"
+msgstr[0] "%u encontrado en %u carpetas"
+msgstr[1] "%u encontrados en %u carpetas"
+
+#, c-format
+msgid "Searching… %u found — %s"
+msgid_plural "Searching… %u found — %s"
+msgstr[0] "Buscando… %u encontrado — %s"
+msgstr[1] "Buscando… %u encontrados — %s"
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+#, c-format
+msgid "Search in %s"
+msgstr "Buscar en %s"
+
+msgid "Part of the name. Case and accents don't matter; * and ? work as wildcards (*.pdf)."
+msgstr "Parte del nombre. No importan las mayúsculas ni las tildes; * y ? sirven de comodines (*.pdf)."
+
+msgid "Include _hidden"
+msgstr "Incluir _ocultos"
+
+msgid "Show in _Folder"
+msgstr "Mostrar en la _carpeta"
+
+msgid "Ctrl+Enter"
+msgstr "Ctrl+Enter"
+
+msgid "Other keys"
+msgstr "Otras teclas"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Enter, double click"
+msgstr "Enter, doble clic"
+
+msgid "Go up one folder"
+msgstr "Subir una carpeta"
+
+msgid "Backspace"
+msgstr "Retroceso"
+
+msgid "Next / previous tab"
+msgstr "Pestaña siguiente / anterior"
+
+msgid "Ctrl+Tab / Shift+Ctrl+Tab"
+msgstr "Ctrl+Tab / Mayús+Ctrl+Tab"
+
+msgid "Go to tab 1…9"
+msgstr "Ir a la pestaña 1…9"
+
+msgid "Alt+1…9"
+msgstr "Alt+1…9"
+
+msgid "Right-click menu"
+msgstr "Menú del clic derecho"
+
+msgid "Menu, Shift+F10"
+msgstr "Menú, Mayús+F10"
+
+msgid "Back / forward (mouse)"
+msgstr "Atrás / adelante (mouse)"
+
+msgid "Buttons 8 and 9"
+msgstr "Botones 8 y 9"
+
+msgid "In the side panel"
+msgstr "En el panel lateral"
+
+msgid "Eject the device"
+msgstr "Expulsar el dispositivo"
+
+msgid "Ctrl+E"
+msgstr "Ctrl+E"
+
+msgid "Rename the bookmark"
+msgstr "Renombrar el marcador"
+
+msgid "F2"
+msgstr "F2"
+
+msgid "Remove the bookmark"
+msgstr "Quitar el marcador"
+
+msgid "Delete"
+msgstr "Supr"
+
+msgid "Move the bookmark up / down"
+msgstr "Subir / bajar el marcador"
+
+msgid "Alt+Up / Alt+Down"
+msgstr "Alt+↑ / Alt+↓"
+
+msgid "In the terminal"
+msgstr "En la terminal"
+
+msgid "Hide the terminal"
+msgstr "Esconder la terminal"
+
+msgid "F4"
+msgstr "F4"
+
+msgid "Copy / paste"
+msgstr "Copiar / pegar"
+
+msgid "Shift+Ctrl+C / Shift+Ctrl+V"
+msgstr "Mayús+Ctrl+C / Mayús+Ctrl+V"
+
+msgid "In the filter and the search"
+msgstr "En el filtro y la búsqueda"
+
+msgid "Remove the filter"
+msgstr "Quitar el filtro"
+
+msgid "Esc"
+msgstr "Esc"
+
+msgid "Show the result in its folder"
+msgstr "Mostrar el resultado en su carpeta"
+
+msgid "Stop the search / close"
+msgstr "Detener la búsqueda / cerrar"
+
+msgid "Keyboard Shortcuts"
+msgstr "Atajos de teclado"

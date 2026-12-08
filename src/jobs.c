@@ -14,47 +14,7 @@
 #include <string.h>
 #include "crowfiler.h"
 
-typedef enum { ASK_NONE, ASK_CONFLICT, ASK_ERROR } AskKind;
-enum { ANS_CANCEL, ANS_REPLACE, ANS_SKIP, ANS_KEEP_BOTH, ANS_RENAME };
-
-typedef struct {
-    JobKind       kind;
-    GList        *sources;      /* GFile* */
-    GFile        *dest;         /* carpeta de destino (no en JOB_DELETE) */
-    GCancellable *cancel;
-    GtkWindow    *parent;
-
-    GMutex        lock;
-    GCond         cond;
-    /* avance (con lock) */
-    goffset       bytes_total, bytes_done, cur_done;
-    guint         files_total, files_done;
-    char         *current;      /* nombre que se está procesando */
-    gboolean      scanning, finished;
-    gint64        start_us;
-    gboolean      paused;
-    gint64        paused_us;     /* tiempo en pausa, fuera del cálculo de velocidad */
-    gint64        pause_since;
-    /* preguntas al hilo principal (con lock) */
-    AskKind       ask;
-    char         *ask_src, *ask_dst, *ask_msg;
-    gboolean      ask_is_dir;
-    goffset       ask_src_size, ask_dst_size;
-    guint64       ask_src_mtime, ask_dst_mtime;
-    char         *ask_newname;   /* respuesta ANS_RENAME: el nombre elegido */
-    int           answer;
-    int           conflict_all;   /* respuesta para "hacer lo mismo con todos" */
-    gboolean      skip_errors;
-    /* resultado */
-    int           errors;
-    char         *first_error;
-    GList        *created;      /* nombres creados en dest, para seleccionar */
-
-    /* ventana (solo hilo principal) */
-    GtkWidget    *win, *title, *from, *to, *label, *bar, *detail, *pause;
-    guint         timer;
-    gboolean      shown;
-} Job;
+#include "jobs-priv.h"
 
 /* ---- utilidades del hilo ------------------------------------------- */
 
@@ -138,7 +98,7 @@ ask(Job *j, AskKind kind, GFile *src, GFile *dst, const char *msg, gboolean is_d
     return a;
 }
 
-static void
+void
 note_error(Job *j, const char *msg)
 {
     j->errors++;
@@ -575,6 +535,11 @@ job_thread(gpointer data)
     j->start_us = g_get_monotonic_time();
     g_mutex_unlock(&j->lock);
 
+    if (j->kind == JOB_COMPRESS || j->kind == JOB_EXTRACT) {
+        archive_run(j);           /* archive.c */
+        g_list_free_full(todo, g_object_unref);
+        todo = NULL;
+    }
     for (l = todo; l && !g_cancellable_is_cancelled(j->cancel); l = l->next) {
         GFile *src = l->data;
         if (j->kind == JOB_DELETE) {
@@ -610,6 +575,8 @@ verb(Job *j)
     switch (j->kind) {
     case JOB_COPY:   return _("Copying");
     case JOB_MOVE:   return _("Moving");
+    case JOB_COMPRESS: return _("Compressing");
+    case JOB_EXTRACT:  return _("Extracting");
     default:         return _("Deleting");
     }
 }
@@ -711,13 +678,18 @@ build_window(Job *j)
 
     vbox = gtk_vbox_new(FALSE, 8);
     hb = gtk_hbox_new(FALSE, 12);
-    icon = gtk_image_new_from_stock(j->kind == JOB_DELETE ? GTK_STOCK_DELETE :
-                                    j->kind == JOB_MOVE ? GTK_STOCK_GO_FORWARD : GTK_STOCK_COPY,
-                                    GTK_ICON_SIZE_DIALOG);
+    if (j->kind == JOB_COMPRESS || j->kind == JOB_EXTRACT)
+        icon = gtk_image_new_from_icon_name("package-x-generic", GTK_ICON_SIZE_DIALOG);
+    else
+        icon = gtk_image_new_from_stock(j->kind == JOB_DELETE ? GTK_STOCK_DELETE :
+                                        j->kind == JOB_MOVE ? GTK_STOCK_GO_FORWARD : GTK_STOCK_COPY,
+                                        GTK_ICON_SIZE_DIALOG);
     j->title = gtk_label_new(NULL);
     s = g_markup_printf_escaped("<big><b>%s</b></big>",
                                 j->kind == JOB_COPY ? _("Copying files") :
-                                j->kind == JOB_MOVE ? _("Moving files") : _("Deleting files"));
+                                j->kind == JOB_MOVE ? _("Moving files") :
+                                j->kind == JOB_COMPRESS ? _("Compressing files") :
+                                j->kind == JOB_EXTRACT ? _("Extracting files") : _("Deleting files"));
     gtk_label_set_markup(GTK_LABEL(j->title), s);
     g_free(s);
     gtk_misc_set_alignment(GTK_MISC(j->title), 0, 0.5);
@@ -730,7 +702,8 @@ build_window(Job *j)
     gtk_table_set_col_spacings(GTK_TABLE(table), 8);
     j->from = row(table, 0, _("From:"));
     j->to = j->dest ? row(table, 1, _("To:")) : NULL;
-    j->label = row(table, 2, _("File:"));
+    j->label = row(table, 2, j->kind == JOB_COMPRESS || j->kind == JOB_EXTRACT
+                                ? _("Archive:") : _("File:"));
     if (src_dir) {
         s = display_path(src_dir);
         gtk_label_set_text(GTK_LABEL(j->from), s);
@@ -778,7 +751,8 @@ update_progress(gpointer data)
     goffset  done, total;
     guint    fd, ft;
     char    *cur, *s, *a, *b, *pct;
-    gboolean scanning, paused;
+    gboolean scanning, paused, verifying;
+    gboolean arc = j->kind == JOB_COMPRESS || j->kind == JOB_EXTRACT;
     gint64   elapsed;
 
     g_mutex_lock(&j->lock);
@@ -789,6 +763,7 @@ update_progress(gpointer data)
     cur = g_strdup(j->current ? j->current : "");
     scanning = j->scanning;
     paused = j->paused;
+    verifying = j->verifying;
     elapsed = j->start_us ? g_get_monotonic_time() - j->start_us - j->paused_us
                             - (paused ? g_get_monotonic_time() - j->pause_since : 0) : 0;
     g_mutex_unlock(&j->lock);
@@ -803,6 +778,37 @@ update_progress(gpointer data)
         gtk_progress_bar_pulse(GTK_PROGRESS_BAR(j->bar));
         gtk_progress_bar_set_text(GTK_PROGRESS_BAR(j->bar), NULL);
         s = g_strdup_printf(_("Preparing… %u items"), ft);
+    } else if (verifying) {
+        gtk_progress_bar_pulse(GTK_PROGRESS_BAR(j->bar));
+        gtk_progress_bar_set_text(GTK_PROGRESS_BAR(j->bar), NULL);
+        gtk_window_set_title(GTK_WINDOW(j->win), _("Checking the archive"));
+        s = g_strdup(_("Checking that the archive is complete and can be read…"));
+    } else if (arc) {   /* sin cantidad de elementos: no se sabe de antemano */
+        double frac = total > 0 ? CLAMP((double)done / total, 0, 1) : 0;
+        pct = g_strdup_printf("%d %%", (int)(frac * 100));
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(j->bar), frac);
+        gtk_progress_bar_set_text(GTK_PROGRESS_BAR(j->bar), pct);
+        g_free(pct);
+        pct = g_strdup_printf("%d %% — %s — %s", (int)(frac * 100),
+                              paused ? _("Paused") : verb(j), CROW_NAME);
+        gtk_window_set_title(GTK_WINDOW(j->win), pct);
+        g_free(pct);
+        a = format_size(MIN(done, total));
+        b = format_size(total);
+        if (paused) {
+            s = g_strdup_printf(_("Paused — %s of %s"), a, b);
+        } else if (elapsed > 2 * G_USEC_PER_SEC && done > 0 && total > done) {
+            double rate = done / (elapsed / (double)G_USEC_PER_SEC);
+            char  *left = hms((int)((total - done) / rate) + 1);
+            char  *sp = format_size((goffset)rate);
+            s = g_strdup_printf(_("%s of %s (%s/s) — %s left"), a, b, sp, left);
+            g_free(sp);
+            g_free(left);
+        } else {
+            s = g_strdup_printf(_("%s of %s"), a, b);
+        }
+        g_free(a);
+        g_free(b);
     } else {
         double frac = total > 0 ? (double)done / total : ft ? (double)fd / ft : 0;
         frac = CLAMP(frac, 0, 1);
@@ -1073,7 +1079,9 @@ job_finished_idle(gpointer data)
     if (j->win)
         gtk_widget_destroy(j->win);
     if (j->errors && !g_cancellable_is_cancelled(j->cancel)) {
-        char *msg = g_strdup_printf(ngettext("%d item could not be processed",
+        char *msg = j->kind == JOB_COMPRESS ? g_strdup_printf(_("“%s” could not be created"), j->arc_name)
+                  : j->kind == JOB_EXTRACT ? g_strdup_printf(_("“%s” could not be extracted"), j->current)
+                  : g_strdup_printf(ngettext("%d item could not be processed",
                                              "%d items could not be processed", j->errors), j->errors);
         error_dialog(gtk_widget_get_visible(GTK_WIDGET(j->parent)) ? j->parent : NULL,
                      msg, j->first_error);
@@ -1093,6 +1101,7 @@ job_finished_idle(gpointer data)
     g_list_free_full(j->created, g_free);
     g_object_unref(j->cancel);
     g_free(j->current);
+    g_free(j->arc_name);
     g_free(j->ask_newname);
     g_free(j->first_error);
     g_mutex_clear(&j->lock);
@@ -1140,13 +1149,22 @@ inside(GFile *f, GFile *dir)
 void
 job_start(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest)
 {
+    job_start_archive(parent, kind, sources, dest, 0, NULL);
+}
+
+/* Comprimir: sources en dest, con el formato fmt y el nombre name.
+ * Extraer: sources tiene un solo comprimido y dest es la carpeta. */
+void
+job_start_archive(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest,
+                  int fmt, const char *name)
+{
     Job   *j;
     GList *l;
 
     if (!sources)
         return;
     /* una carpeta no se puede copiar ni mover adentro de sí misma */
-    if (dest)
+    if (dest && (kind == JOB_COPY || kind == JOB_MOVE))
         for (l = sources; l; l = l->next)
             if (inside(l->data, dest) && !(kind == JOB_COPY && g_file_equal(l->data, dest))) {
                 GFile *p = g_file_get_parent(l->data);
@@ -1167,6 +1185,8 @@ job_start(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest)
     for (l = sources; l; l = l->next)
         j->sources = g_list_append(j->sources, g_object_ref(l->data));
     j->dest = dest ? g_object_ref(dest) : NULL;
+    j->arc_fmt = fmt;
+    j->arc_name = g_strdup(name);
     g_mutex_init(&j->lock);
     g_cond_init(&j->cond);
     jobs = g_list_prepend(jobs, j);

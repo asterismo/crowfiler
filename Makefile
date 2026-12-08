@@ -74,7 +74,8 @@ pot:
 		-o po/$(APP).pot $(SRC)
 	for l in $(LINGUAS); do msgmerge -q -U --backup=none po/$$l.po po/$(APP).pot; done
 
-# Regenera el ícono (pixel art) desde el dibujo de data/icons/make_icons.py
+# Regenera el logo (estilo GNUstep, igual en toda la familia) desde
+# data/icons/make_icons.py; necesita rsvg-convert
 icons:
 	python3 data/icons/make_icons.py
 

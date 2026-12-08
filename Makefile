@@ -27,9 +27,9 @@ ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
            $(shell pkg-config --cflags $(PKGS))
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c
+SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/family.c
 OBJ = $(SRC:.c=.o)
-HDR = src/crowfiler.h
+HDR = src/crowfiler.h src/family.h
 
 ICON_SIZES = 16 22 24 32 48 64 128 256
 LINGUAS   := $(shell cat po/LINGUAS 2>/dev/null)

@@ -163,6 +163,9 @@ msgstr "Pestaña _siguiente"
 msgid "_Previous Tab"
 msgstr "Pestaña _anterior"
 
+msgid "The Sculptor Astro Soft _Family…"
+msgstr "La _familia Sculptor Astro Soft…"
+
 msgid "_About"
 msgstr "_Acerca de"
 

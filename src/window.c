@@ -6,6 +6,7 @@
  */
 #include <string.h>
 #include "crowfiler.h"
+#include "family.h"
 
 static int n_windows;
 
@@ -484,6 +485,11 @@ static void a_sidebar(GtkToggleAction *a, CrowWindow *w)
     gtk_widget_set_visible(w->sidebar, prefs.sidebar);
 }
 
+static void a_family(GtkAction *a, CrowWindow *w)
+{
+    family_show(GTK_WINDOW(w->win), "crowfiler");
+}
+
 static void a_about(GtkAction *a, CrowWindow *w)
 {
     const char *authors[] = { "Sculptor Astro Soft", NULL };
@@ -530,6 +536,7 @@ static const GtkActionEntry entries[] = {
     { "NextTab",  NULL,                 N_("_Next Tab"),  "<control>Page_Down", NULL, G_CALLBACK(a_next_tab) },
     { "PrevTab",  NULL,                 N_("_Previous Tab"), "<control>Page_Up", NULL, G_CALLBACK(a_prev_tab) },
 
+    { "Family",   GTK_STOCK_HOME,       N_("The Sculptor Astro Soft _Family…"), "<control>F1", NULL, G_CALLBACK(a_family) },
     { "About",    GTK_STOCK_ABOUT,      N_("_About"),   NULL, NULL, G_CALLBACK(a_about) },
 };
 
@@ -579,7 +586,7 @@ static const char *ui_xml =
 "   <menuitem action='Home'/><separator/><menuitem action='Location'/>"
 "   <separator/><menuitem action='NextTab'/><menuitem action='PrevTab'/>"
 "  </menu>"
-"  <menu action='HelpMenu'><menuitem action='About'/></menu>"
+"  <menu action='HelpMenu'><menuitem action='Family'/><menuitem action='About'/></menu>"
 " </menubar>"
 " <toolbar name='Toolbar'>"
 "  <toolitem action='Back'/><toolitem action='Forward'/><toolitem action='Up'/>"

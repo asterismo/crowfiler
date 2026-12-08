@@ -73,7 +73,7 @@ prefs_load(void)
     prefs.show_hidden   = FALSE;
     prefs.dirs_first    = TRUE;
     prefs.sidebar       = TRUE;
-    prefs.sidebar_width = 170;
+    prefs.sidebar_width = 190;   /* con los íconos de 24 px entra «Sistema de archivos» */
     prefs.win_w         = 820;
     prefs.win_h         = 560;
     prefs.maximized     = FALSE;
@@ -101,7 +101,7 @@ prefs_load(void)
         prefs.show_hidden   = get_int(kf, "show_hidden", 0) != 0;
         prefs.dirs_first    = get_int(kf, "folders_first", 1) != 0;
         prefs.sidebar       = get_int(kf, "sidebar", 1) != 0;
-        prefs.sidebar_width = CLAMP(get_int(kf, "sidebar_width", 170), 80, 600);
+        prefs.sidebar_width = CLAMP(get_int(kf, "sidebar_width", 190), 80, 600);
         prefs.win_w         = CLAMP(get_int(kf, "width", 820), 300, 8000);
         prefs.win_h         = CLAMP(get_int(kf, "height", 560), 200, 8000);
         prefs.maximized     = get_int(kf, "maximized", 0) != 0;

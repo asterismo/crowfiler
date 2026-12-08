@@ -1196,7 +1196,9 @@ places_new(CrowWindow *w)
 
     c = gtk_tree_view_column_new();
     r = gtk_cell_renderer_pixbuf_new();
-    g_object_set(r, "stock-size", GTK_ICON_SIZE_MENU, "xpad", 2, NULL);
+    /* íconos de 24 px, como los de la barra normal (antes 16: se veían chicos) */
+    g_object_set(r, "stock-size", gtk_icon_size_register("crowfiler-panel", 24, 24),
+                 "xpad", 4, "ypad", 2, NULL);
     gtk_tree_view_column_pack_start(c, r, FALSE);
     gtk_tree_view_column_add_attribute(c, r, "gicon", P_ICON);
     gtk_tree_view_column_set_cell_data_func(c, r, icon_visible, NULL, NULL);

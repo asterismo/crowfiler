@@ -7,7 +7,8 @@
 #include <string.h>
 #include "crowfiler.h"
 
-static int n_windows;
+static int    n_windows;
+static GList *windows;   /* CrowWindow* abiertas */
 
 static const int zoom_steps[] = { 24, 32, 48, 64, 96, 128, 192, 256 };
 
@@ -201,7 +202,9 @@ status_idle_cb(gpointer data)
     g_free(s);
 
     n = tab_selection_info(t, &size);
-    if (n == 0) {
+    if (w->flash) {
+        s = g_strdup(w->flash);
+    } else if (n == 0) {
         s = g_strdup("");
     } else if (size == 0) {   /* solo carpetas: no se suman tamaños */
         s = g_strdup_printf(ngettext("%d selected", "%d selected", n), n);
@@ -297,6 +300,55 @@ on_switch_page_after(GtkNotebook *nb, gpointer page, guint num, CrowWindow *w)
         crow_window_tab_changed(w, t);
         tab_focus(t);
     }
+}
+
+/* ---- avisos y pestañas en dispositivos -------------------------------- */
+
+static gboolean
+flash_done(gpointer data)
+{
+    CrowWindow *w = data;
+    w->flash_id = 0;
+    g_free(w->flash);
+    w->flash = NULL;
+    crow_window_update_status(w);
+    return FALSE;
+}
+
+/* Un aviso tranquilo en la barra de estado durante 8 segundos. */
+void
+crow_window_flash(CrowWindow *w, const char *msg)
+{
+    g_free(w->flash);
+    w->flash = g_strdup(msg);
+    if (w->flash_id)
+        g_source_remove(w->flash_id);
+    w->flash_id = g_timeout_add_seconds(8, flash_done, w);
+    crow_window_update_status(w);
+}
+
+static GFile *leave_root;
+
+static void
+leave_tab(CrowTab *t)
+{
+    if (t->dir && (g_file_equal(t->dir, leave_root) || g_file_has_prefix(t->dir, leave_root))) {
+        GFile *home = g_file_new_for_path(g_get_home_dir());
+        tab_go(t, home, TRUE);
+        g_object_unref(home);
+    }
+}
+
+/* Antes de desmontar (o si sacaron el pendrive): ninguna pestaña puede
+ * quedar adentro del dispositivo. */
+void
+crow_windows_leave(GFile *root)
+{
+    GList *l;
+    leave_root = root;
+    for (l = windows; l; l = l->next)
+        crow_window_for_each_tab(l->data, leave_tab);
+    leave_root = NULL;
 }
 
 /* ---- acciones ------------------------------------------------------- */
@@ -421,6 +473,29 @@ static void a_home(GtkAction *a, CrowWindow *w)
     GFile *home = g_file_new_for_path(g_get_home_dir());
     crow_window_go(w, home, FALSE);
     g_object_unref(home);
+}
+
+static void a_bookmark(GtkAction *a, CrowWindow *w)
+{
+    char *title, *msg;
+    CUR(w);
+    title = tab_title(t);
+    if (bookmarks_has(t->dir))
+        msg = g_strdup_printf(_("“%s” is already in the bookmarks"), title);
+    else {
+        bookmarks_add(t->dir);
+        msg = g_strdup_printf(_("“%s” added to the bookmarks"), title);
+    }
+    crow_window_flash(w, msg);
+    g_free(msg);
+    g_free(title);
+}
+
+static void a_focus_sidebar(GtkAction *a, CrowWindow *w)
+{
+    if (!prefs.sidebar)
+        gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Sidebar")), TRUE);
+    gtk_widget_grab_focus(places_view(w));
 }
 
 static void a_location(GtkAction *a, CrowWindow *w)
@@ -823,6 +898,8 @@ static const GtkActionEntry entries[] = {
     { "Up",       GTK_STOCK_GO_UP,      N_("_Up"),      "<alt>Up",    N_("Go to the parent folder"), G_CALLBACK(a_up) },
     { "Home",     GTK_STOCK_HOME,       N_("_Home Folder"), "<alt>Home", N_("Go to your home folder"), G_CALLBACK(a_home) },
     { "Location", NULL,                 N_("_Location…"), "<control>L", NULL, G_CALLBACK(a_location) },
+    { "Bookmark", "bookmark-new",       N_("_Bookmark This Folder"), "<control>D", NULL, G_CALLBACK(a_bookmark) },
+    { "FocusSidebar", NULL,             N_("Go to the Side _Panel"), "<control>F6", NULL, G_CALLBACK(a_focus_sidebar) },
     { "NextTab",  NULL,                 N_("_Next Tab"),  "<control>Page_Down", NULL, G_CALLBACK(a_next_tab) },
     { "PrevTab",  NULL,                 N_("_Previous Tab"), "<control>Page_Up", NULL, G_CALLBACK(a_prev_tab) },
 
@@ -877,6 +954,7 @@ static const char *ui_xml =
 "  <menu action='GoMenu'>"
 "   <menuitem action='Back'/><menuitem action='Forward'/><menuitem action='Up'/>"
 "   <menuitem action='Home'/><separator/><menuitem action='Location'/>"
+"   <menuitem action='Bookmark'/><menuitem action='FocusSidebar'/>"
 "   <separator/><menuitem action='NextTab'/><menuitem action='PrevTab'/>"
 "  </menu>"
 "  <menu action='HelpMenu'><menuitem action='About'/></menu>"
@@ -944,6 +1022,17 @@ on_key_press(GtkWidget *win, GdkEventKey *ev, CrowWindow *w)
      * los archivos: primero se le ofrece la tecla a la entrada */
     if (GTK_IS_ENTRY(focus))
         return gtk_window_propagate_key_event(GTK_WINDOW(win), ev);
+    /* en el panel lateral, Supr, F2 o Enter son del panel (quitar un
+     * marcador, renombrarlo), nunca de los archivos de la pestaña */
+    if (focus && focus == places_view(w)) {
+        if (gtk_window_propagate_key_event(GTK_WINDOW(win), ev))
+            return TRUE;
+        /* lo que el panel no usa tampoco va a los archivos: con el foco en
+         * el panel, Supr nunca manda nada a la papelera */
+        if (ev->keyval == GDK_Delete || ev->keyval == GDK_KP_Delete || ev->keyval == GDK_F2 ||
+            (mods == GDK_MOD1_MASK && ev->keyval == GDK_Return))
+            return TRUE;
+    }
     /* Retroceso sube de carpeta, como en ROX-Filer y Thunar */
     if (ev->keyval == GDK_BackSpace && mods == 0 && t) {
         tab_up(t);
@@ -1037,6 +1126,10 @@ on_destroy(GtkWidget *win, CrowWindow *w)
     g_object_unref(w->ui);
     g_free(w);
     g_object_set_data(G_OBJECT(win), "crow-window", NULL);
+    windows = g_list_remove(windows, w);
+    if (w->flash_id)
+        g_source_remove(w->flash_id);
+    g_free(w->flash);
     /* si quedan copias en marcha, el programa espera a que terminen */
     if (--n_windows == 0 && !jobs_running())
         gtk_main_quit();
@@ -1052,6 +1145,7 @@ crow_window_new(void)
     int         i;
 
     n_windows++;
+    windows = g_list_append(windows, w);
     w->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     g_object_set_data(G_OBJECT(w->win), "crow-window", w);
     gtk_window_set_default_size(GTK_WINDOW(w->win), prefs.win_w, prefs.win_h);

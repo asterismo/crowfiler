@@ -12,7 +12,7 @@ crowfiler: CrowFiler es un administrador de archivos en C y GTK2, a medio camino
 crowfiler: entre ROX-Filer y PCManFM: pestanas, miniaturas de imagenes y
 crowfiler: videos (cache de freedesktop), vista detallada ordenable y vista
 crowfiler: compacta. Copiar, mover y borrar en segundo plano con pausa,
-crowfiler: arrastrar y soltar, papelera, propiedades y permisos.
+crowfiler: arrastrar y soltar, marcadores y pendrives (montar y expulsar).
 crowfiler:
 crowfiler: Homepage: https://github.com/asterismo/crowfiler
 crowfiler:

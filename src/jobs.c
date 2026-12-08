@@ -1101,6 +1101,28 @@ job_finished_idle(gpointer data)
     return FALSE;
 }
 
+static gboolean
+under(GFile *f, GFile *root)
+{
+    return f && (g_file_equal(f, root) || g_file_has_prefix(f, root));
+}
+
+/* ¿Hay alguna tarea que copie o mueva desde o hacia ese dispositivo? */
+gboolean
+jobs_busy_on(GFile *root)
+{
+    GList *l, *s;
+    for (l = jobs; l; l = l->next) {
+        Job *j = l->data;
+        if (under(j->dest, root))
+            return TRUE;
+        for (s = j->sources; s; s = s->next)
+            if (under(s->data, root))
+                return TRUE;
+    }
+    return FALSE;
+}
+
 gboolean
 jobs_running(void)
 {

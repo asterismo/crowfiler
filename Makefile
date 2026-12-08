@@ -6,7 +6,7 @@
 # (la de Slackware 15.0). Ver README.md, o usar ./install.sh, que hace todo.
 
 APP      = crowfiler
-VERSION  = 0.4.0
+VERSION  = 0.5.0
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin

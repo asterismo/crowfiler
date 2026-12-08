@@ -14,11 +14,12 @@ con el programa que el sistema tiene para ese tipo, sin opciones de más.
 
 ## Estado
 
-**Versión 0.4.0: etapa 4 de 6.** Ya se usa para el trabajo de todos los
-días: navegar, ver miniaturas, abrir, copiar, mover, renombrar y borrar.
-Faltan los pendrives en el panel lateral y los extras (ver *Plan*).
+**Versión 0.5.0: etapa 5 de 6.** Ya se usa para el trabajo de todos los
+días: navegar, ver miniaturas, abrir, copiar, mover, renombrar, borrar,
+marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
+(ver *Plan*).
 
-## Qué hace (versión 0.4.0)
+## Qué hace (versión 0.5.0)
 
 - **Pestañas**, cada una con su propia carpeta y su propio historial
   (atrás/adelante).
@@ -142,13 +143,37 @@ Faltan los pendrives en el panel lateral y los extras (ver *Plan*).
   - *Alt+↑* o *Retroceso* para subir; al subir queda marcada la carpeta de
     la que venías.
   - *Alt+Inicio* para ir a la carpeta personal y *F5* para actualizar.
-- **Panel lateral** (*F9*):
-  - Lugares: carpeta personal, Escritorio, Documentos, Descargas…, sistema
-    de archivos y papelera (con gvfs).
-  - Los marcadores de GTK (`~/.gtk-bookmarks` y
-    `~/.config/gtk-3.0/bookmarks`), los mismos de Thunar, PCManFM y los
-    diálogos de abrir y guardar.
-  - Un clic va a ese lugar y el clic del medio lo abre en otra pestaña.
+- **Panel lateral** (*F9*; *Ctrl+F6* pone el foco ahí):
+  - **Lugares**: carpeta personal, Escritorio, Documentos, Descargas,
+    Imágenes, Música, Videos, sistema de archivos y papelera. Salen de
+    `~/.config/user-dirs.dirs`; si ese archivo no existe, se muestran las
+    que haya con los nombres de siempre (`Escritorio` o `Desktop`, etc.).
+  - **Dispositivos**: pendrives, discos y carpetas de red, con GIO (gvfs +
+    udisks2), sin ser root. Un clic en uno sin montar lo monta y lo abre;
+    el botón ⏏ de la derecha (o *Ctrl+E*) lo expulsa.
+    - Antes de expulsar se fija que no haya **copias desde o hacia ese
+      dispositivo**: si las hay, avisa y no lo expulsa, para no dejar
+      archivos incompletos.
+    - Las pestañas que estaban adentro vuelven a la carpeta personal, así
+      el sistema no dice que está «ocupado».
+    - Cuando se puede sacar, lo avisa en la barra de estado («Ya se puede
+      desconectar…»), sin ventanas que cerrar.
+    - Si lo sacan sin expulsar, las pestañas que estaban adentro vuelven a
+      la carpeta personal en vez de quedar en una carpeta que ya no existe.
+  - **Marcadores**: los de GTK (`~/.gtk-bookmarks` y
+    `~/.config/gtk-3.0/bookmarks`; se escriben los dos), los mismos de
+    Thunar, PCManFM y los diálogos de abrir y guardar. Si otro programa los
+    cambia, se actualizan solos.
+    - *Ctrl+D* agrega la carpeta actual.
+    - Clic derecho: abrir, abrir en una pestaña nueva, *Renombrar* (*F2*),
+      *Subir* y *Bajar* (*Alt+↑/↓*) y *Quitar* (*Supr*).
+    - Arrastrar una carpeta a la zona de marcadores la agrega.
+  - Soltar archivos sobre un lugar, un pendrive o un marcador los copia ahí
+    (con *Mayús*, los mueve); sobre la papelera, van a la papelera.
+  - Un clic va a ese lugar (y el foco pasa a los archivos); el clic del
+    medio lo abre en otra pestaña.
+  - Con el foco en el panel, *Supr* y *F2* son del panel: nunca mandan
+    archivos a la papelera.
 - **Carpetas grandes sin trabarse**: el listado es asíncrono y por tandas,
   así que los archivos van apareciendo. Si algo cambia en la carpeta
   (otro programa crea, borra o modifica archivos), se actualiza sola.
@@ -164,6 +189,8 @@ Faltan los pendrives en el panel lateral y los extras (ver *Plan*).
 
 <p align="center"><img src="data/screenshots/progreso.png" alt="Copia en pausa" width="520"></p>
 
+<p align="center"><img src="data/screenshots/panel.png" alt="Panel lateral con un pendrive" width="520"></p>
+
 | Detallada | Compacta | Pestañas |
 |---|---|---|
 | <img src="data/screenshots/detallada.png" width="260" alt="Vista detallada"> | <img src="data/screenshots/compacta.png" width="260" alt="Vista compacta"> | <img src="data/screenshots/pestanas.png" width="260" alt="Dos pestañas"> |
@@ -175,7 +202,7 @@ Faltan los pendrives en el panel lateral y los extras (ver *Plan*).
 | Paquete | Serie | Para qué |
 |---|---|---|
 | `gtk+2`, `glib2` | l | interfaz, GIO (listado, monitor de cambios) |
-| `gvfs` | l | papelera y, en la etapa 5, dispositivos USB (opcional) |
+| `gvfs`, `udisks2`, `polkit` | (instalación completa) | papelera y pendrives: montar y expulsar sin ser root |
 | `shared-mime-info` | l | reconocer los tipos de archivo |
 | `xdg-utils` | x | respaldo para abrir archivos (`xdg-open`) |
 | `ffmpegthumbnailer` | SlackBuilds.org | miniaturas de videos (opcional) |
@@ -227,7 +254,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de CrowFiler con
 `slackbuild/crowfiler.SlackBuild` y lo instala con `upgradepkg`. Los
 paquetes quedan en `/tmp`. El SlackBuild detecta solo si la máquina es
 i586/i686 (32 bits) o x86_64, y también sirve suelto, al estilo
-SlackBuilds.org, con `crowfiler-0.4.0.tar.gz` en `slackbuild/`.
+SlackBuilds.org, con `crowfiler-0.5.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -287,6 +314,8 @@ y los `.po`.
 | `Ctrl+1` / `2` / `3` | Íconos / detallada / compacta | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Tamaño de los íconos |
 | `Ctrl+M` | Miniaturas | `Ctrl+H` | Archivos ocultos |
 | `F9` | Panel lateral | `F5` | Actualizar |
+| `Ctrl+D` | Agregar a marcadores | `Ctrl+F6` | Ir al panel lateral |
+| `Ctrl+E` (en el panel) | Expulsar el dispositivo | `Alt+↑` / `Alt+↓` (en el panel) | Subir / bajar el marcador |
 | `Menú`, `Mayús+F10` | Menú del clic derecho | | |
 | `Ctrl+Mayús+W` | Cerrar la ventana | `Ctrl+Q` | Salir |
 
@@ -310,8 +339,9 @@ crowfiler ~/notas.txt       # su carpeta, con el archivo marcado
    (copiar, cortar y pegar van con la etapa 4)
 4. ~~Copiar, cortar, pegar, mover y borrar en segundo plano, con progreso y
    pausa; preguntar si el nombre ya existe; arrastrar y soltar~~ ✔
-5. Dispositivos USB en el panel lateral: montar, desmontar y expulsar sin
-   ser root (GIO + gvfs + udisks2); agregar y quitar marcadores
+5. ~~Panel lateral: carpetas predeterminadas, dispositivos USB (montar,
+   desmontar y expulsar sin ser root, sin cortar copias en curso) y
+   marcadores (agregar, renombrar, ordenar, quitar, arrastrar)~~ ✔
 6. Extras: abrir una terminal acá, comprimir y extraer, buscar en la carpeta
 
 ## Estructura
@@ -326,7 +356,8 @@ src/main.c      arranque, argumentos
 src/window.c    ventana: menú, barra, ubicación, pestañas, barra de estado
 src/tab.c       una pestaña: listado asíncrono, monitor, las tres vistas,
                 historial, selección, abrir
-src/places.c    panel lateral: lugares y marcadores
+src/places.c    panel lateral: lugares, dispositivos (montar, expulsar) y
+                marcadores
 src/thumbs.c    miniaturas: hilo trabajador, caché freedesktop, generadores
 src/openwith.c  Abrir con: submenú de aplicaciones y diálogo para elegir otra
 src/ops.c       renombrar, papelera, carpeta nueva

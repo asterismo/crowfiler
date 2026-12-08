@@ -57,11 +57,25 @@ msgid_plural "%d selected (%s)"
 msgstr[0] "%d seleccionado (%s)"
 msgstr[1] "%d seleccionados (%s)"
 
+#, c-format
+msgid "“%s” is already in the bookmarks"
+msgstr "«%s» ya está en los marcadores"
+
+#, c-format
+msgid "“%s” added to the bookmarks"
+msgstr "«%s» quedó en los marcadores"
+
 msgid "Open Wit_h"
 msgstr "Abrir _con"
 
 msgid "_Sort by"
 msgstr "_Ordenar por"
+
+msgid "Developed by Santiago Roland Alvarez (@asterismo)"
+msgstr "Desarrollado por Santiago Roland Alvarez (@asterismo)"
+
+msgid "License: GNU GPL version 3 or later"
+msgstr "Licencia: GNU GPL versión 3 o posterior"
 
 msgid ""
 "The crow remembers where it stashed every thing.\n"
@@ -69,9 +83,6 @@ msgid ""
 msgstr ""
 "El cuervo se acuerda de dónde guardó cada cosa.\n"
 "Administrador de archivos liviano en GTK2."
-
-msgid "GNU General Public License, version 3 or later."
-msgstr "Licencia Pública General GNU, versión 3 o posterior."
 
 msgid "_File"
 msgstr "_Archivo"
@@ -190,6 +201,12 @@ msgstr "Ir a tu carpeta personal"
 msgid "_Location…"
 msgstr "_Ubicación…"
 
+msgid "_Bookmark This Folder"
+msgstr "_Agregar a marcadores"
+
+msgid "Go to the Side _Panel"
+msgstr "Ir al _panel lateral"
+
 msgid "_Next Tab"
 msgstr "Pestaña _siguiente"
 
@@ -301,14 +318,73 @@ msgstr "Tipo"
 msgid "Modified"
 msgstr "Modificado"
 
-msgid "Bookmarks"
-msgstr "Marcadores"
+msgid "Devices"
+msgstr "Dispositivos"
 
 msgid "Places"
 msgstr "Lugares"
 
 msgid "File System"
 msgstr "Sistema de archivos"
+
+msgid "Bookmarks"
+msgstr "Marcadores"
+
+#, c-format
+msgid "Could not mount “%s”"
+msgstr "No se pudo montar «%s»"
+
+#, c-format
+msgid "“%s” is still being copied to or from"
+msgstr "Todavía se está copiando desde o hacia «%s»"
+
+msgid "Wait until the copy finishes (or cancel it) before removing the device. Unplugging it now could leave files incomplete."
+msgstr "Esperá a que termine la copia (o cancelala) antes de sacar el dispositivo. Si lo desconectás ahora, pueden quedar archivos incompletos."
+
+#, c-format
+msgid "Could not eject “%s”"
+msgstr "No se pudo expulsar «%s»"
+
+#, c-format
+msgid "Could not unmount “%s”"
+msgstr "No se pudo desmontar «%s»"
+
+msgid "Some program is still using it (maybe a terminal or a file open in another program). Close it and try again."
+msgstr "Algún programa lo está usando todavía (quizá una terminal o un archivo abierto en otro programa). Cerralo y probá de nuevo."
+
+#, c-format
+msgid "“%s” can be unplugged now"
+msgstr "Ya se puede desconectar «%s»"
+
+msgid "Rename Bookmark"
+msgstr "Renombrar el marcador"
+
+msgid "_Rename"
+msgstr "_Renombrar"
+
+msgid "Name shown in the side panel:"
+msgstr "Nombre que se ve en el panel lateral:"
+
+msgid "Move _Up"
+msgstr "_Subir"
+
+msgid "Move _Down"
+msgstr "_Bajar"
+
+msgid "Re_move Bookmark"
+msgstr "_Quitar el marcador"
+
+msgid "_Mount"
+msgstr "_Montar"
+
+msgid "_Eject"
+msgstr "_Expulsar"
+
+msgid "_Unmount"
+msgstr "_Desmontar"
+
+msgid "_Eject (Safely Remove)"
+msgstr "_Expulsar (quitar con seguridad)"
 
 #, c-format
 msgid "%d byte"
@@ -412,9 +488,6 @@ msgstr "Renombrar"
 
 msgid "New name:"
 msgstr "Nombre nuevo:"
-
-msgid "_Rename"
-msgstr "_Renombrar"
 
 #, c-format
 msgid "There is already something called “%s” here"
@@ -708,11 +781,3 @@ msgstr[1] "¿Borrar %d elementos definitivamente?"
 
 msgid "They won't go to the trash and can't be recovered."
 msgstr "No van a la papelera y no se pueden recuperar."
-
-#: src/window.c
-msgid "Developed by Santiago Roland Alvarez (@asterismo)"
-msgstr "Desarrollado por Santiago Roland Alvarez (@asterismo)"
-
-#: src/window.c
-msgid "License: GNU GPL version 3 or later"
-msgstr "Licencia: GNU GPL versión 3 o posterior"

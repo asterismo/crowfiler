@@ -22,7 +22,7 @@
 #define N_(s) (s)
 
 #define CROW_NAME    "CrowFiler"
-#define CROW_VERSION "0.4.0"
+#define CROW_VERSION "0.5.0"
 #define CROW_URL     "https://github.com/asterismo/crowfiler"
 
 /* Colores de la familia (PelicanMail, RhinoChat, LynxView) */
@@ -122,6 +122,8 @@ struct _CrowWindow {
     gboolean        syncing;          /* actualizando menús desde el código */
     guint           status_idle;
     GCancellable   *free_cancel;      /* consulta de espacio libre */
+    char           *flash;            /* aviso momentáneo en la barra de estado */
+    guint           flash_id;
 };
 
 /* ---- preferencias (prefs.c) ----------------------------------------- */
@@ -218,6 +220,12 @@ void       tab_apply_thumbnails(CrowTab *t);
 
 /* ---- lugares (places.c) --------------------------------------------- */
 GtkWidget *places_new(CrowWindow *w);
+GtkWidget *places_view(CrowWindow *w);
+gboolean   bookmarks_has(GFile *dir);
+void       bookmarks_add(GFile *dir);
+void       crow_windows_leave(GFile *root);
+void       crow_window_flash(CrowWindow *w, const char *msg);
+gboolean   jobs_busy_on(GFile *root);
 void       places_refresh(CrowWindow *w);
 void       places_select_current(CrowWindow *w);
 

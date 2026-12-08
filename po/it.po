@@ -26,8 +26,7 @@ msgid ""
 msgstr ""
 "Uso: %s [CARTELLA ...]\n"
 "\n"
-"Apre ogni cartella in una propria scheda (la cartella home se non ne viene "
-"indicata nessuna).\n"
+"Apre ogni cartella in una propria scheda (la cartella home se non ne viene indicata nessuna).\n"
 "Un file apre la sua cartella con il file selezionato.\n"
 
 #: src/window.c:85
@@ -43,8 +42,8 @@ msgstr "Libero: %s"
 #, c-format
 msgid "%d found"
 msgid_plural "%d found"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%d trovato"
+msgstr[1] "%d trovati"
 
 #: src/window.c:247
 #, c-format
@@ -161,11 +160,11 @@ msgstr "Apri con un'_altra applicazione…"
 
 #: src/window.c:1070
 msgid "Open Containing _Folder"
-msgstr ""
+msgstr "Apri la _cartella che lo contiene"
 
 #: src/window.c:1070
 msgid "Go to the folder of the result, with it selected"
-msgstr ""
+msgstr "Vai alla cartella del risultato, con esso selezionato"
 
 #: src/window.c:1071
 msgid "_Compress…"
@@ -248,13 +247,12 @@ msgid "Show only the names that contain a text"
 msgstr "Mostra solo i nomi che contengono un testo"
 
 #: src/window.c:1090
-#, fuzzy
 msgid "_Search Files…"
-msgstr "_Cerca nelle sottocartelle…"
+msgstr "_Cerca file…"
 
 #: src/window.c:1090
 msgid "Search by name, text, size or date, like find"
-msgstr ""
+msgstr "Cerca per nome, testo, dimensione o data, come find"
 
 #: src/window.c:1091
 msgid "_Keyboard Shortcuts"
@@ -497,14 +495,13 @@ msgid "Could not open “%s”: %s"
 msgstr "Impossibile aprire «%s»: %s"
 
 #: src/tab.c:885 src/find.c:367
-#, fuzzy
 msgid "searching…"
-msgstr "Ricerca…"
+msgstr "ricerca…"
 
 #: src/tab.c:995
-#, fuzzy, c-format
+#, c-format
 msgid "Search: %s"
-msgstr "Cerca in %s"
+msgstr "Ricerca: %s"
 
 #: src/tab.c:1004 src/places.c:318
 msgid "Home"
@@ -543,7 +540,7 @@ msgstr "Modificato"
 
 #: src/tab.c:1654
 msgid "stopped"
-msgstr ""
+msgstr "interrotta"
 
 #: src/places.c:243
 msgid "Devices"
@@ -576,8 +573,8 @@ msgid ""
 "Wait until the copy finishes (or cancel it) before removing the device. "
 "Unplugging it now could leave files incomplete."
 msgstr ""
-"Aspetta che la copia finisca (o annullala) prima di rimuovere il "
-"dispositivo. Scollegarlo ora potrebbe lasciare file incompleti."
+"Aspetta che la copia finisca (o annullala) prima di rimuovere il dispositivo."
+" Scollegarlo ora potrebbe lasciare file incompleti."
 
 #: src/places.c:504
 #, c-format
@@ -997,8 +994,8 @@ msgstr "L'operazione è ancora in corso. Annullarla?"
 
 #: src/jobs.c:626
 msgid ""
-"What was already copied stays where it is. To keep the window out of the "
-"way, minimize it instead."
+"What was already copied stays where it is. To keep the window out of the way,"
+" minimize it instead."
 msgstr ""
 "Ciò che è già stato copiato resta dov'è. Per togliere di mezzo la finestra, "
 "riducila a icona."
@@ -1122,12 +1119,10 @@ msgstr "_Sovrascrivi"
 #, c-format
 msgid ""
 "<big><b>There is already a folder called “%s” here.</b></big>\n"
-"Merging puts the new files inside it; files with the same name will be asked "
-"about one by one."
+"Merging puts the new files inside it; files with the same name will be asked about one by one."
 msgstr ""
 "<big><b>Esiste già una cartella chiamata «%s» qui.</b></big>\n"
-"Unire mette i nuovi file al suo interno; per i file con lo stesso nome verrà "
-"chiesto uno per uno."
+"Unire mette i nuovi file al suo interno; per i file con lo stesso nome verrà chiesto uno per uno."
 
 #: src/jobs.c:956
 #, c-format
@@ -1376,163 +1371,158 @@ msgstr "Impossibile aprire il terminale"
 
 #: src/term.c:502
 msgid ""
-"No terminal program was found. Set one in “terminal_command” in ~/.config/"
-"crowfiler/crowfiler.conf."
+"No terminal program was found. Set one in “terminal_command” in "
+"~/.config/crowfiler/crowfiler.conf."
 msgstr ""
-"Nessun programma di terminale trovato. Impostane uno in «terminal_command» "
-"in ~/.config/crowfiler/crowfiler.conf."
+"Nessun programma di terminale trovato. Impostane uno in «terminal_command» in"
+" ~/.config/crowfiler/crowfiler.conf."
 
 #: src/find.c:61
 msgid "everything"
-msgstr ""
+msgstr "tutto"
 
 #: src/find.c:367
-#, fuzzy, c-format
+#, c-format
 msgid "searching in %s…"
-msgstr "Ricerca…"
+msgstr "ricerca in %s…"
 
 #: src/find.c:369
 #, c-format
 msgid "the search stops at %d"
-msgstr ""
+msgstr "la ricerca si ferma a %d"
 
 #: src/find.c:371
-#, fuzzy, c-format
+#, c-format
 msgid "%d folder could not be read"
 msgid_plural "%d folders could not be read"
-msgstr[0] "%d elemento non è stato elaborato"
-msgstr[1] "%d elementi non sono stati elaborati"
+msgstr[0] "%d cartella non è stata letta"
+msgstr[1] "%d cartelle non sono state lette"
 
 #: src/find.c:530
 msgid "The regular expression is not valid"
-msgstr ""
+msgstr "L'espressione regolare non è valida"
 
 #: src/find.c:564
-#, fuzzy
 msgid "Search Files"
-msgstr "Cerca in %s"
+msgstr "Cerca file"
 
 #: src/find.c:567
 msgid "_Search"
 msgstr "_Cerca"
 
 #: src/find.c:582
-#, fuzzy
 msgid "Search in"
-msgstr "Cerca in %s"
+msgstr "Cerca in"
 
 #: src/find.c:585
-#, fuzzy
 msgid "Search _in:"
-msgstr "Cerca in %s"
+msgstr "Cerca _in:"
 
 #: src/find.c:595
 msgid ""
 "Part of the name, or wildcards: *.pdf, photo??.jpg. Several patterns "
 "separated by ; (*.jpg; *.png). Empty: any name."
 msgstr ""
+"Parte del nome, o caratteri jolly: *.pdf, foto??.jpg. Più schemi separati da "
+"; (*.jpg; *.png). Vuoto: qualsiasi nome."
 
 #: src/find.c:607
-#, fuzzy
 msgid ""
 "Only files that contain this text, like grep. Empty: don't look inside the "
 "files."
-msgstr "Mostra solo i nomi che contengono questo testo. Esc rimuove il filtro."
+msgstr ""
+"Solo i file che contengono questo testo, come grep. Vuoto: non guarda dentro "
+"i file."
 
 #: src/find.c:609
 msgid "Containing _text:"
-msgstr ""
+msgstr "Con il _testo:"
 
 #: src/find.c:614
 msgid "Regular e_xpression"
-msgstr ""
+msgstr "Espressione re_golare"
 
 #: src/find.c:616
 msgid ""
 "The name and the text are regular expressions (like find -regex and grep -E)"
 msgstr ""
+"Il nome e il testo sono espressioni regolari (come find -regex e grep -E)"
 
 #: src/find.c:618
 msgid "_Match case"
-msgstr ""
+msgstr "Distingui _maiuscole"
 
 #: src/find.c:620
 msgid "Without it, “arbol” also finds “Árbol”"
-msgstr ""
+msgstr "Senza questo, «citta» trova anche «Città»"
 
 #: src/find.c:627
-#, fuzzy
 msgid "Files and folders"
-msgstr "%s cartella"
+msgstr "File e cartelle"
 
 #: src/find.c:627
 msgid "Files only"
-msgstr ""
+msgstr "Solo file"
 
 #: src/find.c:627
-#, fuzzy
 msgid "Folders only"
-msgstr "Cartella"
+msgstr "Solo cartelle"
 
 #: src/find.c:629
-#, fuzzy
 msgid "T_ype:"
-msgstr "Tipo:"
+msgstr "T_ipo:"
 
 #: src/find.c:635
 msgid "Any"
-msgstr ""
+msgstr "Qualsiasi"
 
 #: src/find.c:635
 msgid "At least"
-msgstr ""
+msgstr "Almeno"
 
 #: src/find.c:635
 msgid "At most"
-msgstr ""
+msgstr "Al massimo"
 
 #: src/find.c:641
-#, fuzzy
 msgid "bytes"
-msgstr "%d byte"
+msgstr "byte"
 
 #: src/find.c:646
 msgid "Si_ze:"
-msgstr ""
+msgstr "Di_mensione:"
 
 #: src/find.c:652
 msgid "Any time"
-msgstr ""
+msgstr "Quando vuoi"
 
 #: src/find.c:652
-#, fuzzy
 msgid "In the last"
-msgstr "Nel terminale"
+msgstr "Negli ultimi"
 
 #: src/find.c:652
 msgid "More than"
-msgstr ""
+msgstr "Da più di"
 
 #: src/find.c:657
 msgid "days ago"
-msgstr ""
+msgstr "giorni"
 
 #: src/find.c:661
-#, fuzzy
 msgid "_Modified:"
-msgstr "_Modificato"
+msgstr "_Modificato:"
 
 #: src/find.c:667
 msgid "_Subfolders, up to"
-msgstr ""
+msgstr "_Sottocartelle, fino a"
 
 #: src/find.c:671
 msgid "Levels below the folder (0: all), like find -maxdepth"
-msgstr ""
+msgstr "Livelli sotto la cartella (0: tutti), come find -maxdepth"
 
 #: src/find.c:673
 msgid "levels (0: all)"
-msgstr ""
+msgstr "livelli (0: tutti)"
 
 #: src/find.c:681
 msgid "Include _hidden"
@@ -1540,11 +1530,11 @@ msgstr "Includi _nascosti"
 
 #: src/find.c:683
 msgid "Stay on this _disk"
-msgstr ""
+msgstr "Non uscire da questo _disco"
 
 #: src/find.c:685
 msgid "Don't go into other mounted disks, like find -xdev"
-msgstr ""
+msgstr "Non entrare in altri dischi montati, come find -xdev"
 
 #: src/shortcuts.c:98
 msgid "Other keys"
@@ -1667,18 +1657,16 @@ msgid "Esc"
 msgstr "Esc"
 
 #: src/shortcuts.c:118
-#, fuzzy
 msgid "Stop the search (what was found stays)"
-msgstr "Ferma la ricerca / chiudi"
+msgstr "Ferma la ricerca (ciò che è stato trovato resta)"
 
 #: src/shortcuts.c:119
-#, fuzzy
 msgid "Search again"
-msgstr "Cerca in %s"
+msgstr "Cerca di nuovo"
 
 #: src/shortcuts.c:119
 msgid "F5"
-msgstr ""
+msgstr "F5"
 
 #: src/shortcuts.c:153
 msgid "Keyboard Shortcuts"
@@ -1707,8 +1695,8 @@ msgstr "Scorciatoie da tastiera"
 #~ msgstr[1] "Ricerca… %u trovati — %s"
 
 #~ msgid ""
-#~ "Part of the name. Case and accents don't matter; * and ? work as "
-#~ "wildcards (*.pdf)."
+#~ "Part of the name. Case and accents don't matter; * and ? work as wildcards "
+#~ "(*.pdf)."
 #~ msgstr ""
 #~ "Parte del nome. Maiuscole e accenti non contano; * e ? funzionano come "
 #~ "caratteri jolly (*.pdf)."

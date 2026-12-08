@@ -13,6 +13,7 @@ static GList *windows;   /* CrowWindow* abiertas */
 static void filter_sync(CrowWindow *w, CrowTab *t);
 static void a_filter(GtkAction *a, CrowWindow *w);
 static void a_search(GtkAction *a, CrowWindow *w);
+static void a_open_container(GtkAction *a, CrowWindow *w);
 static void a_shortcuts(GtkAction *a, CrowWindow *w);
 
 static const int zoom_steps[] = { 24, 32, 48, 64, 96, 128, 192, 256 };
@@ -94,11 +95,50 @@ make_tab_label(CrowTab *t)
     return ebox;
 }
 
+static CrowTab *insert_tab(CrowWindow *w, CrowTab *t, gboolean switch_to);
+
 CrowTab *
 crow_window_add_tab(CrowWindow *w, GFile *dir, gboolean switch_to)
 {
-    CrowTab *t = tab_new(w, dir);
-    int      pos = gtk_notebook_get_current_page(GTK_NOTEBOOK(w->notebook)) + 1;
+    return insert_tab(w, tab_new(w, dir), switch_to);
+}
+
+/* Los resultados de una búsqueda: en la misma pestaña si ya es una
+ * búsqueda (buscar de nuevo), si no en una pestaña nueva. Se queda con find. */
+CrowTab *
+crow_window_add_search(CrowWindow *w, CrowFind *find)
+{
+    CrowTab *t = crow_window_current_tab(w);
+
+    if (t && t->find) {
+        tab_set_search(t, find);
+        crow_window_tab_changed(w, t);
+        tab_focus(t);
+        return t;
+    }
+    return insert_tab(w, tab_new_search(w, find), TRUE);
+}
+
+static void
+prune_tab(CrowTab *t)
+{
+    tab_find_prune(t);
+}
+
+/* Se borró, movió o mandó a la papelera algo: las búsquedas no tienen
+ * monitor, así que se fijan qué resultados ya no están. */
+void
+crow_windows_files_changed(void)
+{
+    GList *l;
+    for (l = windows; l; l = l->next)
+        crow_window_for_each_tab(l->data, prune_tab);
+}
+
+static CrowTab *
+insert_tab(CrowWindow *w, CrowTab *t, gboolean switch_to)
+{
+    int pos = gtk_notebook_get_current_page(GTK_NOTEBOOK(w->notebook)) + 1;
 
     g_object_set_data(G_OBJECT(t->page), "crow-tab", t);
     pos = gtk_notebook_insert_page(GTK_NOTEBOOK(w->notebook), t->page, make_tab_label(t), pos);
@@ -198,6 +238,11 @@ status_idle_cb(gpointer data)
     shown = t->n_items - (prefs.show_hidden ? 0 : t->n_hidden);
     if (t->error)
         s = g_strdup("");
+    else if (t->find && !t->filter_key) {   /* "120 encontrados (buscando en Fotos…)" */
+        char *n = g_strdup_printf(ngettext("%d found", "%d found", t->n_items), t->n_items);
+        s = t->find_status ? g_strdup_printf("%s (%s)", n, t->find_status) : g_strdup(n);
+        g_free(n);
+    }
     else if (t->filter_key)
         s = g_strdup_printf(ngettext("%d of %d item (filtered)", "%d of %d items (filtered)", shown),
                             tab_visible_count(t), shown);
@@ -290,7 +335,7 @@ crow_window_tab_changed(CrowWindow *w, CrowTab *t)
         gtk_action_set_sensitive(act(w, "Up"), parent != NULL);
         if (parent)
             g_object_unref(parent);
-        if (t->mode != prefs.view)
+        if (t->mode != prefs.view && !t->find)   /* la búsqueda empieza en detallada */
             tab_set_view(t, prefs.view);
         query_free_space(w, t);
         places_select_current(w);
@@ -658,7 +703,15 @@ static void a_rename(GtkAction *a, CrowWindow *w)
     files = tab_selected_files(t);
     if (files && !files->next) {
         name = rename_file(GTK_WINDOW(w->win), files->data);
-        tab_select_when_ready(t, name);
+        if (name && t->find) {   /* una búsqueda no tiene monitor: se cambia la fila a mano */
+            GFile *parent = g_file_get_parent(files->data);
+            GFile *now = g_file_get_child(parent, name);
+            tab_find_renamed(t, files->data, now);
+            g_object_unref(now);
+            g_object_unref(parent);
+        } else {
+            tab_select_when_ready(t, name);
+        }
         g_free(name);
     }
     g_list_free_full(files, g_object_unref);
@@ -670,8 +723,8 @@ static void a_trash(GtkAction *a, CrowWindow *w)
     CUR(w);
 
     files = tab_selected_files(t);
-    if (files)
-        trash_files(GTK_WINDOW(w->win), files);
+    if (files && trash_files(GTK_WINDOW(w->win), files) > 0)
+        crow_windows_files_changed();
     g_list_free_full(files, g_object_unref);
 }
 
@@ -868,6 +921,8 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
         ADD(m);
         if (has_dir)
             ADD(action_item(w, "OpenNewTab"));
+        if (t->find)
+            ADD(action_item(w, "OpenContainer"));
 
         /* Abrir con ▸ las aplicaciones del tipo, si todos son del mismo */
         if (has_file && !has_dir && type) {
@@ -919,9 +974,14 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
                                        NULL, "SortDesc", "DirsFirst" };
         int i;
 
-        ADD(action_item(w, "NewFolder"));
-        ADD(action_item(w, "Paste"));
-        SEP();
+        if (!t->find) {   /* una búsqueda no es una carpeta donde crear o pegar */
+            ADD(action_item(w, "NewFolder"));
+            ADD(action_item(w, "Paste"));
+            SEP();
+        } else {
+            ADD(action_item(w, "Search"));
+            SEP();
+        }
         ADD(action_item(w, "SelectAll"));
         ADD(action_item(w, "ShowHidden"));
         m = gtk_menu_item_new_with_mnemonic(_("_Sort by"));
@@ -958,6 +1018,9 @@ crow_window_update_actions(CrowWindow *w)
     gtk_action_set_sensitive(act(w, "Copy"), n > 0);
     gtk_action_set_sensitive(act(w, "Cut"), n > 0);
     gtk_action_set_sensitive(act(w, "Compress"), n > 0);
+    gtk_action_set_visible(act(w, "OpenContainer"), t && t->find);
+    gtk_action_set_sensitive(act(w, "OpenContainer"), t && t->find && n > 0);
+    gtk_action_set_sensitive(act(w, "NewFolder"), t && !t->find);
     {
         gboolean arc = FALSE;
         if (n > 0 && n <= 200) {
@@ -1004,6 +1067,7 @@ static const GtkActionEntry entries[] = {
     { "Open",      GTK_STOCK_OPEN,     N_("_Open"),       "", NULL, G_CALLBACK(a_open) },
     { "OpenNewTab", "tab-new",         N_("Open in New _Tab"), "<control>Return", NULL, G_CALLBACK(a_open_tab) },
     { "OpenWith",  NULL,               N_("Open With _Other Application…"), "<control><shift>O", NULL, G_CALLBACK(a_open_with) },
+    { "OpenContainer", "folder-open",  N_("Open Containing _Folder"), "<control><alt>O", N_("Go to the folder of the result, with it selected"), G_CALLBACK(a_open_container) },
     { "Compress",  "package-x-generic", N_("_Compress…"), "<control><shift>C", N_("Make an archive with the selected items"), G_CALLBACK(a_compress) },
     { "ExtractHere", NULL,             N_("E_xtract Here"), "<control><shift>E", NULL, G_CALLBACK(a_extract_here) },
     { "ExtractTo", NULL,               N_("Extract _To…"), "<control><shift>X", NULL, G_CALLBACK(a_extract_to) },
@@ -1023,7 +1087,7 @@ static const GtkActionEntry entries[] = {
 
     { "SelectAll", GTK_STOCK_SELECT_ALL, N_("Select _All"), "<control>A", NULL, G_CALLBACK(a_select_all) },
     { "Filter",    GTK_STOCK_FIND,     N_("_Filter…"),    "<control>F", N_("Show only the names that contain a text"), G_CALLBACK(a_filter) },
-    { "Search",    NULL,               N_("_Search in Subfolders…"), "<control><shift>F", NULL, G_CALLBACK(a_search) },
+    { "Search",    "system-search",    N_("_Search Files…"), "<control><shift>F", N_("Search by name, text, size or date, like find"), G_CALLBACK(a_search) },
     { "Shortcuts", NULL,               N_("_Keyboard Shortcuts"), "F1", NULL, G_CALLBACK(a_shortcuts) },
 
     { "ZoomIn",     GTK_STOCK_ZOOM_IN,  N_("_Larger Icons"),  "<control>plus", N_("Larger icons"), G_CALLBACK(a_zoom_in) },
@@ -1078,6 +1142,7 @@ static const char *ui_xml =
 "  <menu action='FileMenu'>"
 "   <menuitem action='NewTab'/><menuitem action='NewWindow'/>"
 "   <separator/><menuitem action='Open'/><menuitem action='OpenNewTab'/><menuitem action='OpenWith'/>"
+"   <menuitem action='OpenContainer'/>"
 "   <separator/><menuitem action='Compress'/><menuitem action='ExtractHere'/><menuitem action='ExtractTo'/>"
 "   <menuitem action='OpenArchiver'/>"
 "   <separator/><menuitem action='OpenTerminal'/>"
@@ -1189,6 +1254,11 @@ on_key_press(GtkWidget *win, GdkEventKey *ev, CrowWindow *w)
         if (ev->keyval == GDK_Delete || ev->keyval == GDK_KP_Delete || ev->keyval == GDK_F2 ||
             (mods == GDK_MOD1_MASK && ev->keyval == GDK_Return))
             return TRUE;
+    }
+    /* Esc detiene una búsqueda en marcha (queda lo encontrado) */
+    if (ev->keyval == GDK_Escape && mods == 0 && t && t->find && t->loading) {
+        tab_find_stop(t);
+        return TRUE;
     }
     /* Retroceso sube de carpeta, como en ROX-Filer y Thunar */
     if (ev->keyval == GDK_BackSpace && mods == 0 && t) {
@@ -1342,8 +1412,37 @@ static void a_filter(GtkAction *a, CrowWindow *w)
 
 static void a_search(GtkAction *a, CrowWindow *w)
 {
+    find_dialog(w);
+}
+
+/* desde una búsqueda: la carpeta del resultado, en una pestaña nueva y
+ * con el resultado marcado */
+static void a_open_container(GtkAction *a, CrowWindow *w)
+{
+    GList      *files, *l;
+    GHashTable *seen;
+    int         opened = 0;
     CUR(w);
-    search_show(w, t->dir, gtk_entry_get_text(GTK_ENTRY(w->filter_entry)));
+
+    if (!t->find)
+        return;
+    files = tab_selected_files(t);
+    seen = g_hash_table_new_full(g_file_hash, (GEqualFunc)g_file_equal, g_object_unref, NULL);
+    /* una pestaña por carpeta (como mucho 10), con lo elegido marcado */
+    for (l = files; l && opened < 10; l = l->next) {
+        GFile *parent = g_file_get_parent(l->data);
+        if (parent && !g_hash_table_lookup(seen, parent)) {
+            CrowTab *nt = crow_window_add_tab(w, parent, opened == 0);
+            g_free(nt->select_after);
+            nt->select_after = g_file_get_basename(l->data);
+            g_hash_table_insert(seen, parent, GINT_TO_POINTER(1));
+            opened++;
+        } else if (parent) {
+            g_object_unref(parent);
+        }
+    }
+    g_hash_table_destroy(seen);
+    g_list_free_full(files, g_object_unref);
 }
 
 static void a_shortcuts(GtkAction *a, CrowWindow *w)

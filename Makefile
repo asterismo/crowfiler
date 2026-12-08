@@ -35,7 +35,7 @@ ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
            $(shell pkg-config --cflags $(PKGS))
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/openwith.c src/ops.c src/props.c src/jobs.c src/clip.c src/archive.c src/term.c src/search.c src/shortcuts.c src/celltext.c
+SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/openwith.c src/ops.c src/props.c src/jobs.c src/clip.c src/archive.c src/term.c src/find.c src/shortcuts.c src/celltext.c
 # la vista de íconos de PCManFM (ExoIconView de libfm, LGPL 2+; ver src/exo/README)
 EXO_SRC = src/exo/exo-icon-view.c src/exo/exo-marshal.c src/exo/exo-private.c src/exo/exo-string.c
 OBJ = $(SRC:.c=.o) $(EXO_SRC:.c=.o)

@@ -34,6 +34,12 @@ msgid "Free: %s"
 msgstr "Libre: %s"
 
 #, c-format
+msgid "%d found"
+msgid_plural "%d found"
+msgstr[0] "%d encontrado"
+msgstr[1] "%d encontrados"
+
+#, c-format
 msgid "%d of %d item (filtered)"
 msgid_plural "%d of %d items (filtered)"
 msgstr[0] "%d de %d elemento (filtrado)"
@@ -123,6 +129,12 @@ msgstr "Abrir en una _pestaña nueva"
 msgid "Open With _Other Application…"
 msgstr "Abrir con _otra aplicación…"
 
+msgid "Open Containing _Folder"
+msgstr "Abrir la _carpeta donde está"
+
+msgid "Go to the folder of the result, with it selected"
+msgstr "Ir a la carpeta del resultado, con él marcado"
+
 msgid "_Compress…"
 msgstr "_Comprimir…"
 
@@ -183,8 +195,11 @@ msgstr "_Filtrar…"
 msgid "Show only the names that contain a text"
 msgstr "Mostrar solo los nombres que contienen un texto"
 
-msgid "_Search in Subfolders…"
-msgstr "_Buscar en las subcarpetas…"
+msgid "_Search Files…"
+msgstr "_Buscar archivos…"
+
+msgid "Search by name, text, size or date, like find"
+msgstr "Buscar por nombre, texto, tamaño o fecha, como find"
 
 msgid "_Keyboard Shortcuts"
 msgstr "_Atajos de teclado"
@@ -367,6 +382,13 @@ msgstr "«%s» no existe."
 msgid "Could not open “%s”: %s"
 msgstr "No se pudo abrir «%s»: %s"
 
+msgid "searching…"
+msgstr "buscando…"
+
+#, c-format
+msgid "Search: %s"
+msgstr "Buscar: %s"
+
 msgid "Home"
 msgstr "Carpeta personal"
 
@@ -393,6 +415,9 @@ msgstr "Tipo"
 
 msgid "Modified"
 msgstr "Modificado"
+
+msgid "stopped"
+msgstr "detenida"
 
 msgid "Devices"
 msgstr "Dispositivos"
@@ -1014,49 +1039,118 @@ msgstr "No se pudo abrir la terminal"
 msgid "No terminal program was found. Set one in “terminal_command” in ~/.config/crowfiler/crowfiler.conf."
 msgstr "No se encontró ningún programa de terminal. Poné uno en «terminal_command», en ~/.config/crowfiler/crowfiler.conf."
 
-msgid "_Stop"
-msgstr "_Detener"
+msgid "everything"
+msgstr "todo"
+
+#, c-format
+msgid "searching in %s…"
+msgstr "buscando en %s…"
+
+#, c-format
+msgid "the search stops at %d"
+msgstr "la búsqueda se corta en %d"
+
+#, c-format
+msgid "%d folder could not be read"
+msgid_plural "%d folders could not be read"
+msgstr[0] "%d carpeta no se pudo leer"
+msgstr[1] "%d carpetas no se pudieron leer"
+
+msgid "The regular expression is not valid"
+msgstr "La expresión regular no es válida"
+
+msgid "Search Files"
+msgstr "Buscar archivos"
 
 msgid "_Search"
 msgstr "_Buscar"
 
-msgid "Nothing found."
-msgstr "No se encontró nada."
+msgid "Search in"
+msgstr "Buscar en"
 
-#, c-format
-msgid "%u found; showing the first %u. Try a longer name."
-msgstr "%u encontrados; se muestran los primeros %u. Probá con un nombre más largo."
+msgid "Search _in:"
+msgstr "Buscar _en:"
 
-#, c-format
-msgid "%u found in %u folders"
-msgid_plural "%u found in %u folders"
-msgstr[0] "%u encontrado en %u carpetas"
-msgstr[1] "%u encontrados en %u carpetas"
+msgid "Part of the name, or wildcards: *.pdf, photo??.jpg. Several patterns separated by ; (*.jpg; *.png). Empty: any name."
+msgstr "Parte del nombre, o comodines: *.pdf, foto??.jpg. Varios patrones separados por ; (*.jpg; *.png). Vacío: cualquier nombre."
 
-#, c-format
-msgid "Searching… %u found — %s"
-msgid_plural "Searching… %u found — %s"
-msgstr[0] "Buscando… %u encontrado — %s"
-msgstr[1] "Buscando… %u encontrados — %s"
+msgid "Only files that contain this text, like grep. Empty: don't look inside the files."
+msgstr "Solo los archivos que tienen este texto adentro, como grep. Vacío: no se mira adentro."
 
-msgid "Searching…"
-msgstr "Buscando…"
+msgid "Containing _text:"
+msgstr "Con el _texto:"
 
-#, c-format
-msgid "Search in %s"
-msgstr "Buscar en %s"
+msgid "Regular e_xpression"
+msgstr "E_xpresión regular"
 
-msgid "Part of the name. Case and accents don't matter; * and ? work as wildcards (*.pdf)."
-msgstr "Parte del nombre. No importan las mayúsculas ni las tildes; * y ? sirven de comodines (*.pdf)."
+msgid "The name and the text are regular expressions (like find -regex and grep -E)"
+msgstr "El nombre y el texto son expresiones regulares (como find -regex y grep -E)"
+
+msgid "_Match case"
+msgstr "Distinguir ma_yúsculas"
+
+msgid "Without it, “arbol” also finds “Árbol”"
+msgstr "Sin esto, «arbol» también encuentra «Árbol»"
+
+msgid "Files and folders"
+msgstr "Archivos y carpetas"
+
+msgid "Files only"
+msgstr "Solo archivos"
+
+msgid "Folders only"
+msgstr "Solo carpetas"
+
+msgid "T_ype:"
+msgstr "T_ipo:"
+
+msgid "Any"
+msgstr "Cualquiera"
+
+msgid "At least"
+msgstr "Al menos"
+
+msgid "At most"
+msgstr "Como mucho"
+
+msgid "bytes"
+msgstr "bytes"
+
+msgid "Si_ze:"
+msgstr "Ta_maño:"
+
+msgid "Any time"
+msgstr "Cuando sea"
+
+msgid "In the last"
+msgstr "En los últimos"
+
+msgid "More than"
+msgstr "Hace más de"
+
+msgid "days ago"
+msgstr "días"
+
+msgid "_Modified:"
+msgstr "Modi_ficado:"
+
+msgid "_Subfolders, up to"
+msgstr "_Subcarpetas, hasta"
+
+msgid "Levels below the folder (0: all), like find -maxdepth"
+msgstr "Niveles por debajo de la carpeta (0: todos), como find -maxdepth"
+
+msgid "levels (0: all)"
+msgstr "niveles (0: todos)"
 
 msgid "Include _hidden"
 msgstr "Incluir _ocultos"
 
-msgid "Show in _Folder"
-msgstr "Mostrar en la _carpeta"
+msgid "Stay on this _disk"
+msgstr "No salir de este _disco"
 
-msgid "Ctrl+Enter"
-msgstr "Ctrl+Enter"
+msgid "Don't go into other mounted disks, like find -xdev"
+msgstr "No entrar en otros discos montados, como find -xdev"
 
 msgid "Other keys"
 msgstr "Otras teclas"
@@ -1148,11 +1242,14 @@ msgstr "Quitar el filtro"
 msgid "Esc"
 msgstr "Esc"
 
-msgid "Show the result in its folder"
-msgstr "Mostrar el resultado en su carpeta"
+msgid "Stop the search (what was found stays)"
+msgstr "Detener la búsqueda (queda lo encontrado)"
 
-msgid "Stop the search / close"
-msgstr "Detener la búsqueda / cerrar"
+msgid "Search again"
+msgstr "Buscar de nuevo"
+
+msgid "F5"
+msgstr "F5"
 
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"

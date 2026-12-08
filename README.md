@@ -232,14 +232,33 @@ y buscar.
   contienen ese texto, sin importar mayúsculas ni tildes («arbol» encuentra
   «Árbol»). *Enter* o *↓* van a los archivos con el filtro puesto; *Esc* lo
   quita. Cada pestaña tiene el suyo y al cambiar de carpeta se va solo.
-- **Buscar en las subcarpetas** (*Ctrl+Mayús+F*): una ventana aparte, que
-  se puede dejar abierta, con nombre, carpeta, tamaño y fecha de lo que
-  encuentra. Busca en un hilo aparte y los resultados van apareciendo; se
-  pueden usar comodines (`*.pdf`, `foto??.jpg`).
-  - Doble clic abre el archivo (o la carpeta en CrowFiler).
-  - *Mostrar en la carpeta* (*Ctrl+Enter*) lleva la ventana de CrowFiler a
-    esa carpeta con el archivo marcado.
-  - *Esc* detiene la búsqueda; otro *Esc* cierra la ventana.
+- **Buscar archivos** (*Ctrl+Mayús+F*), al estilo `find`: una ventanita
+  con los criterios y los resultados en una **pestaña nueva**, en vista
+  detallada con una columna **Carpeta** (relativa a donde se buscó).
+  - **Nombre**: parte del nombre o comodines (`*.pdf`, `foto??.jpg`), varios
+    separados por `;` (`*.jpg; *.png`). Sin importar mayúsculas ni tildes,
+    salvo que marques *Distinguir mayúsculas*.
+  - **Con el texto**: solo los archivos que lo tienen adentro, como `grep`.
+  - **Expresión regular**: el nombre y el texto pasan a ser expresiones
+    regulares (como `find -regex` y `grep -E`); si está mal escrita, avisa
+    antes de buscar.
+  - **Tipo** (archivos, carpetas), **tamaño** (al menos / como mucho, en
+    bytes, KB, MB o GB), **modificado** (en los últimos N días / hace más de
+    N días).
+  - **Subcarpetas, hasta N niveles** (0: todas, como `find -maxdepth`),
+    **incluir ocultos** y **no salir de este disco** (como `find -xdev`).
+    Nunca entra en `/proc`, `/sys`, `/dev` ni `/run`, ni sigue los enlaces a
+    carpetas; corta en 50 000 resultados.
+  - Busca en un hilo aparte y los resultados van apareciendo; la barra de
+    estado dice cuántos van y por qué carpeta anda. *Esc* la detiene (queda
+    lo encontrado) y *F5* la repite.
+  - En la pestaña de resultados funciona todo: abrir, abrir con, copiar,
+    cortar, arrastrar, renombrar, papelera, borrar, comprimir, propiedades.
+    Lo que se borra o se mueve se va de la lista.
+  - **Abrir la carpeta donde está** (*Ctrl+Alt+O*): la carpeta del
+    resultado en una pestaña nueva, con el archivo marcado.
+  - *Ctrl+Mayús+F* desde una búsqueda la cambia en la misma pestaña; la
+    ventanita recuerda los criterios de la anterior.
 - **Atajos de teclado** (*F1*): la lista de todos, armada a partir de los
   menús (así nunca queda desactualizada), más los del panel, la terminal
   y la búsqueda.
@@ -307,9 +326,13 @@ y buscar.
 |---|---|---|
 | <img src="data/screenshots/comprimir.png" width="260" alt="Diálogo de comprimir"> | <img src="data/screenshots/progreso-comprimir.png" width="260" alt="Comprimiendo en pausa"> | <img src="data/screenshots/comprimidos.png" width="260" alt="Menú de un comprimido"> |
 
-| Buscar en las subcarpetas | Atajos de teclado (F1) |
+| Buscar archivos | Los resultados, en una pestaña |
 |---|---|
-| <img src="data/screenshots/buscar.png" width="390" alt="Buscar"> | <img src="data/screenshots/atajos.png" width="390" alt="Atajos de teclado"> |
+| <img src="data/screenshots/buscar.png" width="390" alt="Buscar archivos"> | <img src="data/screenshots/buscar-resultados.png" width="390" alt="Resultados de la búsqueda"> |
+
+| Atajos de teclado (F1) |
+|---|
+| <img src="data/screenshots/atajos.png" width="390" alt="Atajos de teclado"> |
 
 | Detallada | Compacta | Pestañas |
 |---|---|---|
@@ -463,7 +486,8 @@ y los `.po`.
 | `Ctrl+Mayús+E` | Extraer aquí | `Ctrl+Mayús+X` | Extraer en… |
 | `F4` | Terminal abajo | `Ctrl+Alt+T` | Abrir una terminal aquí |
 | `Ctrl+Mayús+C` / `V` (en la terminal) | Copiar / pegar | `Ctrl+F` | Filtrar la carpeta |
-| `Ctrl+Mayús+F` | Buscar en las subcarpetas | `F1` | Atajos de teclado |
+| `Ctrl+Mayús+F` | Buscar archivos (al estilo find) | `F1` | Atajos de teclado |
+| `Ctrl+Alt+O` (en una búsqueda) | Abrir la carpeta donde está | `Esc` (en una búsqueda) | Detener la búsqueda |
 | `Menú`, `Mayús+F10` | Menú del clic derecho | | |
 | `Ctrl+Mayús+W` | Cerrar la ventana | `Ctrl+Q` | Salir |
 
@@ -515,7 +539,7 @@ src/jobs.c      copiar, mover y borrar en hilos, ventana de progreso, conflictos
 src/archive.c   comprimir y extraer (tar, zip, 7z) como tareas, con pausa y
                 verificación
 src/term.c      terminal de abajo (vte2 o xterm) y terminal externa
-src/search.c    buscar en las subcarpetas (ventana aparte, en un hilo)
+src/find.c      buscar al estilo find (criterios, hilo, pestaña de resultados)
 src/shortcuts.c Ayuda → Atajos de teclado, armada desde los menús
 src/clip.c      portapapeles (formato de GNOME/Thunar) y arrastrar y soltar
 src/props.c     propiedades: general (tamaño en segundo plano) y permisos

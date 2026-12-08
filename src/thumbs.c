@@ -1,6 +1,6 @@
 /* thumbs.c - miniaturas en un hilo aparte, con el caché freedesktop
  *
- * Copyright (C) 2026 Sculptor Astro Soft
+ * Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
  * Licencia: GNU GPL v3 o posterior. Ver COPYING.
  *
  * - Un solo hilo trabajador (la PC tiene 4 GB de RAM): saca de la cola

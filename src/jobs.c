@@ -1,6 +1,6 @@
 /* jobs.c - copiar, mover y borrar en segundo plano, con progreso
  *
- * Copyright (C) 2026 Sculptor Astro Soft
+ * Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
  * Licencia: GNU GPL v3 o posterior. Ver COPYING.
  *
  * Cada tarea corre en su propio hilo. El hilo nunca toca GTK: deja el

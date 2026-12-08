@@ -6,7 +6,7 @@
 # (la de Slackware 15.0). Ver README.md, o usar ./install.sh, que hace todo.
 
 APP      = crowfiler
-VERSION  = 0.1.0
+VERSION  = 0.2.0
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
@@ -27,7 +27,7 @@ ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
            $(shell pkg-config --cflags $(PKGS))
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/family.c
+SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/family.c
 OBJ = $(SRC:.c=.o)
 HDR = src/crowfiler.h src/family.h
 

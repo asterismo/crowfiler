@@ -233,6 +233,8 @@ sync_view_controls(CrowWindow *w)
     w->syncing = TRUE;
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, views[prefs.view])), TRUE);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "ShowHidden")), prefs.show_hidden);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Thumbnails")), prefs.thumbnails);
+    gtk_action_set_sensitive(act(w, "Thumbnails"), prefs.view == VIEW_ICONS);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "SortDesc")), prefs.sort_desc);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "DirsFirst")), prefs.dirs_first);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Sidebar")), prefs.sidebar);
@@ -479,6 +481,20 @@ static void a_hidden(GtkToggleAction *a, CrowWindow *w)
     crow_window_for_each_tab(w, each_hidden);
 }
 
+static void
+each_thumbs(CrowTab *t)
+{
+    tab_apply_thumbnails(t);
+}
+
+static void a_thumbnails(GtkToggleAction *a, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    prefs.thumbnails = gtk_toggle_action_get_active(a);
+    crow_window_for_each_tab(w, each_thumbs);
+}
+
 static void a_sidebar(GtkToggleAction *a, CrowWindow *w)
 {
     prefs.sidebar = gtk_toggle_action_get_active(a);
@@ -541,6 +557,7 @@ static const GtkActionEntry entries[] = {
 };
 
 static const GtkToggleActionEntry toggles[] = {
+    { "Thumbnails", NULL, N_("_Thumbnails"),    "<control>M", N_("Show image and video thumbnails"), G_CALLBACK(a_thumbnails), TRUE },
     { "ShowHidden", NULL, N_("_Hidden Files"),  "<control>H", N_("Show hidden files"), G_CALLBACK(a_hidden), FALSE },
     { "Sidebar",    NULL, N_("Side _Panel"),    "F9", NULL, G_CALLBACK(a_sidebar), TRUE },
     { "SortDesc",   NULL, N_("_Descending"),    NULL, NULL, G_CALLBACK(a_sort_desc), FALSE },
@@ -571,7 +588,7 @@ static const char *ui_xml =
 "  <menu action='EditMenu'><menuitem action='SelectAll'/></menu>"
 "  <menu action='ViewMenu'>"
 "   <menuitem action='ViewIcons'/><menuitem action='ViewDetails'/><menuitem action='ViewCompact'/>"
-"   <separator/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomNormal'/>"
+"   <separator/><menuitem action='Thumbnails'/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomNormal'/>"
 "   <separator/>"
 "   <menu action='SortMenu'>"
 "    <menuitem action='SortName'/><menuitem action='SortSize'/>"

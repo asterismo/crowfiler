@@ -9,10 +9,10 @@
 crowfiler: crowfiler (administrador de archivos liviano)
 crowfiler:
 crowfiler: CrowFiler es un administrador de archivos en C y GTK2, a medio camino
-crowfiler: entre ROX-Filer y PCManFM: pestanas, vista de iconos con tamano
-crowfiler: ajustable, vista detallada ordenable y vista compacta. El doble clic
-crowfiler: abre cada archivo con su aplicacion asociada. Listado asincrono, se
-crowfiler: actualiza solo cuando cambia la carpeta.
+crowfiler: entre ROX-Filer y PCManFM: pestanas, miniaturas de imagenes y
+crowfiler: videos (cache de freedesktop), vista detallada ordenable y vista
+crowfiler: compacta. El doble clic abre cada archivo con su aplicacion
+crowfiler: asociada. Listado asincrono, se actualiza solo cuando cambia.
 crowfiler:
 crowfiler: Homepage: https://github.com/asterismo/crowfiler
 crowfiler:

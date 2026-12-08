@@ -6,6 +6,7 @@
  */
 #include <string.h>
 #include "crowfiler.h"
+#include "tbstyle.h"
 
 static int    n_windows;
 static GList *windows;   /* CrowWindow* abiertas */
@@ -1052,6 +1053,7 @@ static const GtkActionEntry entries[] = {
 static const GtkToggleActionEntry toggles[] = {
     { "Thumbnails", NULL, N_("_Thumbnails"),    "<control>M", N_("Show image and video thumbnails"), G_CALLBACK(a_thumbnails), TRUE },
     { "ShowHidden", NULL, N_("_Hidden Files"),  "<control>H", N_("Show hidden files"), G_CALLBACK(a_hidden), FALSE },
+    { "ToolbarCompact", NULL, N_("_Compact Toolbar"), TBSTYLE_ACCEL, N_("Only small icons in the toolbar, without the names"), NULL, FALSE },
     { "Sidebar",    NULL, N_("Side _Panel"),    "F9", NULL, G_CALLBACK(a_sidebar), TRUE },
     { "Terminal",   "utilities-terminal", N_("T_erminal"), "F4", N_("A terminal below, in this folder"), G_CALLBACK(a_terminal), FALSE },
     { "SortDesc",   NULL, N_("_Descending"),    NULL, NULL, G_CALLBACK(a_sort_desc), FALSE },
@@ -1104,6 +1106,7 @@ static const char *ui_xml =
 "    <separator/><menuitem action='SortDesc'/><menuitem action='DirsFirst'/>"
 "   </menu>"
 "   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/><menuitem action='Terminal'/>"
+"   <menuitem action='ToolbarCompact'/>"
 "   <separator/><menuitem action='Reload'/>"
 "  </menu>"
 "  <menu action='GoMenu'>"
@@ -1460,6 +1463,8 @@ crow_window_new(void)
                                        CLAMP(prefs.density, 0, 2), G_CALLBACK(a_density), w);
     g_object_set(act(w, "Back"), "is-important", TRUE, NULL);
     g_object_set(act(w, "NewTab"), "short-label", _("Tab"), NULL);
+    /* en la barra normal el nombre va abajo del ícono: corto */
+    g_object_set(act(w, "Home"), "short-label", _("Personal"), NULL);
     gtk_action_set_icon_name(act(w, "NewTab"), "tab-new");
     gtk_action_set_icon_name(act(w, "Compress"), "package-x-generic");
     {   /* botón de archivos ocultos: el ícono que tenga el tema (si no, solo el texto) */
@@ -1490,8 +1495,6 @@ crow_window_new(void)
     gtk_window_add_accel_group(GTK_WINDOW(w->win), gtk_ui_manager_get_accel_group(w->ui));
     w->menubar = gtk_ui_manager_get_widget(w->ui, "/Menu");
     w->toolbar = gtk_ui_manager_get_widget(w->ui, "/Toolbar");
-    gtk_toolbar_set_style(GTK_TOOLBAR(w->toolbar), GTK_TOOLBAR_BOTH_HORIZ);
-    gtk_toolbar_set_icon_size(GTK_TOOLBAR(w->toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
 
     /* barra de ubicación dentro de la barra de herramientas */
     w->location = gtk_entry_new();
@@ -1510,6 +1513,8 @@ crow_window_new(void)
             break;
     gtk_toolbar_insert(GTK_TOOLBAR(w->toolbar), sep, i);
     gtk_toolbar_insert(GTK_TOOLBAR(w->toolbar), GTK_TOOL_ITEM(loc_item), i + 1);
+    tbstyle_add(w->toolbar);   /* normal o compacta (Ctrl+Alt+H) */
+    tbstyle_watch(act(w, "ToolbarCompact"));
 
     /* pestañas */
     w->notebook = gtk_notebook_new();

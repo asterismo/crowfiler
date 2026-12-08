@@ -26,6 +26,12 @@ msgstr ""
 "Abre cada carpeta en su propia pestaña (la carpeta personal si no se indica ninguna).\n"
 "Si se da un archivo, abre su carpeta con el archivo seleccionado.\n"
 
+msgid "_Compact Toolbar"
+msgstr "Barra de herramientas _compacta"
+
+msgid "Only small icons in the toolbar, without the names"
+msgstr "Solo íconos chicos en la barra, sin los nombres"
+
 msgid "Close tab"
 msgstr "Cerrar pestaña"
 
@@ -338,6 +344,9 @@ msgstr "Quitar el filtro (Esc)"
 
 msgid "Tab"
 msgstr "Pestaña"
+
+msgid "Personal"
+msgstr "Personal"
 
 msgid "Hidden"
 msgstr "Ocultos"

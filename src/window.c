@@ -977,16 +977,21 @@ static void a_about(GtkAction *a, CrowWindow *w)
      * programas: sin botones de créditos ni de licencia */
     char *info = g_strdup_printf("%s\n%s", "Copyright © 2026 Santiago Roland Alvarez (@asterismo)",
                                  _("License: GNU GPL version 3 or later"));
+    /* el logo grande (el animal con su objeto), no el ícono de la ventana */
+    GdkPixbuf *logo = gtk_icon_theme_load_icon(gtk_icon_theme_get_default(), "crowfiler-logo",
+                                               128, 0, NULL);
     gtk_show_about_dialog(GTK_WINDOW(w->win),
         "program-name", CROW_NAME,
         "version", CROW_VERSION,
-        "logo-icon-name", "crowfiler",
+        "logo", logo,
         "comments", _("The crow remembers where it stashed every thing.\n"
                       "A lightweight file manager in GTK2."),
         "copyright", info,
         "website", "https://github.com/asterismo",
         "website-label", "github.com/asterismo",
         NULL);
+    if (logo)
+        g_object_unref(logo);
     g_free(info);
 }
 

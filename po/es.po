@@ -1,12 +1,12 @@
 # Spanish translations for crowfiler (español rioplatense).
-# Copyright (C) 2026 Sculptor Astro Soft
+# Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
 # This file is distributed under the same license as crowfiler.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "PO-Revision-Date: 2026-12-07 21:40-0300\n"
-"Last-Translator: Sculptor Astro Soft\n"
+"Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -71,15 +71,18 @@ msgstr "Abrir _con"
 msgid "_Sort by"
 msgstr "_Ordenar por"
 
+msgid "Developed by Santiago Roland Alvarez (@asterismo)"
+msgstr "Desarrollado por Santiago Roland Alvarez (@asterismo)"
+
+msgid "License: GNU GPL version 3 or later"
+msgstr "Licencia: GNU GPL versión 3 o posterior"
+
 msgid ""
 "The crow remembers where it stashed every thing.\n"
 "A lightweight file manager in GTK2."
 msgstr ""
 "El cuervo se acuerda de dónde guardó cada cosa.\n"
 "Administrador de archivos liviano en GTK2."
-
-msgid "GNU General Public License, version 3 or later."
-msgstr "Licencia Pública General GNU, versión 3 o posterior."
 
 msgid "_File"
 msgstr "_Archivo"
@@ -209,9 +212,6 @@ msgstr "Pestaña _siguiente"
 
 msgid "_Previous Tab"
 msgstr "Pestaña _anterior"
-
-msgid "The Sculptor Astro Soft _Family…"
-msgstr "La _familia Sculptor Astro Soft…"
 
 msgid "_About"
 msgstr "_Acerca de"

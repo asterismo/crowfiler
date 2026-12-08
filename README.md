@@ -12,25 +12,6 @@ con el programa que el sistema tiene para ese tipo, sin opciones de más.
 
 <p align="center"><img src="data/screenshots/iconos.png" alt="CrowFiler, vista de íconos" width="640"></p>
 
-## La familia Sculptor Astro Soft
-
-Cinco programas chicos y rápidos en C con GTK+ 2, con el mismo aspecto, el
-mismo instalador y las mismas traducciones. Andan bien en máquinas viejas y
-en Slackware 15.0 de 32 bits. Los logos son del mismo juego, en estilo
-GNUstep / WindowMaker: cada animal, de perfil, con su objeto.
-
-| | Programa | Para qué |
-|---|---|---|
-| <img src="https://raw.githubusercontent.com/asterismo/lynxview/main/data/icons/hicolor/48x48/apps/lynxview.png" width="32" alt=""> | [**LynxView**](https://github.com/asterismo/lynxview) | visor de imágenes al estilo IrfanView |
-| <img src="https://raw.githubusercontent.com/asterismo/rhinochat/main/data/icons/rhinochat-48.png" width="32" alt=""> | [**RhinoChat**](https://github.com/asterismo/rhinochat) | mensajería XMPP (Jabber) al estilo Pidgin |
-| <img src="https://raw.githubusercontent.com/asterismo/pelicanmail/main/data/icons/hicolor/48x48/apps/pelicanmail.png" width="32" alt=""> | [**PelicanMail**](https://github.com/asterismo/pelicanmail) | correo al estilo Sylpheed, con OpenPGP |
-| <img src="https://raw.githubusercontent.com/asterismo/otternews/main/data/icons/hicolor/48x48/apps/otternews.png" width="32" alt=""> | [**OtterNews**](https://github.com/asterismo/otternews) | grupos de noticias (Usenet/NNTP) leídos como un foro |
-| <img src="https://raw.githubusercontent.com/asterismo/crowfiler/main/data/icons/hicolor/48x48/apps/crowfiler.png" width="32" alt=""> | [**CrowFiler**](https://github.com/asterismo/crowfiler) | archivos, a medio camino entre ROX-Filer y PCManFM |
-
-Todos se compilan con `make`, se instalan con `make install` y traen
-SlackBuild; los que ya tienen `./install.sh` y `./uninstall.sh` los usan
-igual.
-
 ## Estado
 
 **Versión 0.5.0: etapa 5 de 6.** Ya se usa para el trabajo de todos los
@@ -201,8 +182,6 @@ marcadores y pendrives. Faltan los extras: terminal, comprimir y buscar
 - **Archivos de más de 2 GB** también en 32 bits (`-D_FILE_OFFSET_BITS=64`).
 - Recuerda la vista, el tamaño de los íconos, las miniaturas, el orden, los ocultos, el
   panel y el tamaño de la ventana en `~/.config/crowfiler/crowfiler.conf`.
-- *Ayuda → La familia Sculptor Astro Soft* (*Ctrl+F1*): los otros programas
-  de la familia, para abrirlos o ir a su página.
 
 <p align="center"><img src="data/screenshots/miniaturas.png" alt="Miniaturas a 128 px" width="640"></p>
 
@@ -337,7 +316,7 @@ y los `.po`.
 | `F9` | Panel lateral | `F5` | Actualizar |
 | `Ctrl+D` | Agregar a marcadores | `Ctrl+F6` | Ir al panel lateral |
 | `Ctrl+E` (en el panel) | Expulsar el dispositivo | `Alt+↑` / `Alt+↓` (en el panel) | Subir / bajar el marcador |
-| `Menú`, `Mayús+F10` | Menú del clic derecho | `Ctrl+F1` | La familia Sculptor Astro Soft |
+| `Menú`, `Mayús+F10` | Menú del clic derecho | | |
 | `Ctrl+Mayús+W` | Cerrar la ventana | `Ctrl+Q` | Salir |
 
 ## Uso
@@ -387,7 +366,6 @@ src/clip.c      portapapeles (formato de GNOME/Thunar) y arrastrar y soltar
 src/props.c     propiedades: general (tamaño en segundo plano) y permisos
 src/util.c      íconos (con caché), formatos, rutas, abrir con la app asociada
 src/prefs.c     preferencias (~/.config/crowfiler/crowfiler.conf)
-src/family.c    Ayuda → La familia Sculptor Astro Soft (igual en los cinco)
 ```
 
 ## Ícono
@@ -404,4 +382,4 @@ los cinco juntos.
 ## Licencia
 
 Código: GNU GPL v3 o posterior (ver `COPYING`). Ícono: CC BY-SA 4.0.
-© Sculptor Astro Soft.
+© Santiago Roland Alvarez (@asterismo).

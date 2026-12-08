@@ -158,6 +158,7 @@ typedef struct {
     gboolean thumbnails;            /* miniaturas en la vista de íconos */
     int      thumb_max_mb;          /* no hacer miniaturas de archivos más grandes */
     int      archive_format;        /* el último elegido al comprimir */
+    int      density;               /* espaciado: 0 compacto, 1 normal, 2 amplio */
     gboolean terminal;              /* terminal abajo (F4) */
     int      terminal_height;
     char    *terminal_font;         /* de la terminal de abajo */
@@ -217,6 +218,7 @@ char    *tab_title(CrowTab *t);
 void     tab_select_when_ready(CrowTab *t, const char *name);
 char    *tab_selection_type(CrowTab *t, gboolean *has_dir, gboolean *has_file);
 void     tab_set_filter(CrowTab *t, const char *text);
+void     tab_apply_density(CrowTab *t);
 int      tab_visible_count(CrowTab *t);
 
 /* ---- abrir con (openwith.c) ----------------------------------------- */

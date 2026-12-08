@@ -208,6 +208,9 @@ void                  exo_icon_view_set_row_spacing           (ExoIconView      
                                                                gint                      row_spacing);
 
 gint                  exo_icon_view_get_column_spacing        (const ExoIconView        *icon_view);
+/* CrowFiler: repartir el espacio sobrante entre las columnas */
+void                  exo_icon_view_set_justify_columns       (ExoIconView              *icon_view,
+                                                               gboolean                  justify);
 void                  exo_icon_view_set_column_spacing        (ExoIconView              *icon_view,
                                                                gint                      column_spacing);
 

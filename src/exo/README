@@ -17,4 +17,7 @@ miniatura). Con miles de archivos eso traba el scroll. ExoIconView guarda
 las medidas y solo rehace lo que cambió: actualizar 1000 elementos de una
 carpeta de 7000 tarda unos 100 ms en vez de casi 4 segundos.
 
-No se modificaron; se compilan tal cual (ver el Makefile).
+Un solo cambio en exo-icon-view.c/h, marcado con «CrowFiler»:
+exo_icon_view_set_justify_columns() reparte el ancho que sobra a la
+derecha entre las columnas (column_extra) sin volver a medir los
+elementos. El resto se compila tal cual (ver el Makefile).

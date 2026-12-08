@@ -396,37 +396,61 @@ redraw_icon(GtkTreeModel *m, GtkTreePath *p, GtkTreeIter *it, gpointer data)
     return FALSE;
 }
 
-/* Medidas como las de PCManFM: el ancho de la etiqueta es el ícono más
- * 40 px (con miniaturas grandes, apenas más que la miniatura), el nombre
- * en dos renglones como mucho (tres con íconos grandes) y poco espacio
- * entre filas. El ícono tiene tamaño fijo: una miniatura que llega no
- * cambia la grilla. */
+/* Medidas como las de PCManFM, en tres densidades (Ver → Espaciado):
+ * compacto, normal y amplio. El ancho de la etiqueta es el ícono más
+ * 24/40/56 px (con miniaturas grandes, poco más que la miniatura), el
+ * nombre en dos o tres renglones, y la separación mínima entre filas y
+ * columnas crece con la densidad. El espacio que sobra a la derecha se
+ * reparte entre las columnas (exo_icon_view_set_justify_columns). El
+ * ícono tiene tamaño fijo: una miniatura que llega no cambia la grilla. */
 static void
 setup_iconview_geometry(CrowTab *t)
 {
+    static const struct { int label, row_min, row_div, row_max, col, margin, spacing, lines, cpad; } dens[3] = {
+        { 24, 0, 16,  4,  2, 4, 0, 2, 0 },   /* compacto */
+        { 40, 2,  8, 12,  4, 6, 2, 2, 2 },   /* normal (el de PCManFM) */
+        { 56, 6,  6, 20, 12, 10, 4, 3, 6 },  /* amplio */
+    };
     ExoIconView     *iv = EXO_ICON_VIEW(t->iconview);
     GtkCellRenderer *pix = g_object_get_data(G_OBJECT(iv), "crow-pix");
     GtkCellRenderer *text = g_object_get_data(G_OBJECT(iv), "crow-text");
     int              size = current_icon_size(t), w;
+    int              d = CLAMP(prefs.density, 0, 2);
 
     if (t->mode == VIEW_COMPACT) {
         gtk_cell_renderer_set_fixed_size(pix, size + 4, size + 4);
         g_object_set(text, "wrap-width", 200, "max-lines", 1, "xalign", 0.0, "yalign", 0.5,
                      "alignment", PANGO_ALIGN_LEFT, "xpad", 2, NULL);
-        exo_icon_view_set_row_spacing(iv, 0);
-        exo_icon_view_set_column_spacing(iv, 12);
-        exo_icon_view_set_margin(iv, 4);
+        exo_icon_view_set_row_spacing(iv, dens[d].cpad);
+        exo_icon_view_set_column_spacing(iv, 4 + 4 * dens[d].cpad);
+        exo_icon_view_set_margin(iv, dens[d].margin);
         exo_icon_view_set_spacing(iv, 4);
     } else {
-        w = size < 96 ? size + 40 : size + 16;
+        w = size < 96 ? size + dens[d].label : size + dens[d].label / 2;
         gtk_cell_renderer_set_fixed_size(pix, size + 4, size + 4);
-        g_object_set(text, "wrap-width", w, "max-lines", size < 96 ? 2 : 3,
+        g_object_set(text, "wrap-width", w,
+                     "max-lines", size < 96 ? dens[d].lines : dens[d].lines + 1,
                      "wrap-mode", PANGO_WRAP_WORD_CHAR, "alignment", PANGO_ALIGN_CENTER,
                      "xalign", 0.5, "yalign", 0.0, "xpad", 2, "ypad", 1, NULL);
-        exo_icon_view_set_row_spacing(iv, MIN(12, 2 + size / 8));
-        exo_icon_view_set_column_spacing(iv, 4);
-        exo_icon_view_set_margin(iv, 6);
-        exo_icon_view_set_spacing(iv, 2);
+        exo_icon_view_set_row_spacing(iv, CLAMP(dens[d].row_min + size / dens[d].row_div,
+                                                dens[d].row_min, dens[d].row_max));
+        exo_icon_view_set_column_spacing(iv, dens[d].col);
+        exo_icon_view_set_margin(iv, dens[d].margin);
+        exo_icon_view_set_spacing(iv, dens[d].spacing);
+    }
+}
+
+/* Cambió la densidad: la vista de íconos se reacomoda; la detallada, con
+ * alto de fila fijo, se rehace. */
+void
+tab_apply_density(CrowTab *t)
+{
+    if (t->iconview) {
+        setup_iconview_geometry(t);
+    } else if (t->treeview) {
+        ViewMode m = t->mode;
+        t->mode = N_VIEWS;
+        tab_set_view(t, m);
     }
 }
 
@@ -1318,7 +1342,8 @@ make_treeview(CrowTab *t)
             gtk_tree_view_column_set_expand(c, TRUE);
         }
         r = gtk_cell_renderer_text_new();
-        g_object_set(r, "xalign", cols[i].xalign, NULL);
+        g_object_set(r, "xalign", cols[i].xalign,
+                     "ypad", prefs.density == 0 ? 0 : prefs.density == 1 ? 1 : 4, NULL);
         if (i == SORT_NAME)
             g_object_set(r, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
         gtk_tree_view_column_pack_start(c, r, TRUE);
@@ -1378,6 +1403,9 @@ make_iconview(CrowTab *t, gboolean compact)
     if (!t->detached)
         exo_icon_view_set_model(EXO_ICON_VIEW(iv), t->filter);
     exo_icon_view_set_selection_mode(EXO_ICON_VIEW(iv), GTK_SELECTION_MULTIPLE);
+    /* al cambiar el ancho, el espacio sobrante se reparte entre las
+     * columnas en vez de quedar a la derecha */
+    exo_icon_view_set_justify_columns(EXO_ICON_VIEW(iv), !compact);
     if (compact) {
         /* compacta: ícono chico y el nombre al lado, en columnas que se
          * leen de arriba abajo (como la vista compacta de PCManFM) */

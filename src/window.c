@@ -537,6 +537,30 @@ static void a_view(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
     sync_view_controls(w);
 }
 
+static void
+each_density(CrowTab *t)
+{
+    tab_apply_density(t);
+}
+
+static void
+each_window_density(gpointer data, gpointer user)
+{
+    CrowWindow *w = data;
+    w->syncing = TRUE;
+    gtk_radio_action_set_current_value(GTK_RADIO_ACTION(act(w, "DensityTight")), prefs.density);
+    w->syncing = FALSE;
+    crow_window_for_each_tab(w, each_density);
+}
+
+static void a_density(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    prefs.density = gtk_radio_action_get_current_value(cur);
+    g_list_foreach(windows, each_window_density, NULL);   /* en todas las ventanas */
+}
+
 static void a_sort(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
 {
     if (w->syncing)
@@ -971,6 +995,7 @@ static const GtkActionEntry entries[] = {
     { "EditMenu", NULL, N_("_Edit"), NULL, NULL, NULL },
     { "ViewMenu", NULL, N_("_View"), NULL, NULL, NULL },
     { "SortMenu", NULL, N_("_Sort by"), NULL, NULL, NULL },
+    { "DensityMenu", NULL, N_("S_pacing"), NULL, NULL, NULL },
     { "GoMenu",   NULL, N_("_Go"), NULL, NULL, NULL },
     { "HelpMenu", NULL, N_("_Help"), NULL, NULL, NULL },
 
@@ -1034,6 +1059,12 @@ static const GtkRadioActionEntry view_entries[] = {
     { "ViewCompact", NULL, N_("_Compact"), "<control>3", N_("Compact list"), VIEW_COMPACT },
 };
 
+static const GtkRadioActionEntry density_entries[] = {
+    { "DensityTight",  NULL, N_("_Tight"), "<control><alt>1", N_("Less space between icons"), 0 },
+    { "DensityNormal", NULL, N_("_Normal"),  "<control><alt>2", N_("Spacing like PCManFM"), 1 },
+    { "DensityLoose",  NULL, N_("_Loose"),   "<control><alt>3", N_("More space between icons"), 2 },
+};
+
 static const GtkRadioActionEntry sort_entries[] = {
     { "SortName",  NULL, N_("_Name"),     NULL, NULL, SORT_NAME },
     { "SortSize",  NULL, N_("_Size"),     NULL, NULL, SORT_SIZE },
@@ -1060,6 +1091,7 @@ static const char *ui_xml =
 "  <menu action='ViewMenu'>"
 "   <menuitem action='ViewIcons'/><menuitem action='ViewDetails'/><menuitem action='ViewCompact'/>"
 "   <separator/><menuitem action='Thumbnails'/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomNormal'/>"
+"   <menu action='DensityMenu'><menuitem action='DensityTight'/><menuitem action='DensityNormal'/><menuitem action='DensityLoose'/></menu>"
 "   <separator/>"
 "   <menu action='SortMenu'>"
 "    <menuitem action='SortName'/><menuitem action='SortSize'/>"
@@ -1079,7 +1111,7 @@ static const char *ui_xml =
 " </menubar>"
 " <toolbar name='Toolbar'>"
 "  <toolitem action='Back'/><toolitem action='Forward'/><toolitem action='Up'/>"
-"  <toolitem action='Home'/><toolitem action='Reload'/>"
+"  <toolitem action='Home'/><toolitem action='Reload'/><toolitem action='ShowHidden'/>"
 "  <placeholder name='LocationHere'/>"
 "  <toolitem action='NewTab'/>"
 " </toolbar>"
@@ -1419,10 +1451,23 @@ crow_window_new(void)
                                        prefs.view, G_CALLBACK(a_view), w);
     gtk_action_group_add_radio_actions(w->actions, sort_entries, G_N_ELEMENTS(sort_entries),
                                        prefs.sort, G_CALLBACK(a_sort), w);
+    gtk_action_group_add_radio_actions(w->actions, density_entries, G_N_ELEMENTS(density_entries),
+                                       CLAMP(prefs.density, 0, 2), G_CALLBACK(a_density), w);
     g_object_set(act(w, "Back"), "is-important", TRUE, NULL);
     g_object_set(act(w, "NewTab"), "short-label", _("Tab"), NULL);
     gtk_action_set_icon_name(act(w, "NewTab"), "tab-new");
     gtk_action_set_icon_name(act(w, "Compress"), "package-x-generic");
+    {   /* botón de archivos ocultos: el ícono que tenga el tema (si no, solo el texto) */
+        static const char *eyes[] = { "view-hidden", "view-reveal", "stock_show-hidden",
+                                      "view-visible", "eye", NULL };
+        GtkIconTheme *th = gtk_icon_theme_get_default();
+        for (i = 0; eyes[i]; i++)
+            if (gtk_icon_theme_has_icon(th, eyes[i])) {
+                gtk_action_set_icon_name(act(w, "ShowHidden"), eyes[i]);
+                break;
+            }
+        g_object_set(act(w, "ShowHidden"), "is-important", TRUE, "short-label", _("Hidden"), NULL);
+    }
     if (archive_manager_name()) {   /* "Abrir con Xarchiver", con el nombre del que haya */
         char *l = g_strdup_printf(_("Open with %s"), archive_manager_name());
         gtk_action_set_label(act(w, "OpenArchiver"), l);

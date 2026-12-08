@@ -96,6 +96,9 @@ msgstr "_Editar"
 msgid "_View"
 msgstr "_Ver"
 
+msgid "S_pacing"
+msgstr "_Espaciado"
+
 msgid "_Go"
 msgstr "_Ir"
 
@@ -294,6 +297,24 @@ msgstr "Co_mpacta"
 msgid "Compact list"
 msgstr "Lista compacta"
 
+msgid "_Tight"
+msgstr "_Compacto"
+
+msgid "Less space between icons"
+msgstr "Menos espacio entre los íconos"
+
+msgid "_Normal"
+msgstr "_Normal"
+
+msgid "Spacing like PCManFM"
+msgstr "El espaciado de PCManFM"
+
+msgid "_Loose"
+msgstr "_Amplio"
+
+msgid "More space between icons"
+msgstr "Más espacio entre los íconos"
+
 msgid "_Name"
 msgstr "_Nombre"
 
@@ -317,6 +338,9 @@ msgstr "Quitar el filtro (Esc)"
 
 msgid "Tab"
 msgstr "Pestaña"
+
+msgid "Hidden"
+msgstr "Ocultos"
 
 #, c-format
 msgid "Open with %s"

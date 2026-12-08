@@ -13,6 +13,7 @@ static const char *sort_names[N_SORTS] = { "name", "size", "type", "mtime" };
 static const char *view_names[N_VIEWS] = { "icons", "details", "compact" };
 
 /* en el mismo orden que los formatos de archive.c */
+static const char *density_names[] = { "tight", "normal", "loose" };
 static const char *fmt_names[] = { "tar.gz", "tar.xz", "tar.bz2", "zip", "7z" };
 
 static void
@@ -79,6 +80,7 @@ prefs_load(void)
     prefs.thumbnails    = TRUE;
     prefs.thumb_max_mb  = 40;
     prefs.archive_format = 0;
+    prefs.density       = 1;
     prefs.terminal      = FALSE;
     prefs.terminal_height = 180;
     g_free(prefs.terminal_font);
@@ -106,6 +108,7 @@ prefs_load(void)
         prefs.thumbnails    = get_int(kf, "thumbnails", 1) != 0;
         prefs.thumb_max_mb  = CLAMP(get_int(kf, "thumbnail_max_mb", 40), 1, 4096);
         prefs.archive_format = get_enum(kf, "archive_format", fmt_names, G_N_ELEMENTS(fmt_names), 0);
+        prefs.density       = get_enum(kf, "density", density_names, 3, 1);
         prefs.terminal      = get_int(kf, "terminal", 0) != 0;
         prefs.terminal_height = CLAMP(get_int(kf, "terminal_height", 180), 60, 2000);
         get_str(kf, "terminal_font", &prefs.terminal_font);
@@ -145,6 +148,7 @@ prefs_save(void)
     g_key_file_set_integer(kf, GROUP, "thumbnail_max_mb", prefs.thumb_max_mb);
     g_key_file_set_string(kf, GROUP, "archive_format",
                           fmt_names[CLAMP(prefs.archive_format, 0, (int)G_N_ELEMENTS(fmt_names) - 1)]);
+    g_key_file_set_string(kf, GROUP, "density", density_names[CLAMP(prefs.density, 0, 2)]);
     g_key_file_set_integer(kf, GROUP, "terminal", prefs.terminal);
     g_key_file_set_integer(kf, GROUP, "terminal_height", prefs.terminal_height);
     g_key_file_set_string(kf, GROUP, "terminal_font", prefs.terminal_font);

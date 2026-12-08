@@ -586,6 +586,10 @@ struct _ExoIconViewPrivate
   gint column_spacing;
   gint margin;
 
+  /* CrowFiler: repartir el espacio sobrante entre las columnas */
+  gboolean justify_columns;
+  gint column_extra;
+
   gint text_column;
   gint markup_column;
   gint pixbuf_column;
@@ -3522,7 +3526,7 @@ exo_icon_view_layout_single_row (ExoIconView *icon_view,
 
       item->area.width = colspan * item_width + (colspan - 1) * priv->column_spacing;
 
-      current_width += item->area.width + priv->column_spacing + 2 * focus_width;
+      current_width += item->area.width + priv->column_spacing + priv->column_extra + 2 * focus_width;
 
       if (G_LIKELY (items != first_item))
         {
@@ -3804,6 +3808,45 @@ exo_icon_view_layout_rows (ExoIconView *icon_view,
 
 
 
+/* CrowFiler: con justify_columns, el ancho que sobra a la derecha se
+ * reparte entre las columnas (column_extra), en vez de quedar como un
+ * hueco que crece hasta que entra otra columna. No invalida las medidas
+ * de los elementos: solo cambia dónde va cada uno. */
+static void
+exo_icon_view_justify (ExoIconView *icon_view,
+                       gint         item_width,
+                       gint         max_cols)
+{
+  ExoIconViewPrivate *priv = icon_view->priv;
+  GtkAllocation       allocation;
+  gint                focus_width, avail, step, n;
+
+  priv->column_extra = 0;
+  if (!priv->justify_columns || priv->columns > 0 || item_width <= 0)
+    return;
+  gtk_widget_get_allocation (GTK_WIDGET (icon_view), &allocation);
+  gtk_widget_style_get (GTK_WIDGET (icon_view), "focus-line-width", &focus_width, NULL);
+  avail = allocation.width - 2 * (priv->margin + focus_width);
+  step = item_width + priv->column_spacing + 2 * focus_width;
+  n = (step > 0) ? avail / step : 1;
+  if (max_cols > 0 && n > max_cols)
+    n = max_cols;
+  if (n > 1 && n < g_list_length (priv->items))
+    priv->column_extra = MAX (0, avail / n - step);
+}
+
+void
+exo_icon_view_set_justify_columns (ExoIconView *icon_view,
+                                   gboolean     justify)
+{
+  g_return_if_fail (EXO_IS_ICON_VIEW (icon_view));
+  if (icon_view->priv->justify_columns != !!justify)
+    {
+      icon_view->priv->justify_columns = !!justify;
+      exo_icon_view_queue_layout (icon_view);
+    }
+}
+
 static void
 exo_icon_view_layout (ExoIconView *icon_view)
 {
@@ -3842,6 +3885,7 @@ exo_icon_view_layout (ExoIconView *icon_view)
             }
         }
 
+      exo_icon_view_justify (icon_view, item_width, 0);
       cols = exo_icon_view_layout_rows (icon_view, item_width, &y, &maximum_width, 0);
 
       /* If, by adding another column, we increase the height of the icon view, thus forcing a
@@ -3851,6 +3895,7 @@ exo_icon_view_layout (ExoIconView *icon_view)
       if (cols == priv->cols + 1 && y > allocation.height &&
           priv->height <= allocation.height)
         {
+          exo_icon_view_justify (icon_view, item_width, priv->cols);
           cols = exo_icon_view_layout_rows (icon_view, item_width, &y, &maximum_width, priv->cols);
         }
 

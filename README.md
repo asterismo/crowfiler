@@ -44,6 +44,13 @@ y buscar.
     costado).
   - En íconos y compacta se selecciona **arrastrando un rectángulo**, y
     **escribir el principio de un nombre** salta a ese archivo.
+  - **Columnas justificadas**: al agrandar o achicar la ventana, el espacio
+    que sobra se reparte entre las columnas, en vez de quedar un hueco a la
+    derecha que crece hasta que entra otra columna.
+  - **Espaciado** (*Ver → Espaciado*): *Compacto* (*Ctrl+Alt+1*), *Normal*
+    (*Ctrl+Alt+2*, el de PCManFM) o *Amplio* (*Ctrl+Alt+3*). Cambia el ancho
+    de las etiquetas, la separación entre filas y columnas, y el alto de las
+    filas en la vista detallada.
 - **Rápido con carpetas enormes**: una carpeta de 7600 archivos abre en
   menos de medio segundo y el scroll no se traba mientras llegan las
   miniaturas.
@@ -76,7 +83,9 @@ y buscar.
     abiertas el programa ocupa unos 40 MB.
 - **Orden natural**: `foto2` va antes que `foto10`, sin distinguir
   mayúsculas, y las carpetas van primero (se puede desactivar).
-- **Archivos ocultos** con *Ctrl+H*. La barra de estado dice cuántos hay.
+- **Archivos ocultos** con *Ctrl+H*, con el botón *Ocultos* de la barra de
+  herramientas, desde *Ver* o desde el clic derecho sobre el fondo. La barra
+  de estado dice cuántos hay.
 - **Doble clic** (o *Enter*):
   - Una carpeta entra en ella.
   - Un archivo se abre con la aplicación asociada del sistema, la misma que
@@ -419,6 +428,7 @@ y los `.po`.
 | `Alt+Inicio` | Carpeta personal | `Ctrl+L` | Escribir la ubicación |
 | `Ctrl+1` / `2` / `3` | Íconos / detallada / compacta | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Tamaño de los íconos |
 | `Ctrl+M` | Miniaturas | `Ctrl+H` | Archivos ocultos |
+| `Ctrl+Alt+1` / `2` / `3` | Espaciado compacto / normal / amplio | | |
 | `F9` | Panel lateral | `F5` | Actualizar |
 | `Ctrl+D` | Agregar a marcadores | `Ctrl+F6` | Ir al panel lateral |
 | `Ctrl+E` (en el panel) | Expulsar el dispositivo | `Alt+↑` / `Alt+↓` (en el panel) | Subir / bajar el marcador |

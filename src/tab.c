@@ -318,7 +318,7 @@ setup_iconview_geometry(CrowTab *t)
 {
     GtkIconView *iv = GTK_ICON_VIEW(t->iconview);
     GList       *cells = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(iv));
-    GtkCellRenderer *text = g_list_nth_data(cells, 1);
+    GtkCellRenderer *text = t->mode == VIEW_COMPACT ? g_list_nth_data(cells, 1) : NULL;
     int          w;
 
     if (t->mode == VIEW_COMPACT) {
@@ -339,10 +339,6 @@ setup_iconview_geometry(CrowTab *t)
         gtk_icon_view_set_column_spacing(iv, 6);
         gtk_icon_view_set_margin(iv, 8);
         gtk_icon_view_set_spacing(iv, 2);
-        if (text)
-            g_object_set(text, "wrap-width", w - 8, "wrap-mode", PANGO_WRAP_WORD_CHAR,
-                         "ellipsize", PANGO_ELLIPSIZE_NONE, "width", -1,
-                         "xalign", 0.5, "alignment", PANGO_ALIGN_CENTER, NULL);
     }
     g_list_free(cells);
 }
@@ -1071,19 +1067,25 @@ make_treeview(CrowTab *t)
 static GtkWidget *
 make_iconview(CrowTab *t, gboolean compact)
 {
-    GtkWidget       *iv = gtk_icon_view_new_with_model(t->filter);
-    GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
-    GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+    GtkWidget *iv = gtk_icon_view_new_with_model(t->filter);
 
     gtk_icon_view_set_selection_mode(GTK_ICON_VIEW(iv), GTK_SELECTION_MULTIPLE);
-    gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv),
-        compact ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL);
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), pr, FALSE);
-    gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), pr, "pixbuf", COL_ICON);
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), tr, TRUE);
-    gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), tr, "text", COL_NAME);
-    if (!compact)
-        g_object_set(pr, "yalign", 1.0, NULL);
+    if (compact) {
+        /* compacta: ícono chico y el nombre al lado, cortado con "…" */
+        GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
+        GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+        gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv), GTK_ORIENTATION_HORIZONTAL);
+        gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), pr, FALSE);
+        gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), pr, "pixbuf", COL_ICON);
+        gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), tr, TRUE);
+        gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), tr, "text", COL_NAME);
+    } else {
+        /* íconos: las columnas propias de GtkIconView, que centran el
+         * nombre debajo del ícono o la miniatura */
+        gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv), GTK_ORIENTATION_VERTICAL);
+        gtk_icon_view_set_pixbuf_column(GTK_ICON_VIEW(iv), COL_ICON);
+        gtk_icon_view_set_text_column(GTK_ICON_VIEW(iv), COL_NAME);
+    }
     gtk_icon_view_set_tooltip_column(GTK_ICON_VIEW(iv), -1);
 
     g_signal_connect(iv, "item-activated", G_CALLBACK(on_item_activated), t);
@@ -1109,6 +1111,11 @@ tab_set_view(CrowTab *t, ViewMode mode)
         t->iconview = t->treeview = NULL;
     }
     t->mode = mode;
+    /* en las vistas de íconos los elementos se reacomodan al ancho:
+     * sin barra horizontal */
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(t->scroll),
+                                   mode == VIEW_DETAILS ? GTK_POLICY_AUTOMATIC : GTK_POLICY_NEVER,
+                                   GTK_POLICY_AUTOMATIC);
     if (mode == VIEW_DETAILS) {
         t->treeview = make_treeview(t);
         gtk_container_add(GTK_CONTAINER(t->scroll), t->treeview);

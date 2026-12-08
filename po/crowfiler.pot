@@ -246,10 +246,6 @@ msgstr ""
 msgid "_Previous Tab"
 msgstr ""
 
-#: src/window.c:832
-msgid "The Sculptor Astro Soft _Family…"
-msgstr ""
-
 #: src/window.c:833
 msgid "_About"
 msgstr ""

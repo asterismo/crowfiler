@@ -1,12 +1,12 @@
 # Spanish translations for crowfiler (español rioplatense).
-# Copyright (C) 2026 Sculptor Astro Soft
+# Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
 # This file is distributed under the same license as crowfiler.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "PO-Revision-Date: 2026-12-07 21:40-0300\n"
-"Last-Translator: Sculptor Astro Soft\n"
+"Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -195,9 +195,6 @@ msgstr "Pestaña _siguiente"
 
 msgid "_Previous Tab"
 msgstr "Pestaña _anterior"
-
-msgid "The Sculptor Astro Soft _Family…"
-msgstr "La _familia Sculptor Astro Soft…"
 
 msgid "_About"
 msgstr "_Acerca de"

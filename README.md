@@ -411,21 +411,28 @@ las miniaturas compartidas de `~/.cache/thumbnails` no se tocan.
 |---|---|
 | Español (rioplatense) | `es` |
 | English (idioma base del código) | `en` |
+| Português (Brasil) | `pt` |
+| Français | `fr` |
+| Italiano | `it` |
+| Deutsch | `de` |
 
 CrowFiler usa el idioma del sistema (`LANG`). Para probar otro sin cambiar
 nada:
 
 ```sh
-LANGUAGE=en crowfiler
+LANGUAGE=fr crowfiler
 ```
 
 Las traducciones están en `po/` y se compilan con `msgfmt` (paquete
 `gettext-tools` en Slackware, `gettext` en Debian/Ubuntu). Sin él, el
-programa se compila igual, pero solo en inglés. Para agregar un idioma:
+programa se compila igual, pero solo en inglés. Si el idioma del sistema
+no está en la lista, aparece en inglés. Las correcciones son bienvenidas:
+se editan en `po/LANG.po` y se prueban con `make` y `./crowfiler`. Para
+agregar un idioma:
 
 ```sh
-msginit -i po/crowfiler.pot -o po/pt.po -l pt_BR.UTF-8   # crear y traducir
-echo pt >> po/LINGUAS
+msginit -i po/crowfiler.pot -o po/nl.po -l nl_NL.UTF-8   # crear y traducir
+echo nl >> po/LINGUAS
 make
 ```
 

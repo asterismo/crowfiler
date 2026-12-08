@@ -1,0 +1,1191 @@
+# Brazilian Portuguese translations for crowfiler.
+# Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
+# This file is distributed under the same license as crowfiler.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: crowfiler\n"
+"PO-Revision-Date: 2026-12-08 10:30-0300\n"
+"Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#, c-format
+msgid ""
+"Usage: %s [FOLDER ...]\n"
+"\n"
+"Opens each folder in its own tab (your home folder if none is given).\n"
+"A file opens its folder with the file selected.\n"
+msgstr ""
+"Uso: %s [PASTA ...]\n"
+"\n"
+"Abre cada pasta em sua própria aba (sua pasta pessoal se nenhuma for indicada).\n"
+"Um arquivo abre sua pasta com o arquivo selecionado.\n"
+
+msgid "Close tab"
+msgstr "Fechar aba"
+
+#, c-format
+msgid "Free: %s"
+msgstr "Livre: %s"
+
+#, c-format
+msgid "%d of %d item (filtered)"
+msgid_plural "%d of %d items (filtered)"
+msgstr[0] "%d de %d item (filtrado)"
+msgstr[1] "%d de %d itens (filtrados)"
+
+#, c-format
+msgid "%d item (%d hidden)"
+msgid_plural "%d items (%d hidden)"
+msgstr[0] "%d item (%d oculto)"
+msgstr[1] "%d itens (%d ocultos)"
+
+#, c-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d item"
+msgstr[1] "%d itens"
+
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] "%d selecionado"
+msgstr[1] "%d selecionados"
+
+#, c-format
+msgid "%d selected (%s)"
+msgid_plural "%d selected (%s)"
+msgstr[0] "%d selecionado (%s)"
+msgstr[1] "%d selecionados (%s)"
+
+#, c-format
+msgid "“%s” is already in the bookmarks"
+msgstr "“%s” já está nos favoritos"
+
+#, c-format
+msgid "“%s” added to the bookmarks"
+msgstr "“%s” adicionado aos favoritos"
+
+msgid "Open Wit_h"
+msgstr "Abrir co_m"
+
+msgid "_Sort by"
+msgstr "_Ordenar por"
+
+msgid "License: GNU GPL version 3 or later"
+msgstr "Licença: GNU GPL versão 3 ou posterior"
+
+msgid ""
+"The crow remembers where it stashed every thing.\n"
+"A lightweight file manager in GTK2."
+msgstr ""
+"O corvo lembra onde guardou cada coisa.\n"
+"Gerenciador de arquivos leve em GTK2."
+
+msgid "_File"
+msgstr "_Arquivo"
+
+msgid "_Edit"
+msgstr "_Editar"
+
+msgid "_View"
+msgstr "_Ver"
+
+msgid "S_pacing"
+msgstr "_Espaçamento"
+
+msgid "_Go"
+msgstr "_Ir"
+
+msgid "_Help"
+msgstr "Aj_uda"
+
+msgid "New _Tab"
+msgstr "Nova _aba"
+
+msgid "Open a new tab here"
+msgstr "Abrir uma nova aba aqui"
+
+msgid "New _Window"
+msgstr "Nova _janela"
+
+msgid "_Open"
+msgstr "_Abrir"
+
+msgid "Open in New _Tab"
+msgstr "Abrir em nova _aba"
+
+msgid "Open With _Other Application…"
+msgstr "Abrir com _outro aplicativo…"
+
+msgid "_Compress…"
+msgstr "_Compactar…"
+
+msgid "Make an archive with the selected items"
+msgstr "Criar um arquivo compactado com os itens selecionados"
+
+msgid "E_xtract Here"
+msgstr "E_xtrair aqui"
+
+msgid "Extract _To…"
+msgstr "Extrair _para…"
+
+msgid "Open in the Archive Manager"
+msgstr "Abrir no gerenciador de arquivos compactados"
+
+msgid "Open a Te_rminal Here"
+msgstr "Abrir um te_rminal aqui"
+
+msgid "New _Folder…"
+msgstr "Nova _pasta…"
+
+msgid "P_roperties"
+msgstr "P_ropriedades"
+
+msgid "_Rename…"
+msgstr "_Renomear…"
+
+msgid "Move to the _Trash"
+msgstr "Mover para a _lixeira"
+
+msgid "_Delete Permanently…"
+msgstr "_Excluir permanentemente…"
+
+msgid "Cu_t"
+msgstr "Recor_tar"
+
+msgid "_Copy"
+msgstr "_Copiar"
+
+msgid "_Paste"
+msgstr "C_olar"
+
+msgid "_Close Tab"
+msgstr "_Fechar aba"
+
+msgid "Close Win_dow"
+msgstr "Fechar _janela"
+
+msgid "_Quit"
+msgstr "_Sair"
+
+msgid "Select _All"
+msgstr "Selecionar _tudo"
+
+msgid "_Filter…"
+msgstr "_Filtrar…"
+
+msgid "Show only the names that contain a text"
+msgstr "Mostrar só os nomes que contêm um texto"
+
+msgid "_Search in Subfolders…"
+msgstr "_Buscar nas subpastas…"
+
+msgid "_Keyboard Shortcuts"
+msgstr "_Atalhos de teclado"
+
+msgid "_Larger Icons"
+msgstr "Ícones _maiores"
+
+msgid "Larger icons"
+msgstr "Ícones maiores"
+
+msgid "S_maller Icons"
+msgstr "Ícones m_enores"
+
+msgid "Smaller icons"
+msgstr "Ícones menores"
+
+msgid "_Normal Size"
+msgstr "Tamanho _normal"
+
+msgid "_Reload"
+msgstr "_Recarregar"
+
+msgid "Reload this folder"
+msgstr "Recarregar esta pasta"
+
+msgid "_Back"
+msgstr "_Voltar"
+
+msgid "Go to the previous folder"
+msgstr "Ir para a pasta anterior"
+
+msgid "_Forward"
+msgstr "_Avançar"
+
+msgid "Go to the next folder"
+msgstr "Ir para a pasta seguinte"
+
+msgid "_Up"
+msgstr "A_cima"
+
+msgid "Go to the parent folder"
+msgstr "Ir para a pasta superior"
+
+msgid "_Home Folder"
+msgstr "Pasta _pessoal"
+
+msgid "Go to your home folder"
+msgstr "Ir para a sua pasta pessoal"
+
+msgid "_Location…"
+msgstr "_Local…"
+
+msgid "_Bookmark This Folder"
+msgstr "Adicionar esta pasta aos _favoritos"
+
+msgid "Go to the Side _Panel"
+msgstr "Ir para o _painel lateral"
+
+msgid "_Next Tab"
+msgstr "_Próxima aba"
+
+msgid "_Previous Tab"
+msgstr "Aba _anterior"
+
+msgid "_About"
+msgstr "_Sobre"
+
+msgid "_Thumbnails"
+msgstr "_Miniaturas"
+
+msgid "Show image and video thumbnails"
+msgstr "Mostrar miniaturas de imagens e vídeos"
+
+msgid "_Hidden Files"
+msgstr "Arquivos _ocultos"
+
+msgid "Show hidden files"
+msgstr "Mostrar arquivos ocultos"
+
+msgid "Side _Panel"
+msgstr "_Painel lateral"
+
+msgid "T_erminal"
+msgstr "T_erminal"
+
+msgid "A terminal below, in this folder"
+msgstr "Um terminal embaixo, nesta pasta"
+
+msgid "_Descending"
+msgstr "_Decrescente"
+
+msgid "_Folders First"
+msgstr "_Pastas primeiro"
+
+msgid "_Icons"
+msgstr "Í_cones"
+
+msgid "Icon view"
+msgstr "Visualização em ícones"
+
+msgid "_Details"
+msgstr "_Detalhes"
+
+msgid "Detailed list"
+msgstr "Lista detalhada"
+
+msgid "_Compact"
+msgstr "_Compacta"
+
+msgid "Compact list"
+msgstr "Lista compacta"
+
+msgid "_Tight"
+msgstr "_Justo"
+
+msgid "Less space between icons"
+msgstr "Menos espaço entre os ícones"
+
+msgid "_Normal"
+msgstr "_Normal"
+
+msgid "Spacing like PCManFM"
+msgstr "Espaçamento como o PCManFM"
+
+msgid "_Loose"
+msgstr "_Amplo"
+
+msgid "More space between icons"
+msgstr "Mais espaço entre os ícones"
+
+msgid "_Name"
+msgstr "_Nome"
+
+msgid "_Size"
+msgstr "_Tamanho"
+
+msgid "_Type"
+msgstr "_Tipo"
+
+msgid "_Modified"
+msgstr "_Modificado"
+
+msgid "_Filter:"
+msgstr "_Filtro:"
+
+msgid "Shows only the names that contain this text. Esc removes the filter."
+msgstr "Mostra só os nomes que contêm este texto. Esc remove o filtro."
+
+msgid "Remove the filter (Esc)"
+msgstr "Remover o filtro (Esc)"
+
+msgid "Tab"
+msgstr "Aba"
+
+msgid "Hidden"
+msgstr "Ocultos"
+
+#, c-format
+msgid "Open with %s"
+msgstr "Abrir com %s"
+
+msgid "Type a folder and press Enter (~ is your home folder)"
+msgstr "Digite uma pasta e pressione Enter (~ é a sua pasta pessoal)"
+
+msgid "Icon size"
+msgstr "Tamanho dos ícones"
+
+msgid "Folder"
+msgstr "Pasta"
+
+#, c-format
+msgid "You don't have permission to open “%s”."
+msgstr "Você não tem permissão para abrir “%s”."
+
+#, c-format
+msgid "“%s” doesn't exist."
+msgstr "“%s” não existe."
+
+#, c-format
+msgid "Could not open “%s”: %s"
+msgstr "Não foi possível abrir “%s”: %s"
+
+msgid "Home"
+msgstr "Pasta pessoal"
+
+msgid "Trash"
+msgstr "Lixeira"
+
+msgid "Could not open the file"
+msgstr "Não foi possível abrir o arquivo"
+
+#, c-format
+msgid "Open %d item?"
+msgid_plural "Open %d items?"
+msgstr[0] "Abrir %d item?"
+msgstr[1] "Abrir %d itens?"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Size"
+msgstr "Tamanho"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Places"
+msgstr "Locais"
+
+msgid "File System"
+msgstr "Sistema de arquivos"
+
+msgid "Bookmarks"
+msgstr "Favoritos"
+
+#, c-format
+msgid "Could not mount “%s”"
+msgstr "Não foi possível montar “%s”"
+
+#, c-format
+msgid "“%s” is still being copied to or from"
+msgstr "Ainda se está copiando de ou para “%s”"
+
+msgid ""
+"Wait until the copy finishes (or cancel it) before removing the device. "
+"Unplugging it now could leave files incomplete."
+msgstr ""
+"Espere a cópia terminar (ou cancele-a) antes de remover o dispositivo. "
+"Desconectá-lo agora pode deixar arquivos incompletos."
+
+#, c-format
+msgid "Could not eject “%s”"
+msgstr "Não foi possível ejetar “%s”"
+
+#, c-format
+msgid "Could not unmount “%s”"
+msgstr "Não foi possível desmontar “%s”"
+
+msgid ""
+"Some program is still using it (maybe a terminal or a file open in another "
+"program). Close it and try again."
+msgstr ""
+"Algum programa ainda o está usando (talvez um terminal ou um arquivo aberto "
+"em outro programa). Feche-o e tente de novo."
+
+#, c-format
+msgid "“%s” can be unplugged now"
+msgstr "Já pode desconectar “%s”"
+
+msgid "Rename Bookmark"
+msgstr "Renomear favorito"
+
+msgid "_Rename"
+msgstr "_Renomear"
+
+msgid "Name shown in the side panel:"
+msgstr "Nome mostrado no painel lateral:"
+
+msgid "Move _Up"
+msgstr "Mover para _cima"
+
+msgid "Move _Down"
+msgstr "Mover para _baixo"
+
+msgid "Re_move Bookmark"
+msgstr "Re_mover favorito"
+
+msgid "_Mount"
+msgstr "_Montar"
+
+msgid "_Eject"
+msgstr "_Ejetar"
+
+msgid "_Unmount"
+msgstr "_Desmontar"
+
+msgid "_Eject (Safely Remove)"
+msgstr "_Ejetar (remover com segurança)"
+
+#, c-format
+msgid "%d byte"
+msgid_plural "%d bytes"
+msgstr[0] "%d byte"
+msgstr[1] "%d bytes"
+
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#, c-format
+msgid "%.1f GB"
+msgstr "%.1f GB"
+
+msgid "Today %H:%M"
+msgstr "Hoje %H:%M"
+
+msgid "%Y-%m-%d %H:%M"
+msgstr "%d/%m/%Y %H:%M"
+
+msgid "Could not run the program"
+msgstr "Não foi possível executar o programa"
+
+#, c-format
+msgid "“%s” is a program. Run it?"
+msgstr "“%s” é um programa. Executá-lo?"
+
+msgid "Only run programs you trust."
+msgstr "Execute só programas em que você confia."
+
+msgid "_Run"
+msgstr "_Executar"
+
+#, c-format
+msgid "Could not open “%s”"
+msgstr "Não foi possível abrir “%s”"
+
+#, c-format
+msgid "No application is set to open “%s”"
+msgstr "Nenhum aplicativo está definido para abrir “%s”"
+
+msgid "“Open with” will come in a later version."
+msgstr "“Abrir com” virá em uma versão futura."
+
+#, c-format
+msgid "Could not start %s"
+msgstr "Não foi possível iniciar %s"
+
+msgid "Open With"
+msgstr "Abrir com"
+
+#, c-format
+msgid ""
+"Choose the application to open <b>%s</b>\n"
+"<small>%s</small>"
+msgstr ""
+"Escolha o aplicativo para abrir <b>%s</b>\n"
+"<small>%s</small>"
+
+msgid "Co_mmand:"
+msgstr "Co_mando:"
+
+msgid "Or type a command; the file is added at the end"
+msgstr "Ou digite um comando; o arquivo é acrescentado no final"
+
+#, c-format
+msgid "_Always use it for “%s”"
+msgstr "_Usar sempre para “%s”"
+
+msgid "That command can't be used"
+msgstr "Esse comando não pode ser usado"
+
+#, c-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] "%d arquivo"
+msgstr[1] "%d arquivos"
+
+msgid "Could not save it as the default application"
+msgstr "Não foi possível salvá-lo como aplicativo padrão"
+
+msgid "The name can't be empty"
+msgstr "O nome não pode ficar vazio"
+
+msgid "The name can't contain “/”"
+msgstr "O nome não pode conter “/”"
+
+msgid "A “/” separates folders in a path."
+msgstr "Uma “/” separa as pastas em um caminho."
+
+msgid "Could not rename"
+msgstr "Não foi possível renomear"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "New name:"
+msgstr "Novo nome:"
+
+#, c-format
+msgid "There is already something called “%s” here"
+msgstr "Já existe algo chamado “%s” aqui"
+
+msgid "Choose another name."
+msgstr "Escolha outro nome."
+
+msgid "New Folder"
+msgstr "Nova pasta"
+
+msgid "Folder name:"
+msgstr "Nome da pasta:"
+
+msgid "C_reate"
+msgstr "C_riar"
+
+msgid "Could not create the folder"
+msgstr "Não foi possível criar a pasta"
+
+#, c-format
+msgid "%d item could not be moved to the trash"
+msgid_plural "%d items could not be moved to the trash"
+msgstr[0] "%d item não pôde ser movido para a lixeira"
+msgstr[1] "%d itens não puderam ser movidos para a lixeira"
+
+msgid ""
+"This disk has no trash (for example, some USB sticks or network folders)."
+msgstr ""
+"Este disco não tem lixeira (por exemplo, alguns pendrives ou pastas de rede)."
+
+#, c-format
+msgid "%s (%s bytes)"
+msgstr "%s (%s bytes)"
+
+msgid "%A %d %B %Y, %H:%M:%S"
+msgstr "%A, %d de %B de %Y, %H:%M:%S"
+
+#, c-format
+msgid "%s file"
+msgid_plural "%s files"
+msgstr[0] "%s arquivo"
+msgstr[1] "%s arquivos"
+
+#, c-format
+msgid "%s folder"
+msgid_plural "%s folders"
+msgstr[0] "%s pasta"
+msgstr[1] "%s pastas"
+
+msgid "Could not change the permissions"
+msgstr "Não foi possível alterar as permissões"
+
+msgid "Owner"
+msgstr "Dono"
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Others"
+msgstr "Outros"
+
+msgid "Read"
+msgstr "Ler"
+
+msgid "Write"
+msgstr "Escrever"
+
+msgid "Enter"
+msgstr "Entrar"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Owner / group:"
+msgstr "Dono / grupo:"
+
+msgid "In numbers:"
+msgstr "Em números:"
+
+msgid "Only the owner can change the permissions."
+msgstr "Só o dono pode alterar as permissões."
+
+msgid "Could not read the properties"
+msgstr "Não foi possível ler as propriedades"
+
+#, c-format
+msgid "%s — Properties"
+msgstr "%s — Propriedades"
+
+#, c-format
+msgid "%d item — Properties"
+msgid_plural "%d items — Properties"
+msgstr[0] "%d item — Propriedades"
+msgstr[1] "%d itens — Propriedades"
+
+msgid "Type:"
+msgstr "Tipo:"
+
+msgid "Location:"
+msgstr "Local:"
+
+msgid "Link to:"
+msgstr "Link para:"
+
+msgid "Contents:"
+msgstr "Conteúdo:"
+
+msgid "Counting…"
+msgstr "Contando…"
+
+msgid "Size:"
+msgstr "Tamanho:"
+
+msgid "Modified:"
+msgstr "Modificado:"
+
+msgid "Accessed:"
+msgstr "Acessado:"
+
+msgid "Opens with:"
+msgstr "Abre com:"
+
+msgid "(nothing)"
+msgstr "(nada)"
+
+msgid "C_hange…"
+msgstr "_Alterar…"
+
+msgid "Total size:"
+msgstr "Tamanho total:"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Permissions"
+msgstr "Permissões"
+
+msgid "copy"
+msgstr "cópia"
+
+#, c-format
+msgid "Incomplete copy: %s of %s were written"
+msgstr "Cópia incompleta: foram gravados %s de %s"
+
+msgid "Copying"
+msgstr "Copiando"
+
+msgid "Moving"
+msgstr "Movendo"
+
+msgid "Compressing"
+msgstr "Compactando"
+
+msgid "Extracting"
+msgstr "Extraindo"
+
+msgid "Deleting"
+msgstr "Excluindo"
+
+msgid "_Resume"
+msgstr "_Retomar"
+
+msgid "_Pause"
+msgstr "_Pausar"
+
+msgid "The operation is still running. Cancel it?"
+msgstr "A operação ainda está em andamento. Cancelá-la?"
+
+msgid ""
+"What was already copied stays where it is. To keep the window out of the way,"
+" minimize it instead."
+msgstr ""
+"O que já foi copiado fica onde está. Para tirar a janela do caminho, "
+"minimize-a."
+
+msgid "_Keep Going"
+msgstr "_Continuar"
+
+msgid "_Cancel the Operation"
+msgstr "_Cancelar a operação"
+
+msgid "Copying files"
+msgstr "Copiando arquivos"
+
+msgid "Moving files"
+msgstr "Movendo arquivos"
+
+msgid "Compressing files"
+msgstr "Compactando arquivos"
+
+msgid "Extracting files"
+msgstr "Extraindo arquivos"
+
+msgid "Deleting files"
+msgstr "Excluindo arquivos"
+
+msgid "From:"
+msgstr "De:"
+
+msgid "To:"
+msgstr "Para:"
+
+msgid "Archive:"
+msgstr "Arquivo compactado:"
+
+msgid "File:"
+msgstr "Arquivo:"
+
+#, c-format
+msgid "Preparing… %u items"
+msgstr "Preparando… %u itens"
+
+msgid "Checking the archive"
+msgstr "Verificando o arquivo compactado"
+
+msgid "Checking that the archive is complete and can be read…"
+msgstr "Verificando se o arquivo compactado está completo e pode ser lido…"
+
+msgid "Paused"
+msgstr "Pausado"
+
+#, c-format
+msgid "Paused — %s of %s"
+msgstr "Pausado — %s de %s"
+
+#, c-format
+msgid "%s of %s (%s/s) — %s left"
+msgstr "%s de %s (%s/s) — faltam %s"
+
+#, c-format
+msgid "%s of %s"
+msgstr "%s de %s"
+
+#, c-format
+msgid "Paused — %s of %s, %u of %u items"
+msgstr "Pausado — %s de %s, %u de %u itens"
+
+#, c-format
+msgid "%s of %s (%s/s) — %u of %u items — %s left"
+msgstr "%s de %s (%s/s) — %u de %u itens — faltam %s"
+
+#, c-format
+msgid "%s of %s — %u of %u items"
+msgstr "%s de %s — %u de %u itens"
+
+msgid "folder"
+msgstr "pasta"
+
+msgid "Confirm folder merge"
+msgstr "Confirmar mesclagem de pastas"
+
+msgid "Confirm file replace"
+msgstr "Confirmar substituição de arquivo"
+
+msgid "_Skip (keep the existing one)"
+msgstr "_Pular (manter o existente)"
+
+msgid "_Merge"
+msgstr "_Mesclar"
+
+msgid "_Overwrite"
+msgstr "_Sobrescrever"
+
+#, c-format
+msgid ""
+"<big><b>There is already a folder called “%s” here.</b></big>\n"
+"Merging puts the new files inside it; files with the same name will be asked about one by one."
+msgstr ""
+"<big><b>Já existe uma pasta chamada “%s” aqui.</b></big>\n"
+"Mesclar coloca os arquivos novos dentro dela; os arquivos com o mesmo nome serão perguntados um a um."
+
+#, c-format
+msgid ""
+"<big><b>There is already a file called “%s” here.</b></big>\n"
+"Do you want to replace the existing file with the new one?"
+msgstr ""
+"<big><b>Já existe um arquivo chamado “%s” aqui.</b></big>\n"
+"Deseja substituir o arquivo existente pelo novo?"
+
+msgid "Existing file:"
+msgstr "Arquivo existente:"
+
+msgid "New file:"
+msgstr "Arquivo novo:"
+
+msgid "The new file is more recent."
+msgstr "O arquivo novo é mais recente."
+
+msgid "The existing file is more recent."
+msgstr "O arquivo existente é mais recente."
+
+msgid "_Rename the new one"
+msgstr "_Renomear o novo"
+
+msgid "_Apply this choice to all the files"
+msgstr "_Aplicar esta escolha a todos os arquivos"
+
+#, c-format
+msgid "Problem with “%s”"
+msgstr "Problema com “%s”"
+
+msgid "_Skip"
+msgstr "_Pular"
+
+msgid "Skip _all errors"
+msgstr "Pular _todos os erros"
+
+#, c-format
+msgid "“%s” could not be created"
+msgstr "Não foi possível criar “%s”"
+
+#, c-format
+msgid "“%s” could not be extracted"
+msgstr "Não foi possível extrair “%s”"
+
+#, c-format
+msgid "%d item could not be processed"
+msgid_plural "%d items could not be processed"
+msgstr[0] "%d item não pôde ser processado"
+msgstr[1] "%d itens não puderam ser processados"
+
+msgid "A folder can't go inside itself"
+msgstr "Uma pasta não pode ir dentro de si mesma"
+
+msgid "Choose a destination outside the folder."
+msgstr "Escolha um destino fora da pasta."
+
+#, c-format
+msgid "Delete “%s” permanently?"
+msgstr "Excluir “%s” permanentemente?"
+
+#, c-format
+msgid "Delete %d item permanently?"
+msgid_plural "Delete %d items permanently?"
+msgstr[0] "Excluir %d item permanentemente?"
+msgstr[1] "Excluir %d itens permanentemente?"
+
+msgid "They won't go to the trash and can't be recovered."
+msgstr "Não vão para a lixeira e não podem ser recuperados."
+
+msgid "the usual one on Linux"
+msgstr "o de sempre no Linux"
+
+msgid "smaller, slower"
+msgstr "menor, mais lento"
+
+msgid "older, for compatibility"
+msgstr "mais antigo, por compatibilidade"
+
+msgid "for Windows and Mac"
+msgstr "para Windows e Mac"
+
+msgid "very small, with 7-Zip"
+msgstr "muito pequeno, com 7-Zip"
+
+#, c-format
+msgid "“%s” ended with an error."
+msgstr "“%s” terminou com um erro."
+
+msgid "Unknown error."
+msgstr "Erro desconhecido."
+
+msgid "This kind of file can't be extracted."
+msgstr "Este tipo de arquivo não pode ser extraído."
+
+msgid "The archive is empty."
+msgstr "O arquivo compactado está vazio."
+
+#, c-format
+msgid "To extract it, install “%s”."
+msgstr "Para extraí-lo, instale “%s”."
+
+#, c-format
+msgid "“%s” already exists. Replace it?"
+msgstr "“%s” já existe. Substituí-lo?"
+
+msgid ""
+"The old file is replaced only when the new archive is complete and checked."
+msgstr ""
+"O arquivo antigo só é substituído quando o novo arquivo compactado estiver "
+"completo e verificado."
+
+msgid "_Replace"
+msgstr "_Substituir"
+
+msgid "Can't compress here"
+msgstr "Não é possível compactar aqui"
+
+msgid "Archives can only be made in local folders."
+msgstr "Só é possível criar arquivos compactados em pastas locais."
+
+msgid "archive"
+msgstr "compactado"
+
+msgid "Compress"
+msgstr "Compactar"
+
+msgid "_Compress"
+msgstr "_Compactar"
+
+#, c-format
+msgid "Compress %d item into a new archive"
+msgid_plural "Compress %d items into a new archive"
+msgstr[0] "Compactar %d item em um novo arquivo"
+msgstr[1] "Compactar %d itens em um novo arquivo"
+
+msgid "_Name:"
+msgstr "_Nome:"
+
+msgid "_Format:"
+msgstr "_Formato:"
+
+msgid "For .7z, install p7zip (7z)."
+msgstr "Para .7z, instale o p7zip (7z)."
+
+msgid "That name can't be used"
+msgstr "Esse nome não pode ser usado"
+
+msgid "Type a name without “/”."
+msgstr "Digite um nome sem “/”."
+
+#, c-format
+msgid ""
+"To make %s archives, install the program that makes them (tar, gzip, xz, "
+"bzip2, zip or 7z)."
+msgstr ""
+"Para criar arquivos %s, instale o programa que os cria (tar, gzip, xz, bzip2,"
+" zip ou 7z)."
+
+msgid "This format isn't available"
+msgstr "Este formato não está disponível"
+
+msgid "Can't extract here"
+msgstr "Não é possível extrair aqui"
+
+msgid "Archives can only be extracted into local folders."
+msgstr "Só é possível extrair arquivos compactados em pastas locais."
+
+msgid "Extract To"
+msgstr "Extrair para"
+
+msgid "_Extract"
+msgstr "_Extrair"
+
+msgid "Could not open the archive"
+msgstr "Não foi possível abrir o arquivo compactado"
+
+msgid "Could not start the terminal"
+msgstr "Não foi possível iniciar o terminal"
+
+msgid "There's no terminal to show"
+msgstr "Não há terminal para mostrar"
+
+msgid ""
+"Install xterm, or compile CrowFiler with vte2 (VTE 0.28 for GTK2) for a "
+"built-in terminal."
+msgstr ""
+"Instale o xterm, ou compile o CrowFiler com vte2 (VTE 0.28 para GTK2) para "
+"ter um terminal integrado."
+
+msgid "Could not open the terminal"
+msgstr "Não foi possível abrir o terminal"
+
+msgid ""
+"No terminal program was found. Set one in “terminal_command” in "
+"~/.config/crowfiler/crowfiler.conf."
+msgstr ""
+"Nenhum programa de terminal foi encontrado. Defina um em “terminal_command” "
+"em ~/.config/crowfiler/crowfiler.conf."
+
+msgid "_Stop"
+msgstr "_Parar"
+
+msgid "_Search"
+msgstr "_Buscar"
+
+msgid "Nothing found."
+msgstr "Nada encontrado."
+
+#, c-format
+msgid "%u found; showing the first %u. Try a longer name."
+msgstr "%u encontrados; mostrando os primeiros %u. Tente um nome mais longo."
+
+#, c-format
+msgid "%u found in %u folders"
+msgid_plural "%u found in %u folders"
+msgstr[0] "%u encontrado em %u pastas"
+msgstr[1] "%u encontrados em %u pastas"
+
+#, c-format
+msgid "Searching… %u found — %s"
+msgid_plural "Searching… %u found — %s"
+msgstr[0] "Buscando… %u encontrado — %s"
+msgstr[1] "Buscando… %u encontrados — %s"
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+#, c-format
+msgid "Search in %s"
+msgstr "Buscar em %s"
+
+msgid ""
+"Part of the name. Case and accents don't matter; * and ? work as wildcards "
+"(*.pdf)."
+msgstr ""
+"Parte do nome. Maiúsculas e acentos não importam; * e ? funcionam como "
+"curingas (*.pdf)."
+
+msgid "Include _hidden"
+msgstr "Incluir _ocultos"
+
+msgid "Show in _Folder"
+msgstr "Mostrar na _pasta"
+
+msgid "Ctrl+Enter"
+msgstr "Ctrl+Enter"
+
+msgid "Other keys"
+msgstr "Outras teclas"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Enter, double click"
+msgstr "Enter, duplo clique"
+
+msgid "Go up one folder"
+msgstr "Subir uma pasta"
+
+msgid "Backspace"
+msgstr "Backspace"
+
+msgid "Next / previous tab"
+msgstr "Aba seguinte / anterior"
+
+msgid "Ctrl+Tab / Shift+Ctrl+Tab"
+msgstr "Ctrl+Tab / Shift+Ctrl+Tab"
+
+msgid "Go to tab 1…9"
+msgstr "Ir para a aba 1…9"
+
+msgid "Alt+1…9"
+msgstr "Alt+1…9"
+
+msgid "Right-click menu"
+msgstr "Menu do botão direito"
+
+msgid "Menu, Shift+F10"
+msgstr "Menu, Shift+F10"
+
+msgid "Back / forward (mouse)"
+msgstr "Voltar / avançar (mouse)"
+
+msgid "Buttons 8 and 9"
+msgstr "Botões 8 e 9"
+
+msgid "In the side panel"
+msgstr "No painel lateral"
+
+msgid "Eject the device"
+msgstr "Ejetar o dispositivo"
+
+msgid "Ctrl+E"
+msgstr "Ctrl+E"
+
+msgid "Rename the bookmark"
+msgstr "Renomear o favorito"
+
+msgid "F2"
+msgstr "F2"
+
+msgid "Remove the bookmark"
+msgstr "Remover o favorito"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Move the bookmark up / down"
+msgstr "Mover o favorito para cima / para baixo"
+
+msgid "Alt+Up / Alt+Down"
+msgstr "Alt+↑ / Alt+↓"
+
+msgid "In the terminal"
+msgstr "No terminal"
+
+msgid "Hide the terminal"
+msgstr "Ocultar o terminal"
+
+msgid "F4"
+msgstr "F4"
+
+msgid "Copy / paste"
+msgstr "Copiar / colar"
+
+msgid "Shift+Ctrl+C / Shift+Ctrl+V"
+msgstr "Shift+Ctrl+C / Shift+Ctrl+V"
+
+msgid "In the filter and the search"
+msgstr "No filtro e na busca"
+
+msgid "Remove the filter"
+msgstr "Remover o filtro"
+
+msgid "Esc"
+msgstr "Esc"
+
+msgid "Show the result in its folder"
+msgstr "Mostrar o resultado na sua pasta"
+
+msgid "Stop the search / close"
+msgstr "Parar a busca / fechar"
+
+msgid "Keyboard Shortcuts"
+msgstr "Atalhos de teclado"

@@ -483,5 +483,5 @@ los cinco juntos.
 
 ## Licencia
 
-Código: GNU GPL v3 o posterior (ver `COPYING`). Ícono: CC BY-SA 4.0.
-© Santiago Roland Alvarez (@asterismo).
+Código: GNU GPL v3 o posterior (ver `COPYING`). Copyright © 2026 Santiago Roland Alvarez (@asterismo).
+Ícono: CC BY-SA 4.0.

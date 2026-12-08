@@ -951,7 +951,7 @@ static void a_about(GtkAction *a, CrowWindow *w)
 {
     /* toda la información en el recuadro principal, igual en los cinco
      * programas: sin botones de créditos ni de licencia */
-    char *info = g_strdup_printf("%s\n%s", _("Developed by Santiago Roland Alvarez (@asterismo)"),
+    char *info = g_strdup_printf("%s\n%s", "Copyright © 2026 Santiago Roland Alvarez (@asterismo)",
                                  _("License: GNU GPL version 3 or later"));
     gtk_show_about_dialog(GTK_WINDOW(w->win),
         "program-name", CROW_NAME,

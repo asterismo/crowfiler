@@ -127,6 +127,16 @@ if [ -n "$MISSING_TOOLS$MISSING" ]; then
 fi
 
 command -v msgfmt >/dev/null 2>&1 || say "Aviso: sin msgfmt (gettext-tools en Slackware, gettext en Debian) la app queda solo en inglés."
+if pkg-config --exists vte 2>/dev/null; then
+    say "Terminal de abajo (F4): integrada, con vte2."
+elif command -v xterm >/dev/null 2>&1; then
+    say "Terminal de abajo (F4): con xterm (para una integrada: vte2 de SlackBuilds.org, o libvte-dev en Ubuntu)."
+else
+    say "Aviso: sin vte2 ni xterm no hay terminal de abajo (F4). Instalá xterm o vte2."
+fi
+for t in zip unzip; do
+    command -v $t >/dev/null 2>&1 || say "Aviso: falta '$t' para comprimir y extraer .zip."
+done
 
 # ---- compilar e instalar -----------------------------------------------
 if [ $WANT_PKG = yes ]; then

@@ -270,14 +270,63 @@ tab_apply_sort(CrowTab *t)
 
 /* ---- archivos ocultos ----------------------------------------------- */
 
+/* "Árbol" y "arbol" se encuentran igual: minúsculas y sin tildes */
+static char *
+filter_fold(const char *s)
+{
+    char    *n = g_utf8_normalize(s, -1, G_NORMALIZE_NFD);
+    char    *low = g_utf8_casefold(n ? n : s, -1);
+    GString *out = g_string_new(NULL);
+    const char *p;
+
+    for (p = low; *p; p = g_utf8_next_char(p)) {
+        gunichar c = g_utf8_get_char(p);
+        if (g_unichar_type(c) != G_UNICODE_NON_SPACING_MARK)
+            g_string_append_unichar(out, c);
+    }
+    g_free(low);
+    g_free(n);
+    return g_string_free(out, FALSE);
+}
+
 static gboolean
 row_visible(GtkTreeModel *m, GtkTreeIter *it, gpointer data)
 {
-    gboolean hidden;
-    if (prefs.show_hidden)
+    CrowTab *t = data;
+    gboolean hidden, ok;
+    char    *name, *f;
+
+    if (!prefs.show_hidden) {
+        gtk_tree_model_get(m, it, COL_HIDDEN, &hidden, -1);
+        if (hidden)
+            return FALSE;
+    }
+    if (!t->filter_key)
         return TRUE;
-    gtk_tree_model_get(m, it, COL_HIDDEN, &hidden, -1);
-    return !hidden;
+    gtk_tree_model_get(m, it, COL_NAME, &name, -1);
+    f = name ? filter_fold(name) : NULL;
+    ok = f && strstr(f, t->filter_key) != NULL;
+    g_free(f);
+    g_free(name);
+    return ok;
+}
+
+/* Filtrar la carpeta mientras se escribe (Ctrl+F). NULL o "" lo quita. */
+void
+tab_set_filter(CrowTab *t, const char *text)
+{
+    g_free(t->filter_raw);
+    g_free(t->filter_key);
+    t->filter_raw = text && *text ? g_strdup(text) : NULL;
+    t->filter_key = t->filter_raw ? filter_fold(text) : NULL;
+    gtk_tree_model_filter_refilter(GTK_TREE_MODEL_FILTER(t->filter));
+    crow_window_update_status(t->win);
+}
+
+int
+tab_visible_count(CrowTab *t)
+{
+    return gtk_tree_model_iter_n_children(t->filter, NULL);
 }
 
 void
@@ -716,6 +765,8 @@ tab_go(CrowTab *t, GFile *dir, gboolean add_history)
     if (t->dir)
         g_object_unref(t->dir);
     t->dir = g_object_ref(dir);
+    if (t->filter_raw)   /* el filtro es de esa carpeta: al irse, se quita */
+        tab_set_filter(t, NULL);
     load(t);
 }
 
@@ -1268,7 +1319,7 @@ tab_new(CrowWindow *w, GFile *dir)
                                         GINT_TO_POINTER(i), NULL);
     t->filter = gtk_tree_model_filter_new(GTK_TREE_MODEL(t->store), NULL);
     gtk_tree_model_filter_set_visible_func(GTK_TREE_MODEL_FILTER(t->filter),
-                                           row_visible, NULL, NULL);
+                                           row_visible, t, NULL);
     t->rows = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, free_iter);
 
     t->page = gtk_vbox_new(FALSE, 0);
@@ -1328,5 +1379,7 @@ tab_free(CrowTab *t)
     g_free(t->select_after);
     g_free(t->pending_select);
     g_free(t->error);
+    g_free(t->filter_raw);
+    g_free(t->filter_key);
     g_free(t);
 }

@@ -6,7 +6,7 @@
 # (la de Slackware 15.0). Ver README.md, o usar ./install.sh, que hace todo.
 
 APP      = crowfiler
-VERSION  = 0.5.0
+VERSION  = 0.6.0
 
 PREFIX  ?= /usr/local
 BINDIR  ?= $(PREFIX)/bin
@@ -16,6 +16,13 @@ DESTDIR ?=
 
 CC      ?= gcc
 PKGS     = gtk+-2.0 gio-2.0
+# Terminal de abajo (F4): con vte2 (VTE 0.28, la de GTK2) si está; si no,
+# un xterm metido en la ventana. Para no usar vte aunque esté: make VTE=no
+VTE     ?= $(shell pkg-config --exists vte && echo yes || echo no)
+ifeq ($(VTE),yes)
+PKGS    += vte
+VTE_FLAGS = -DHAVE_VTE
+endif
 CFLAGS  ?= -O2 -g
 # flags propias aparte, para que CFLAGS="..." desde un SlackBuild no las pise
 ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
@@ -23,13 +30,14 @@ ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
            -D_FILE_OFFSET_BITS=64 \
            -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_70 \
            -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_70 \
+           $(VTE_FLAGS) \
            -DDATADIR=\"$(DATADIR)\" -DLOCALEDIR=\"$(LOCALEDIR)\" \
            $(shell pkg-config --cflags $(PKGS))
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/openwith.c src/ops.c src/props.c src/jobs.c src/clip.c
+SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/openwith.c src/ops.c src/props.c src/jobs.c src/clip.c src/archive.c src/term.c src/search.c src/shortcuts.c
 OBJ = $(SRC:.c=.o)
-HDR = src/crowfiler.h
+HDR = src/crowfiler.h src/jobs-priv.h
 
 ICON_SIZES = 16 22 24 32 48 64 128 256
 LINGUAS   := $(shell cat po/LINGUAS 2>/dev/null)

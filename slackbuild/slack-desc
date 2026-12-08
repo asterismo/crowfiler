@@ -13,7 +13,7 @@ crowfiler: entre ROX-Filer y PCManFM: pestanas, miniaturas de imagenes y
 crowfiler: videos (cache de freedesktop), vista detallada ordenable y vista
 crowfiler: compacta. Copiar, mover y borrar en segundo plano con pausa,
 crowfiler: arrastrar y soltar, marcadores y pendrives (montar y expulsar).
-crowfiler:
+crowfiler: Comprimir y extraer, terminal abajo con F4 (vte2 opcional), filtrar
+crowfiler: y buscar.
 crowfiler: Homepage: https://github.com/asterismo/crowfiler
-crowfiler:
 crowfiler:

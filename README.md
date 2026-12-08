@@ -33,10 +33,11 @@ igual.
 
 ## Estado
 
-**Versión 0.2.0: etapa 2 de 6.** Ya se puede navegar, abrir archivos y
-ver miniaturas. Todavía no copia, mueve ni borra (ver *Plan*).
+**Versión 0.3.0: etapa 3 de 6.** Ya se puede navegar, ver miniaturas,
+abrir con cualquier aplicación, renombrar, mandar a la papelera y ver las
+propiedades. Todavía no copia, mueve ni borra del todo (ver *Plan*).
 
-## Qué hace (versión 0.2.0)
+## Qué hace (versión 0.3.0)
 
 - **Pestañas**, cada una con su propia carpeta y su propio historial
   (atrás/adelante).
@@ -85,6 +86,35 @@ ver miniaturas. Todavía no copia, mueve ni borra (ver *Plan*).
     ninguna, se prueba con `xdg-open`.
   - Antes de ejecutar un programa, pregunta si querés *Ejecutarlo* o
     *Abrirlo* (en el editor).
+- **Menú del clic derecho** (o la tecla *Menú* / *Mayús+F10*):
+  - Sobre archivos: *Abrir*, *Abrir en una pestaña nueva* (carpetas),
+    *Abrir con ▸* con las aplicaciones de ese tipo (la predeterminada
+    primero) y *Abrir con otra aplicación…*, *Renombrar*, *Mandar a la
+    papelera* y *Propiedades*. Si el clic cae sobre un archivo que no estaba
+    elegido, queda elegido solo ese, como en Thunar.
+  - Sobre el fondo: *Carpeta nueva*, *Seleccionar todo*, *Archivos ocultos*,
+    *Ordenar por ▸*, *Actualizar* y las propiedades de la carpeta.
+- **Abrir con otra aplicación** (*Ctrl+Mayús+O*): el diálogo de PelicanMail,
+  con las aplicaciones recomendadas arriba, un campo para escribir un
+  comando a mano (`gimp`, `xterm -e less`…) y *Usarla siempre* para dejarla
+  como predeterminada en `~/.config/mimeapps.list`.
+- **Renombrar** (*F2*): queda marcado el nombre sin la extensión, así se
+  escribe el nombre nuevo sin tocar el `.jpg`. Avisa si ya hay algo con ese
+  nombre.
+- **Mandar a la papelera** (*Supr*): sin preguntar, porque se puede
+  recuperar desde *Papelera*. Si el disco no tiene papelera (algunos
+  pendrives o carpetas de red), lo dice.
+- **Carpeta nueva** (*Ctrl+Mayús+N*), con un nombre libre ya propuesto.
+- **Propiedades** (*Alt+Enter*), de lo elegido o, sin nada elegido, de la
+  carpeta actual:
+  - *General*: tipo, ubicación, tamaño exacto en bytes, fechas, destino si
+    es un enlace y con qué se abre, con un botón *Cambiar…*.
+  - El contenido de las carpetas (o de varios elementos juntos) se cuenta
+    en segundo plano: el diálogo abre enseguida aunque haya miles de
+    archivos.
+  - *Permisos*: leer, escribir y ejecutar (o entrar, en las carpetas) para
+    el dueño, el grupo y los otros; se aplican al marcarlos y se ven también
+    en números (`644`).
 - **Barra de ubicación**: se puede escribir una ruta, `~/algo`, una ruta
   relativa o una URI (`trash:///`, `sftp://…`). Si es la ruta de un
   archivo, se abre su carpeta con el archivo marcado. Se llega con *Ctrl+L*.
@@ -113,6 +143,8 @@ ver miniaturas. Todavía no copia, mueve ni borra (ver *Plan*).
   de la familia, para abrirlos o ir a su página.
 
 <p align="center"><img src="data/screenshots/miniaturas.png" alt="Miniaturas a 128 px" width="640"></p>
+
+<p align="center"><img src="data/screenshots/menu.png" alt="Menú del clic derecho" width="520"></p>
 
 | Detallada | Compacta | Pestañas |
 |---|---|---|
@@ -177,7 +209,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de CrowFiler con
 `slackbuild/crowfiler.SlackBuild` y lo instala con `upgradepkg`. Los
 paquetes quedan en `/tmp`. El SlackBuild detecta solo si la máquina es
 i586/i686 (32 bits) o x86_64, y también sirve suelto, al estilo
-SlackBuilds.org, con `crowfiler-0.2.0.tar.gz` en `slackbuild/`.
+SlackBuilds.org, con `crowfiler-0.3.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -220,6 +252,24 @@ make
 Después de cambiar textos en el código, `make pot` actualiza la plantilla
 y los `.po`.
 
+## Atajos de teclado
+
+| Tecla | Función | Tecla | Función |
+|---|---|---|---|
+| `Enter`, doble clic | Abrir | `Ctrl+Enter` | Abrir en una pestaña nueva |
+| `Ctrl+Mayús+O` | Abrir con otra aplicación | `Alt+Enter` | Propiedades |
+| `F2` | Renombrar | `Supr` | Mandar a la papelera |
+| `Ctrl+Mayús+N` | Carpeta nueva | `Ctrl+A` | Seleccionar todo |
+| `Ctrl+T` / `Ctrl+W` | Abrir / cerrar pestaña | `Ctrl+N` | Ventana nueva |
+| `Ctrl+Tab`, `Ctrl+AvPág` | Pestaña siguiente | `Alt+1…9` | Ir a la pestaña |
+| `Alt+←` / `Alt+→` | Atrás / adelante | `Alt+↑`, `Retroceso` | Subir |
+| `Alt+Inicio` | Carpeta personal | `Ctrl+L` | Escribir la ubicación |
+| `Ctrl+1` / `2` / `3` | Íconos / detallada / compacta | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | Tamaño de los íconos |
+| `Ctrl+M` | Miniaturas | `Ctrl+H` | Archivos ocultos |
+| `F9` | Panel lateral | `F5` | Actualizar |
+| `Menú`, `Mayús+F10` | Menú del clic derecho | `Ctrl+F1` | La familia Sculptor Astro Soft |
+| `Ctrl+Mayús+W` | Cerrar la ventana | `Ctrl+Q` | Salir |
+
 ## Uso
 
 ```
@@ -235,8 +285,9 @@ crowfiler ~/notas.txt       # su carpeta, con el archivo marcado
 2. ~~Miniaturas en un hilo aparte, solo para lo visible, con el caché
    freedesktop (`~/.cache/thumbnails`) y los generadores de
    `/usr/share/thumbnailers`; tamaño ajustable~~ ✔
-3. Menú del clic derecho: abrir, *Abrir con* (el diálogo de PelicanMail),
-   copiar/cortar/pegar, renombrar, papelera, propiedades
+3. ~~Menú del clic derecho, *Abrir con* (el diálogo de PelicanMail),
+   renombrar, papelera, carpeta nueva y propiedades con permisos~~ ✔
+   (copiar, cortar y pegar van con la etapa 4)
 4. Copiar, mover y borrar en segundo plano con barra de progreso; arrastrar
    y soltar
 5. Dispositivos USB en el panel lateral: montar, desmontar y expulsar sin
@@ -257,6 +308,9 @@ src/tab.c       una pestaña: listado asíncrono, monitor, las tres vistas,
                 historial, selección, abrir
 src/places.c    panel lateral: lugares y marcadores
 src/thumbs.c    miniaturas: hilo trabajador, caché freedesktop, generadores
+src/openwith.c  Abrir con: submenú de aplicaciones y diálogo para elegir otra
+src/ops.c       renombrar, papelera, carpeta nueva
+src/props.c     propiedades: general (tamaño en segundo plano) y permisos
 src/util.c      íconos (con caché), formatos, rutas, abrir con la app asociada
 src/prefs.c     preferencias (~/.config/crowfiler/crowfiler.conf)
 src/family.c    Ayuda → La familia Sculptor Astro Soft (igual en los cinco)

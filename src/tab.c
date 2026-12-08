@@ -164,6 +164,8 @@ count_row(CrowTab *t, GtkTreeIter *it, int sign)
         t->total_size += sign * size;
 }
 
+static void select_name(CrowTab *t, const char *name);
+
 static void
 upsert(CrowTab *t, GFileInfo *info)
 {
@@ -181,6 +183,11 @@ upsert(CrowTab *t, GFileInfo *info)
         g_hash_table_insert(t->rows, g_strdup(name), it);
     }
     count_row(t, it, +1);
+    if (t->pending_select && g_str_equal(t->pending_select, name)) {
+        g_free(t->pending_select);
+        t->pending_select = NULL;
+        select_name(t, name);
+    }
 }
 
 static void
@@ -496,8 +503,6 @@ set_loading(CrowTab *t, gboolean on)
         gtk_widget_hide(t->spinner);
     }
 }
-
-static void select_name(CrowTab *t, const char *name);
 
 static void next_files_ready(GObject *src, GAsyncResult *res, gpointer data);
 
@@ -846,6 +851,55 @@ tab_select_all(CrowTab *t)
         gtk_tree_selection_select_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(t->treeview)));
 }
 
+void
+tab_select_when_ready(CrowTab *t, const char *name)
+{
+    if (!name)
+        return;
+    if (g_hash_table_contains(t->rows, name)) {
+        select_name(t, name);
+        return;
+    }
+    g_free(t->pending_select);   /* llega con el monitor de cambios */
+    t->pending_select = g_strdup(name);
+}
+
+/* El tipo común de lo elegido (NULL si hay de varios tipos). */
+char *
+tab_selection_type(CrowTab *t, gboolean *has_dir, gboolean *has_file)
+{
+    GList *paths = selected_paths(t), *l;
+    char  *type = NULL;
+    gboolean mixed = FALSE;
+
+    *has_dir = *has_file = FALSE;
+    for (l = paths; l; l = l->next) {
+        GtkTreeIter it;
+        gboolean    dir;
+        char       *ty;
+        if (!gtk_tree_model_get_iter(t->filter, &it, l->data))
+            continue;
+        gtk_tree_model_get(t->filter, &it, COL_IS_DIR, &dir, COL_TYPE, &ty, -1);
+        if (dir)
+            *has_dir = TRUE;
+        else
+            *has_file = TRUE;
+        if (!type)
+            type = ty;
+        else {
+            if (!g_str_equal(type, ty))
+                mixed = TRUE;
+            g_free(ty);
+        }
+    }
+    g_list_free_full(paths, (GDestroyNotify)gtk_tree_path_free);
+    if (mixed) {
+        g_free(type);
+        type = NULL;
+    }
+    return type;
+}
+
 static void
 select_name(CrowTab *t, const char *name)
 {
@@ -958,6 +1012,56 @@ on_selection_changed(gpointer w, CrowTab *t)
     crow_window_update_status(t->win);
 }
 
+/* Clic derecho: si el elemento no estaba elegido, queda elegido solo él;
+ * sobre el fondo, se deselecciona todo y sale el menú de la carpeta. */
+static gboolean
+popup_at(CrowTab *t, GtkWidget *w, GdkEventButton *ev)
+{
+    GtkTreePath *p = NULL;
+    gboolean     on_item;
+
+    if (t->iconview)
+        p = gtk_icon_view_get_path_at_pos(GTK_ICON_VIEW(w), (int)ev->x, (int)ev->y);
+    else
+        gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y,
+                                      &p, NULL, NULL, NULL);
+    on_item = p != NULL;
+    gtk_widget_grab_focus(w);
+    if (t->iconview) {
+        GtkIconView *iv = GTK_ICON_VIEW(w);
+        if (!p)
+            gtk_icon_view_unselect_all(iv);
+        else if (!gtk_icon_view_path_is_selected(iv, p)) {
+            gtk_icon_view_unselect_all(iv);
+            gtk_icon_view_select_path(iv, p);
+            gtk_icon_view_set_cursor(iv, p, NULL, FALSE);
+        }
+    } else {
+        GtkTreeSelection *sel = gtk_tree_view_get_selection(GTK_TREE_VIEW(w));
+        if (!p)
+            gtk_tree_selection_unselect_all(sel);
+        else if (!gtk_tree_selection_path_is_selected(sel, p)) {
+            gtk_tree_selection_unselect_all(sel);
+            gtk_tree_view_set_cursor(GTK_TREE_VIEW(w), p, NULL, FALSE);
+        }
+    }
+    if (p)
+        gtk_tree_path_free(p);
+    crow_window_update_actions(t->win);
+    crow_window_popup(t->win, ev, on_item);
+    return TRUE;
+}
+
+/* tecla Menú o Mayús+F10 */
+static gboolean
+on_popup_menu(GtkWidget *w, CrowTab *t)
+{
+    goffset size;
+    crow_window_update_actions(t->win);
+    crow_window_popup(t->win, NULL, tab_selection_info(t, &size) > 0);
+    return TRUE;
+}
+
 /* clic del medio sobre una carpeta: la abre en una pestaña nueva */
 static gboolean
 on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
@@ -967,6 +1071,8 @@ on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
     gboolean     is_dir;
     char        *name;
 
+    if (ev->type == GDK_BUTTON_PRESS && ev->button == 3)
+        return popup_at(t, w, ev);
     if (ev->type != GDK_BUTTON_PRESS || ev->button != 2)
         return FALSE;
     if (t->iconview)
@@ -1061,6 +1167,7 @@ make_treeview(CrowTab *t)
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(tv)), "changed",
                      G_CALLBACK(on_selection_changed), t);
     g_signal_connect(tv, "button-press-event", G_CALLBACK(on_button_press), t);
+    g_signal_connect(tv, "popup-menu", G_CALLBACK(on_popup_menu), t);
     return tv;
 }
 
@@ -1091,6 +1198,7 @@ make_iconview(CrowTab *t, gboolean compact)
     g_signal_connect(iv, "item-activated", G_CALLBACK(on_item_activated), t);
     g_signal_connect(iv, "selection-changed", G_CALLBACK(on_selection_changed), t);
     g_signal_connect(iv, "button-press-event", G_CALLBACK(on_button_press), t);
+    g_signal_connect(iv, "popup-menu", G_CALLBACK(on_popup_menu), t);
     g_signal_connect_after(iv, "size-allocate", G_CALLBACK(on_iconview_size), t);
     return iv;
 }
@@ -1216,6 +1324,7 @@ tab_free(CrowTab *t)
     if (t->dir)
         g_object_unref(t->dir);
     g_free(t->select_after);
+    g_free(t->pending_select);
     g_free(t->error);
     g_free(t);
 }

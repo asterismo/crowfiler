@@ -1,7 +1,7 @@
 /* openwith.c - «Abrir con»: el submenú de aplicaciones y el diálogo para
  * elegir otra (GTK2 no trae GtkAppChooser)
  *
- * Copyright (C) 2026 Sculptor Astro Soft
+ * Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
  * Licencia: GNU GPL v3 o posterior. Ver COPYING.
  *
  * El diálogo viene del de PelicanMail (src/msgview.c, choose_app), con

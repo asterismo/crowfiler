@@ -913,3 +913,11 @@ msgstr[1] ""
 #: src/jobs.c:1178
 msgid "They won't go to the trash and can't be recovered."
 msgstr ""
+
+#: src/window.c
+msgid "Developed by Santiago Roland Alvarez (@asterismo)"
+msgstr ""
+
+#: src/window.c
+msgid "License: GNU GPL version 3 or later"
+msgstr ""

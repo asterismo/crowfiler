@@ -1,12 +1,11 @@
 /* window.c - ventana principal: menú, barra de herramientas, pestañas,
  * panel lateral y barra de estado
  *
- * Copyright (C) 2026 Sculptor Astro Soft
+ * Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
  * Licencia: GNU GPL v3 o posterior. Ver COPYING.
  */
 #include <string.h>
 #include "crowfiler.h"
-#include "family.h"
 
 static int n_windows;
 
@@ -502,11 +501,6 @@ static void a_sidebar(GtkToggleAction *a, CrowWindow *w)
     gtk_widget_set_visible(w->sidebar, prefs.sidebar);
 }
 
-static void a_family(GtkAction *a, CrowWindow *w)
-{
-    family_show(GTK_WINDOW(w->win), "crowfiler");
-}
-
 /* ---- archivos: abrir con, renombrar, papelera, carpeta nueva --------- */
 
 static void a_open_tab(GtkAction *a, CrowWindow *w) { CUR(w); tab_activate_selection(t, TRUE); }
@@ -775,18 +769,21 @@ crow_window_update_actions(CrowWindow *w)
 
 static void a_about(GtkAction *a, CrowWindow *w)
 {
-    const char *authors[] = { "Sculptor Astro Soft", NULL };
+    /* toda la información en el recuadro principal, igual en los cinco
+     * programas: sin botones de créditos ni de licencia */
+    char *info = g_strdup_printf("%s\n%s", _("Developed by Santiago Roland Alvarez (@asterismo)"),
+                                 _("License: GNU GPL version 3 or later"));
     gtk_show_about_dialog(GTK_WINDOW(w->win),
         "program-name", CROW_NAME,
         "version", CROW_VERSION,
         "logo-icon-name", "crowfiler",
         "comments", _("The crow remembers where it stashed every thing.\n"
                       "A lightweight file manager in GTK2."),
-        "website", CROW_URL,
-        "copyright", "© 2026 Sculptor Astro Soft",
-        "license", _("GNU General Public License, version 3 or later."),
-        "authors", authors,
+        "copyright", info,
+        "website", "https://github.com/asterismo",
+        "website-label", "github.com/asterismo",
         NULL);
+    g_free(info);
 }
 
 static const GtkActionEntry entries[] = {
@@ -829,7 +826,6 @@ static const GtkActionEntry entries[] = {
     { "NextTab",  NULL,                 N_("_Next Tab"),  "<control>Page_Down", NULL, G_CALLBACK(a_next_tab) },
     { "PrevTab",  NULL,                 N_("_Previous Tab"), "<control>Page_Up", NULL, G_CALLBACK(a_prev_tab) },
 
-    { "Family",   GTK_STOCK_HOME,       N_("The Sculptor Astro Soft _Family…"), "<control>F1", NULL, G_CALLBACK(a_family) },
     { "About",    GTK_STOCK_ABOUT,      N_("_About"),   NULL, NULL, G_CALLBACK(a_about) },
 };
 
@@ -883,7 +879,7 @@ static const char *ui_xml =
 "   <menuitem action='Home'/><separator/><menuitem action='Location'/>"
 "   <separator/><menuitem action='NextTab'/><menuitem action='PrevTab'/>"
 "  </menu>"
-"  <menu action='HelpMenu'><menuitem action='Family'/><menuitem action='About'/></menu>"
+"  <menu action='HelpMenu'><menuitem action='About'/></menu>"
 " </menubar>"
 " <toolbar name='Toolbar'>"
 "  <toolitem action='Back'/><toolitem action='Forward'/><toolitem action='Up'/>"

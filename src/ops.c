@@ -1,6 +1,6 @@
 /* ops.c - renombrar, mandar a la papelera y crear carpetas
  *
- * Copyright (C) 2026 Sculptor Astro Soft
+ * Copyright (C) 2026 Santiago Roland Alvarez (@asterismo)
  * Licencia: GNU GPL v3 o posterior. Ver COPYING.
  *
  * Copiar, mover y borrar del todo, en segundo plano y con progreso,

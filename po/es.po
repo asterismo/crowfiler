@@ -71,9 +71,6 @@ msgstr "Abrir _con"
 msgid "_Sort by"
 msgstr "_Ordenar por"
 
-msgid "Developed by Santiago Roland Alvarez (@asterismo)"
-msgstr "Desarrollado por Santiago Roland Alvarez (@asterismo)"
-
 msgid "License: GNU GPL version 3 or later"
 msgstr "Licencia: GNU GPL versión 3 o posterior"
 

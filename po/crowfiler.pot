@@ -82,10 +82,6 @@ msgstr ""
 msgid "_Sort by"
 msgstr ""
 
-#: src/window.c:849
-msgid "Developed by Santiago Roland Alvarez (@asterismo)"
-msgstr ""
-
 #: src/window.c:850
 msgid "License: GNU GPL version 3 or later"
 msgstr ""

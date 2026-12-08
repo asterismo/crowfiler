@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-08 10:34-0300\n"
+"POT-Creation-Date: 2026-12-08 11:31-0300\n"
 "PO-Revision-Date: 2026-12-08 10:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/main.c:23
+#: src/main.c:24
 #, c-format
 msgid ""
 "Usage: %s [FOLDER ...]\n"
@@ -29,80 +29,88 @@ msgstr ""
 "Abre cada pasta em sua própria aba (sua pasta pessoal se nenhuma for indicada).\n"
 "Um arquivo abre sua pasta com o arquivo selecionado.\n"
 
-#: src/window.c:85
+#: src/tbstyle.c:225 src/window.c:1120
+msgid "_Compact Toolbar"
+msgstr "Barra de ferramentas _compacta"
+
+#: src/tbstyle.c:229 src/window.c:1120
+msgid "Only small icons in the toolbar, without the names"
+msgstr "Só ícones pequenos na barra, sem os nomes"
+
+#: src/window.c:86
 msgid "Close tab"
 msgstr "Fechar aba"
 
-#: src/window.c:203
+#: src/window.c:204
 #, c-format
 msgid "Free: %s"
 msgstr "Livre: %s"
 
-#: src/window.c:242
+#: src/window.c:243
 #, c-format
 msgid "%d found"
 msgid_plural "%d found"
 msgstr[0] "%d encontrado"
 msgstr[1] "%d encontrados"
 
-#: src/window.c:247
+#: src/window.c:248
 #, c-format
 msgid "%d of %d item (filtered)"
 msgid_plural "%d of %d items (filtered)"
 msgstr[0] "%d de %d item (filtrado)"
 msgstr[1] "%d de %d itens (filtrados)"
 
-#: src/window.c:250
+#: src/window.c:251
 #, c-format
 msgid "%d item (%d hidden)"
 msgid_plural "%d items (%d hidden)"
 msgstr[0] "%d item (%d oculto)"
 msgstr[1] "%d itens (%d ocultos)"
 
-#: src/window.c:253
+#: src/window.c:254
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d item"
 msgstr[1] "%d itens"
 
-#: src/window.c:263
+#: src/window.c:264
 #, c-format
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "%d selecionado"
 msgstr[1] "%d selecionados"
 
-#: src/window.c:266
+#: src/window.c:267
 #, c-format
 msgid "%d selected (%s)"
 msgid_plural "%d selected (%s)"
 msgstr[0] "%d selecionado (%s)"
 msgstr[1] "%d selecionados (%s)"
 
-#: src/window.c:539
+#: src/window.c:540
 #, c-format
 msgid "“%s” is already in the bookmarks"
 msgstr "“%s” já está nos favoritos"
 
-#: src/window.c:542
+#: src/window.c:543
 #, c-format
 msgid "“%s” added to the bookmarks"
 msgstr "“%s” adicionado aos favoritos"
 
-#: src/window.c:931
+#: src/window.c:932
 msgid "Open Wit_h"
 msgstr "Abrir co_m"
 
-#: src/window.c:987 src/window.c:1060
+#: src/window.c:988 src/window.c:1066
 msgid "_Sort by"
 msgstr "_Ordenar por"
 
-#: src/window.c:1042
+#: src/window.c:1043
 msgid "License: GNU GPL version 3 or later"
 msgstr "Licença: GNU GPL versão 3 ou posterior"
 
-#: src/window.c:1047
+#: src/window.c:1051
 msgid ""
 "The crow remembers where it stashed every thing.\n"
 "A lightweight file manager in GTK2."
@@ -110,368 +118,372 @@ msgstr ""
 "O corvo lembra onde guardou cada coisa.\n"
 "Gerenciador de arquivos leve em GTK2."
 
-#: src/window.c:1057
+#: src/window.c:1063
 msgid "_File"
 msgstr "_Arquivo"
 
-#: src/window.c:1058
+#: src/window.c:1064
 msgid "_Edit"
 msgstr "_Editar"
 
-#: src/window.c:1059
+#: src/window.c:1065
 msgid "_View"
 msgstr "_Ver"
 
-#: src/window.c:1061
+#: src/window.c:1067
 msgid "S_pacing"
 msgstr "_Espaçamento"
 
-#: src/window.c:1062
+#: src/window.c:1068
 msgid "_Go"
 msgstr "_Ir"
 
-#: src/window.c:1063
+#: src/window.c:1069
 msgid "_Help"
 msgstr "Aj_uda"
 
-#: src/window.c:1065
+#: src/window.c:1071
 msgid "New _Tab"
 msgstr "Nova _aba"
 
-#: src/window.c:1065
+#: src/window.c:1071
 msgid "Open a new tab here"
 msgstr "Abrir uma nova aba aqui"
 
-#: src/window.c:1066
+#: src/window.c:1072
 msgid "New _Window"
 msgstr "Nova _janela"
 
-#: src/window.c:1067 src/places.c:827 src/util.c:254
+#: src/window.c:1073 src/places.c:827 src/util.c:254
 msgid "_Open"
 msgstr "_Abrir"
 
-#: src/window.c:1068 src/places.c:828
+#: src/window.c:1074 src/places.c:828
 msgid "Open in New _Tab"
 msgstr "Abrir em nova _aba"
 
-#: src/window.c:1069
+#: src/window.c:1075
 msgid "Open With _Other Application…"
 msgstr "Abrir com _outro aplicativo…"
 
-#: src/window.c:1070
+#: src/window.c:1076
 msgid "Open Containing _Folder"
 msgstr "Abrir a _pasta onde está"
 
-#: src/window.c:1070
+#: src/window.c:1076
 msgid "Go to the folder of the result, with it selected"
 msgstr "Ir para a pasta do resultado, com ele selecionado"
 
-#: src/window.c:1071
+#: src/window.c:1077
 msgid "_Compress…"
 msgstr "_Compactar…"
 
-#: src/window.c:1071
+#: src/window.c:1077
 msgid "Make an archive with the selected items"
 msgstr "Criar um arquivo compactado com os itens selecionados"
 
-#: src/window.c:1072
+#: src/window.c:1078
 msgid "E_xtract Here"
 msgstr "E_xtrair aqui"
 
-#: src/window.c:1073
+#: src/window.c:1079
 msgid "Extract _To…"
 msgstr "Extrair _para…"
 
-#: src/window.c:1074
+#: src/window.c:1080
 msgid "Open in the Archive Manager"
 msgstr "Abrir no gerenciador de arquivos compactados"
 
-#: src/window.c:1075
+#: src/window.c:1081
 msgid "Open a Te_rminal Here"
 msgstr "Abrir um te_rminal aqui"
 
-#: src/window.c:1076
+#: src/window.c:1082
 msgid "New _Folder…"
 msgstr "Nova _pasta…"
 
-#: src/window.c:1077 src/places.c:852
+#: src/window.c:1083 src/places.c:852
 msgid "P_roperties"
 msgstr "P_ropriedades"
 
-#: src/window.c:1078 src/places.c:832
+#: src/window.c:1084 src/places.c:832
 msgid "_Rename…"
 msgstr "_Renomear…"
 
-#: src/window.c:1079
+#: src/window.c:1085
 msgid "Move to the _Trash"
 msgstr "Mover para a _lixeira"
 
-#: src/window.c:1080
+#: src/window.c:1086
 msgid "_Delete Permanently…"
 msgstr "_Excluir permanentemente…"
 
-#: src/window.c:1081
+#: src/window.c:1087
 msgid "Cu_t"
 msgstr "Recor_tar"
 
-#: src/window.c:1082
+#: src/window.c:1088
 msgid "_Copy"
 msgstr "_Copiar"
 
-#: src/window.c:1083
+#: src/window.c:1089
 msgid "_Paste"
 msgstr "C_olar"
 
-#: src/window.c:1084
+#: src/window.c:1090
 msgid "_Close Tab"
 msgstr "_Fechar aba"
 
-#: src/window.c:1085
+#: src/window.c:1091
 msgid "Close Win_dow"
 msgstr "Fechar _janela"
 
-#: src/window.c:1086
+#: src/window.c:1092
 msgid "_Quit"
 msgstr "_Sair"
 
-#: src/window.c:1088
+#: src/window.c:1094
 msgid "Select _All"
 msgstr "Selecionar _tudo"
 
-#: src/window.c:1089
+#: src/window.c:1095
 msgid "_Filter…"
 msgstr "_Filtrar…"
 
-#: src/window.c:1089
+#: src/window.c:1095
 msgid "Show only the names that contain a text"
 msgstr "Mostrar só os nomes que contêm um texto"
 
-#: src/window.c:1090
+#: src/window.c:1096
 msgid "_Search Files…"
 msgstr "_Buscar arquivos…"
 
-#: src/window.c:1090
+#: src/window.c:1096
 msgid "Search by name, text, size or date, like find"
 msgstr "Buscar por nome, texto, tamanho ou data, como o find"
 
-#: src/window.c:1091
+#: src/window.c:1097
 msgid "_Keyboard Shortcuts"
 msgstr "_Atalhos de teclado"
 
-#: src/window.c:1093
+#: src/window.c:1099
 msgid "_Larger Icons"
 msgstr "Ícones _maiores"
 
-#: src/window.c:1093
+#: src/window.c:1099
 msgid "Larger icons"
 msgstr "Ícones maiores"
 
-#: src/window.c:1094
+#: src/window.c:1100
 msgid "S_maller Icons"
 msgstr "Ícones m_enores"
 
-#: src/window.c:1094
+#: src/window.c:1100
 msgid "Smaller icons"
 msgstr "Ícones menores"
 
-#: src/window.c:1095
+#: src/window.c:1101
 msgid "_Normal Size"
 msgstr "Tamanho _normal"
 
-#: src/window.c:1096
+#: src/window.c:1102
 msgid "_Reload"
 msgstr "_Recarregar"
 
-#: src/window.c:1096
+#: src/window.c:1102
 msgid "Reload this folder"
 msgstr "Recarregar esta pasta"
 
-#: src/window.c:1098
+#: src/window.c:1104
 msgid "_Back"
 msgstr "_Voltar"
 
-#: src/window.c:1098
+#: src/window.c:1104
 msgid "Go to the previous folder"
 msgstr "Ir para a pasta anterior"
 
-#: src/window.c:1099
+#: src/window.c:1105
 msgid "_Forward"
 msgstr "_Avançar"
 
-#: src/window.c:1099
+#: src/window.c:1105
 msgid "Go to the next folder"
 msgstr "Ir para a pasta seguinte"
 
-#: src/window.c:1100
+#: src/window.c:1106
 msgid "_Up"
 msgstr "A_cima"
 
-#: src/window.c:1100
+#: src/window.c:1106
 msgid "Go to the parent folder"
 msgstr "Ir para a pasta superior"
 
-#: src/window.c:1101
+#: src/window.c:1107
 msgid "_Home Folder"
 msgstr "Pasta _pessoal"
 
-#: src/window.c:1101
+#: src/window.c:1107
 msgid "Go to your home folder"
 msgstr "Ir para a sua pasta pessoal"
 
-#: src/window.c:1102
+#: src/window.c:1108
 msgid "_Location…"
 msgstr "_Local…"
 
-#: src/window.c:1103
+#: src/window.c:1109
 msgid "_Bookmark This Folder"
 msgstr "Adicionar esta pasta aos _favoritos"
 
-#: src/window.c:1104
+#: src/window.c:1110
 msgid "Go to the Side _Panel"
 msgstr "Ir para o _painel lateral"
 
-#: src/window.c:1105
+#: src/window.c:1111
 msgid "_Next Tab"
 msgstr "_Próxima aba"
 
-#: src/window.c:1106
+#: src/window.c:1112
 msgid "_Previous Tab"
 msgstr "Aba _anterior"
 
-#: src/window.c:1108
+#: src/window.c:1114
 msgid "_About"
 msgstr "_Sobre"
 
-#: src/window.c:1112
+#: src/window.c:1118
 msgid "_Thumbnails"
 msgstr "_Miniaturas"
 
-#: src/window.c:1112
+#: src/window.c:1118
 msgid "Show image and video thumbnails"
 msgstr "Mostrar miniaturas de imagens e vídeos"
 
-#: src/window.c:1113
+#: src/window.c:1119
 msgid "_Hidden Files"
 msgstr "Arquivos _ocultos"
 
-#: src/window.c:1113
+#: src/window.c:1119
 msgid "Show hidden files"
 msgstr "Mostrar arquivos ocultos"
 
-#: src/window.c:1114
+#: src/window.c:1121
 msgid "Side _Panel"
 msgstr "_Painel lateral"
 
-#: src/window.c:1115
+#: src/window.c:1122
 msgid "T_erminal"
 msgstr "T_erminal"
 
-#: src/window.c:1115
+#: src/window.c:1122
 msgid "A terminal below, in this folder"
 msgstr "Um terminal embaixo, nesta pasta"
 
-#: src/window.c:1116
+#: src/window.c:1123
 msgid "_Descending"
 msgstr "_Decrescente"
 
-#: src/window.c:1117
+#: src/window.c:1124
 msgid "_Folders First"
 msgstr "_Pastas primeiro"
 
-#: src/window.c:1121
+#: src/window.c:1128
 msgid "_Icons"
 msgstr "Í_cones"
 
-#: src/window.c:1121
+#: src/window.c:1128
 msgid "Icon view"
 msgstr "Visualização em ícones"
 
-#: src/window.c:1122
+#: src/window.c:1129
 msgid "_Details"
 msgstr "_Detalhes"
 
-#: src/window.c:1122
+#: src/window.c:1129
 msgid "Detailed list"
 msgstr "Lista detalhada"
 
-#: src/window.c:1123
+#: src/window.c:1130
 msgid "_Compact"
 msgstr "_Compacta"
 
-#: src/window.c:1123
+#: src/window.c:1130
 msgid "Compact list"
 msgstr "Lista compacta"
 
-#: src/window.c:1127
+#: src/window.c:1134
 msgid "_Tight"
 msgstr "_Justo"
 
-#: src/window.c:1127
+#: src/window.c:1134
 msgid "Less space between icons"
 msgstr "Menos espaço entre os ícones"
 
-#: src/window.c:1128
+#: src/window.c:1135
 msgid "_Normal"
 msgstr "_Normal"
 
-#: src/window.c:1128
+#: src/window.c:1135
 msgid "Spacing like PCManFM"
 msgstr "Espaçamento como o PCManFM"
 
-#: src/window.c:1129
+#: src/window.c:1136
 msgid "_Loose"
 msgstr "_Amplo"
 
-#: src/window.c:1129
+#: src/window.c:1136
 msgid "More space between icons"
 msgstr "Mais espaço entre os ícones"
 
-#: src/window.c:1133
+#: src/window.c:1140
 msgid "_Name"
 msgstr "_Nome"
 
-#: src/window.c:1134
+#: src/window.c:1141
 msgid "_Size"
 msgstr "_Tamanho"
 
-#: src/window.c:1135
+#: src/window.c:1142
 msgid "_Type"
 msgstr "_Tipo"
 
-#: src/window.c:1136
+#: src/window.c:1143
 msgid "_Modified"
 msgstr "_Modificado"
 
-#: src/window.c:1365
+#: src/window.c:1373
 msgid "_Filter:"
 msgstr "_Filtro:"
 
-#: src/window.c:1368
+#: src/window.c:1376
 msgid "Shows only the names that contain this text. Esc removes the filter."
 msgstr "Mostra só os nomes que contêm este texto. Esc remove o filtro."
 
-#: src/window.c:1375
+#: src/window.c:1383
 msgid "Remove the filter (Esc)"
 msgstr "Remover o filtro (Esc)"
 
-#: src/window.c:1556
+#: src/window.c:1564
 msgid "Tab"
 msgstr "Aba"
 
-#: src/window.c:1568
+#: src/window.c:1566
+msgid "Personal"
+msgstr "Pessoal"
+
+#: src/window.c:1578
 msgid "Hidden"
 msgstr "Ocultos"
 
-#: src/window.c:1571
+#: src/window.c:1581
 #, c-format
 msgid "Open with %s"
 msgstr "Abrir com %s"
 
-#: src/window.c:1593
+#: src/window.c:1601
 msgid "Type a folder and press Enter (~ is your home folder)"
 msgstr "Digite uma pasta e pressione Enter (~ é a sua pasta pessoal)"
 
-#: src/window.c:1650
+#: src/window.c:1660
 msgid "Icon size"
 msgstr "Tamanho dos ícones"
 
@@ -1669,6 +1681,19 @@ msgstr "F5"
 #: src/shortcuts.c:153
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
+
+#~ msgid "_Search in Subfolders…"
+#~ msgstr "_Buscar nas subpastas…"
+
+#~ msgid "Searching…"
+#~ msgstr "Buscando…"
+
+#, c-format
+#~ msgid "Search in %s"
+#~ msgstr "Buscar em %s"
+
+#~ msgid "Stop the search / close"
+#~ msgstr "Parar a busca / fechar"
 
 #~ msgid "_Stop"
 #~ msgstr "_Parar"

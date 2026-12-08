@@ -9,6 +9,7 @@
  */
 #include <locale.h>
 #include "crowfiler.h"
+#include "tbstyle.h"
 
 #ifndef DATADIR
 #define DATADIR "/usr/local/share"
@@ -53,6 +54,7 @@ main(int argc, char **argv)
     }
 
     gtk_init(&argc, &argv);
+    tbstyle_init("crowfiler");   /* barra normal o compacta */
     g_set_application_name(CROW_NAME);
     g_set_prgname("crowfiler");
 

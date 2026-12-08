@@ -63,6 +63,8 @@ prefs_load(void)
     prefs.win_w         = 820;
     prefs.win_h         = 560;
     prefs.maximized     = FALSE;
+    prefs.thumbnails    = TRUE;
+    prefs.thumb_max_mb  = 40;
     prefs.col_width[SORT_NAME]  = 280;
     prefs.col_width[SORT_SIZE]  = 80;
     prefs.col_width[SORT_TYPE]  = 150;
@@ -81,6 +83,8 @@ prefs_load(void)
         prefs.win_w         = CLAMP(get_int(kf, "width", 820), 300, 8000);
         prefs.win_h         = CLAMP(get_int(kf, "height", 560), 200, 8000);
         prefs.maximized     = get_int(kf, "maximized", 0) != 0;
+        prefs.thumbnails    = get_int(kf, "thumbnails", 1) != 0;
+        prefs.thumb_max_mb  = CLAMP(get_int(kf, "thumbnail_max_mb", 40), 1, 4096);
         for (i = 0; i < N_SORTS; i++) {
             char *k = g_strdup_printf("column_%s", sort_names[i]);
             prefs.col_width[i] = CLAMP(get_int(kf, k, prefs.col_width[i]), 30, 2000);
@@ -112,6 +116,8 @@ prefs_save(void)
     g_key_file_set_integer(kf, GROUP, "width", prefs.win_w);
     g_key_file_set_integer(kf, GROUP, "height", prefs.win_h);
     g_key_file_set_integer(kf, GROUP, "maximized", prefs.maximized);
+    g_key_file_set_integer(kf, GROUP, "thumbnails", prefs.thumbnails);
+    g_key_file_set_integer(kf, GROUP, "thumbnail_max_mb", prefs.thumb_max_mb);
     for (i = 0; i < N_SORTS; i++) {
         char *k = g_strdup_printf("column_%s", sort_names[i]);
         g_key_file_set_integer(kf, GROUP, k, prefs.col_width[i]);

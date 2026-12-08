@@ -62,6 +62,7 @@ main(int argc, char **argv)
     gtk_window_set_default_icon_name("crowfiler");
 
     prefs_load();
+    thumbs_init();
     w = crow_window_new();
 
     for (i = 1; i < argc; i++) {

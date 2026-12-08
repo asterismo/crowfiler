@@ -33,10 +33,10 @@ igual.
 
 ## Estado
 
-**Versión 0.1.0: etapa 1 de 6.** Ya se puede navegar y abrir archivos.
-Todavía no copia, mueve ni borra (ver *Plan*).
+**Versión 0.2.0: etapa 2 de 6.** Ya se puede navegar, abrir archivos y
+ver miniaturas. Todavía no copia, mueve ni borra (ver *Plan*).
 
-## Qué hace (versión 0.1.0)
+## Qué hace (versión 0.2.0)
 
 - **Pestañas**, cada una con su propia carpeta y su propio historial
   (atrás/adelante).
@@ -55,6 +55,26 @@ Todavía no copia, mueve ni borra (ver *Plan*).
     orden. El ancho de las columnas se recuerda.
   - **Compacta** (*Ctrl+3*): íconos chicos con el nombre al lado, en
     columnas.
+- **Miniaturas** de fotos, imágenes y videos en la vista de íconos
+  (*Ver → Miniaturas*, *Ctrl+M*), del tamaño de los íconos: se agrandan y
+  achican con ellos, de 24 a 256 px.
+  - Se hacen en un hilo aparte y **solo para lo que se ve** (y unos pocos
+    de más, para cuando bajás): una carpeta con 1500 fotos abre enseguida y
+    se generan solo las de la pantalla.
+  - Se guardan en el **caché de freedesktop** (`~/.cache/thumbnails`, 128 y
+    256 px), el mismo de Thunar, PCManFM, GIMP o LynxView, así que lo que
+    ya miniaturizó otro programa sale al instante. Si un archivo cambia, su
+    miniatura se rehace.
+  - Las imágenes se leen ya achicadas y respetando la orientación de las
+    fotos de celular. Para videos, PDF y otros tipos se usan los generadores
+    instalados en `/usr/share/thumbnailers` (por ejemplo `ffmpegthumbnailer`
+    para videos).
+  - Las fotos llevan un marco fino y una sombra suave; los íconos y las
+    imágenes con transparencia, no.
+  - Archivos de más de 40 MB no se miniaturizan (se cambia con
+    `thumbnail_max_mb` en la configuración).
+  - En memoria se guardan como mucho 48 MB de miniaturas: con 1500 fotos
+    abiertas el programa ocupa unos 40 MB.
 - **Orden natural**: `foto2` va antes que `foto10`, sin distinguir
   mayúsculas, y las carpetas van primero (se puede desactivar).
 - **Archivos ocultos** con *Ctrl+H*. La barra de estado dice cuántos hay.
@@ -87,8 +107,12 @@ Todavía no copia, mueve ni borra (ver *Plan*).
 - **Barra de estado**: cantidad de elementos y de ocultos, cuántos
   seleccionados y cuánto pesan, y el espacio libre del disco.
 - **Archivos de más de 2 GB** también en 32 bits (`-D_FILE_OFFSET_BITS=64`).
-- Recuerda la vista, el tamaño de los íconos, el orden, los ocultos, el
+- Recuerda la vista, el tamaño de los íconos, las miniaturas, el orden, los ocultos, el
   panel y el tamaño de la ventana en `~/.config/crowfiler/crowfiler.conf`.
+- *Ayuda → La familia Sculptor Astro Soft* (*Ctrl+F1*): los otros programas
+  de la familia, para abrirlos o ir a su página.
+
+<p align="center"><img src="data/screenshots/miniaturas.png" alt="Miniaturas a 128 px" width="640"></p>
 
 | Detallada | Compacta | Pestañas |
 |---|---|---|
@@ -104,6 +128,7 @@ Todavía no copia, mueve ni borra (ver *Plan*).
 | `gvfs` | l | papelera y, en la etapa 5, dispositivos USB (opcional) |
 | `shared-mime-info` | l | reconocer los tipos de archivo |
 | `xdg-utils` | x | respaldo para abrir archivos (`xdg-open`) |
+| `ffmpegthumbnailer` | SlackBuilds.org | miniaturas de videos (opcional) |
 | `gcc`, `make`, `pkg-config` | d | compilar |
 | `gettext-tools` | d | traducciones (opcional) |
 
@@ -115,6 +140,7 @@ GLib 2.70). CrowFiler no usa nada de GLib más nuevo que la 2.70:
 
 ```sh
 sudo apt install build-essential pkg-config gettext libgtk2.0-dev gvfs
+sudo apt install ffmpegthumbnailer        # opcional: miniaturas de videos
 ```
 
 ## Instalar
@@ -151,7 +177,7 @@ Eso usa `slackbuild/build-all.sh`, que arma el `.tgz` de CrowFiler con
 `slackbuild/crowfiler.SlackBuild` y lo instala con `upgradepkg`. Los
 paquetes quedan en `/tmp`. El SlackBuild detecta solo si la máquina es
 i586/i686 (32 bits) o x86_64, y también sirve suelto, al estilo
-SlackBuilds.org, con `crowfiler-0.1.0.tar.gz` en `slackbuild/`.
+SlackBuilds.org, con `crowfiler-0.2.0.tar.gz` en `slackbuild/`.
 
 ## Desinstalar
 
@@ -206,9 +232,9 @@ crowfiler ~/notas.txt       # su carpeta, con el archivo marcado
 
 1. ~~Ventana, pestañas, vistas (íconos, detallada y compacta), orden,
    archivos ocultos, abrir con doble clic~~ ✔
-2. Miniaturas en un hilo aparte, solo para lo visible, con el caché
+2. ~~Miniaturas en un hilo aparte, solo para lo visible, con el caché
    freedesktop (`~/.cache/thumbnails`) y los generadores de
-   `/usr/share/thumbnailers`; tamaño ajustable
+   `/usr/share/thumbnailers`; tamaño ajustable~~ ✔
 3. Menú del clic derecho: abrir, *Abrir con* (el diálogo de PelicanMail),
    copiar/cortar/pegar, renombrar, papelera, propiedades
 4. Copiar, mover y borrar en segundo plano con barra de progreso; arrastrar
@@ -230,8 +256,10 @@ src/window.c    ventana: menú, barra, ubicación, pestañas, barra de estado
 src/tab.c       una pestaña: listado asíncrono, monitor, las tres vistas,
                 historial, selección, abrir
 src/places.c    panel lateral: lugares y marcadores
+src/thumbs.c    miniaturas: hilo trabajador, caché freedesktop, generadores
 src/util.c      íconos (con caché), formatos, rutas, abrir con la app asociada
 src/prefs.c     preferencias (~/.config/crowfiler/crowfiler.conf)
+src/family.c    Ayuda → La familia Sculptor Astro Soft (igual en los cinco)
 ```
 
 ## Ícono

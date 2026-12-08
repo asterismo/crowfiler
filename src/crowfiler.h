@@ -22,7 +22,7 @@
 #define N_(s) (s)
 
 #define CROW_NAME    "CrowFiler"
-#define CROW_VERSION "0.1.0"
+#define CROW_VERSION "0.2.0"
 #define CROW_URL     "https://github.com/asterismo/crowfiler"
 
 /* Colores de la familia (PelicanMail, RhinoChat, LynxView) */
@@ -59,7 +59,24 @@ enum {
     COL_MTIME,       /* gint64, segundos */
     COL_MTIME_STR,
     COL_GICON,       /* GIcon, para volver a dibujar al cambiar el tamaño */
+    COL_THUMB,       /* THUMB_NONE, _PENDING, _OK o _FAILED */
     N_COLS
+};
+
+enum { THUMB_NONE, THUMB_PENDING, THUMB_OK, THUMB_FAILED };
+
+/* miniatura en camino (thumbs.c) */
+typedef struct _ThumbJob ThumbJob;
+struct _ThumbJob {
+    GCancellable *cancel;     /* el del listado de la pestaña */
+    char         *name;       /* nombre en disco, para encontrar la fila */
+    char         *path, *uri, *mime;
+    gint64        mtime;
+    goffset       size;
+    gboolean      large;      /* 256 px en vez de 128 */
+    GdkPixbuf    *result;     /* NULL si no se pudo */
+    gboolean      failed;
+    void        (*done)(ThumbJob *);
 };
 
 typedef struct _CrowWindow CrowWindow;
@@ -86,10 +103,12 @@ struct _CrowTab {
     GtkWidget *page;                /* GtkVBox con la barra de error y el scroll */
     GtkWidget *errbar, *errlabel;
     GtkWidget *scroll;
+    GtkAdjustment *vadj;            /* del scroll, para pedir miniaturas al bajar */
     GtkWidget *iconview;            /* vista de íconos y compacta */
     GtkWidget *treeview;            /* vista detallada */
     GtkTreeViewColumn *cols[N_SORTS];
     GtkWidget *label, *label_box, *spinner;
+    guint      thumb_idle;          /* pedir las miniaturas de lo visible */
     ViewMode   mode;                /* vista armada en este momento */
 };
 
@@ -117,6 +136,8 @@ typedef struct {
     int      win_w, win_h;
     gboolean maximized;
     int      col_width[N_SORTS];    /* anchos de la vista detallada */
+    gboolean thumbnails;            /* miniaturas en la vista de íconos */
+    int      thumb_max_mb;          /* no hacer miniaturas de archivos más grandes */
 } Prefs;
 
 extern Prefs prefs;
@@ -152,6 +173,17 @@ void     tab_select_all(CrowTab *t);
 void     tab_focus(CrowTab *t);
 void     tab_activate_selection(CrowTab *t, gboolean new_tab);
 char    *tab_title(CrowTab *t);
+
+/* ---- miniaturas (thumbs.c) ------------------------------------------ */
+void       thumbs_init(void);
+gboolean   thumbs_can(const char *mime, goffset size);
+void       thumbs_request(GCancellable *cancel, GFile *file, const char *name, const char *mime,
+                          gint64 mtime, goffset size, gboolean large, void (*done)(ThumbJob *));
+void       thumbs_forget(GCancellable *cancel);
+GdkPixbuf *thumbs_lookup(const char *uri, gint64 mtime, gboolean large);
+GdkPixbuf *thumbs_decorate(GdkPixbuf *src, int size);
+void       tab_request_thumbs(CrowTab *t);
+void       tab_apply_thumbnails(CrowTab *t);
 
 /* ---- lugares (places.c) --------------------------------------------- */
 GtkWidget *places_new(CrowWindow *w);

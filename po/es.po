@@ -169,6 +169,12 @@ msgstr "La _familia Sculptor Astro Soft…"
 msgid "_About"
 msgstr "_Acerca de"
 
+msgid "_Thumbnails"
+msgstr "_Miniaturas"
+
+msgid "Show image and video thumbnails"
+msgstr "Mostrar miniaturas de imágenes y videos"
+
 msgid "_Hidden Files"
 msgstr "Archivos _ocultos"
 

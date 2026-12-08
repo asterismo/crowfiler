@@ -64,6 +64,34 @@ icon_for_info(GFileInfo *info, gboolean is_dir)
     return g_themed_icon_new("text-x-generic");
 }
 
+/* ---- miniaturas ---------------------------------------------------- */
+
+static gboolean
+use_thumbs(CrowTab *t)
+{
+    return t->mode == VIEW_ICONS && prefs.thumbnails;
+}
+
+/* La miniatura ya dibujada al tamaño actual, si está en memoria. */
+static GdkPixbuf *
+cached_thumb(CrowTab *t, const char *name, gint64 mtime)
+{
+    GFile     *f = g_file_get_child(t->dir, name);
+    char      *uri = g_file_get_uri(f);
+    gboolean   large = prefs.icon_size > 128;
+    GdkPixbuf *p = thumbs_lookup(uri, mtime, large), *res = NULL;
+
+    if (!p && !large)   /* la grande también sirve, achicada */
+        p = thumbs_lookup(uri, mtime, TRUE);
+    if (p) {
+        res = thumbs_decorate(p, prefs.icon_size);
+        g_object_unref(p);
+    }
+    g_free(uri);
+    g_object_unref(f);
+    return res;
+}
+
 static void
 set_row(CrowTab *t, GtkTreeIter *it, GFileInfo *info)
 {
@@ -77,13 +105,21 @@ set_row(CrowTab *t, GtkTreeIter *it, GFileInfo *info)
     goffset     size = g_file_info_get_size(info);
     gint64      mtime = (gint64)g_file_info_get_attribute_uint64(info, G_FILE_ATTRIBUTE_TIME_MODIFIED);
     GIcon      *gicon = icon_for_info(info, is_dir);
-    GdkPixbuf  *pix = icon_for_gicon(gicon, current_icon_size(t), is_dir);
+    GdkPixbuf  *pix = NULL;
+    int         tstate = THUMB_NONE;
     char       *size_str = is_dir ? g_strdup("") : format_size(size);
     char       *time_str = format_time(mtime);
     char       *lower, *folded;
 
     if (!disp)
         disp = name;
+    if (!is_dir && use_thumbs(t) && thumbs_can(type, size)) {
+        pix = cached_thumb(t, name, mtime);
+        if (pix)
+            tstate = THUMB_OK;
+    }
+    if (!pix)
+        pix = icon_for_gicon(gicon, current_icon_size(t), is_dir);
     /* orden natural ("foto2" antes que "foto10") y sin distinguir
      * mayúsculas: "a" y "B" van juntos */
     lower = g_utf8_casefold(disp, -1);
@@ -104,6 +140,7 @@ set_row(CrowTab *t, GtkTreeIter *it, GFileInfo *info)
                        COL_MTIME, mtime,
                        COL_MTIME_STR, time_str,
                        COL_GICON, gicon,
+                       COL_THUMB, tstate,
                        -1);
     g_object_unref(pix);
     g_object_unref(gicon);
@@ -253,9 +290,23 @@ redraw_icon(GtkTreeModel *m, GtkTreePath *p, GtkTreeIter *it, gpointer data)
     gboolean   is_dir;
     GdkPixbuf *pix;
 
-    gtk_tree_model_get(m, it, COL_GICON, &gicon, COL_IS_DIR, &is_dir, -1);
-    pix = icon_for_gicon(gicon, current_icon_size(t), is_dir);
-    gtk_list_store_set(t->store, it, COL_ICON, pix, -1);
+    char      *name, *type;
+    gint64     size, mtime;
+    int        tstate = THUMB_NONE;
+
+    gtk_tree_model_get(m, it, COL_GICON, &gicon, COL_IS_DIR, &is_dir, COL_FILENAME, &name,
+                       COL_TYPE, &type, COL_SIZE, &size, COL_MTIME, &mtime, -1);
+    pix = NULL;
+    if (!is_dir && use_thumbs(t) && thumbs_can(type, size)) {
+        pix = cached_thumb(t, name, mtime);
+        if (pix)
+            tstate = THUMB_OK;
+    }
+    if (!pix)
+        pix = icon_for_gicon(gicon, current_icon_size(t), is_dir);
+    gtk_list_store_set(t->store, it, COL_ICON, pix, COL_THUMB, tstate, -1);
+    g_free(name);
+    g_free(type);
     g_object_unref(pix);
     if (gicon)
         g_object_unref(gicon);
@@ -267,7 +318,7 @@ setup_iconview_geometry(CrowTab *t)
 {
     GtkIconView *iv = GTK_ICON_VIEW(t->iconview);
     GList       *cells = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(iv));
-    GtkCellRenderer *text = g_list_nth_data(cells, 1);
+    GtkCellRenderer *text = t->mode == VIEW_COMPACT ? g_list_nth_data(cells, 1) : NULL;
     int          w;
 
     if (t->mode == VIEW_COMPACT) {
@@ -282,16 +333,12 @@ setup_iconview_geometry(CrowTab *t)
                          "width", w - COMPACT_ICON_SIZE - 12, "xalign", 0.0, NULL);
     } else {
         /* las etiquetas crecen con el ícono, pero no tanto */
-        w = CLAMP(prefs.icon_size + 48, 96, prefs.icon_size + 64);
+        w = MAX(96, prefs.icon_size + (prefs.icon_size >= 128 ? 16 : 40));
         gtk_icon_view_set_item_width(iv, w);
         gtk_icon_view_set_row_spacing(iv, 6);
         gtk_icon_view_set_column_spacing(iv, 6);
         gtk_icon_view_set_margin(iv, 8);
         gtk_icon_view_set_spacing(iv, 2);
-        if (text)
-            g_object_set(text, "wrap-width", w - 8, "wrap-mode", PANGO_WRAP_WORD_CHAR,
-                         "ellipsize", PANGO_ELLIPSIZE_NONE, "width", -1,
-                         "xalign", 0.5, "alignment", PANGO_ALIGN_CENTER, NULL);
     }
     g_list_free(cells);
 }
@@ -302,6 +349,124 @@ tab_apply_icon_size(CrowTab *t)
     gtk_tree_model_foreach(GTK_TREE_MODEL(t->store), redraw_icon, t);
     if (t->iconview)
         setup_iconview_geometry(t);
+    tab_request_thumbs(t);
+}
+
+void
+tab_apply_thumbnails(CrowTab *t)
+{
+    if (t->cancel)
+        thumbs_forget(t->cancel);
+    tab_apply_icon_size(t);
+}
+
+static CrowTab *tab_from_cancel(GCancellable *c);
+
+static void
+on_thumb_done(ThumbJob *j)
+{
+    CrowTab     *t = tab_from_cancel(j->cancel);
+    GtkTreeIter *it;
+    gint64       mtime;
+    int          state;
+
+    if (!t || !(it = g_hash_table_lookup(t->rows, j->name)))
+        return;
+    gtk_tree_model_get(GTK_TREE_MODEL(t->store), it, COL_MTIME, &mtime, COL_THUMB, &state, -1);
+    if (mtime != j->mtime || state != THUMB_PENDING)
+        return;   /* el archivo cambió o la vista se rehízo: llegará otro pedido */
+    if (j->result && use_thumbs(t)) {
+        GdkPixbuf *p = thumbs_decorate(j->result, prefs.icon_size);
+        gtk_list_store_set(t->store, it, COL_ICON, p, COL_THUMB, THUMB_OK, -1);
+        g_object_unref(p);
+    } else {
+        gtk_list_store_set(t->store, it, COL_THUMB,
+                           j->failed ? THUMB_FAILED : THUMB_NONE, -1);
+    }
+}
+
+/* Pide las miniaturas de lo que se ve (y un poco más abajo). */
+static gboolean
+request_thumbs_idle(gpointer data)
+{
+    CrowTab     *t = data;
+    GtkTreePath *start, *end;
+    GtkTreeIter  fit;
+    GArray      *rows;
+    guint        i;
+    int          extra = 12;   /* algunos de más, para cuando se baja */
+
+    t->thumb_idle = 0;
+    if (!use_thumbs(t) || !t->iconview || !t->cancel ||
+        !gtk_icon_view_get_visible_range(GTK_ICON_VIEW(t->iconview), &start, &end))
+        return FALSE;
+
+    rows = g_array_new(FALSE, FALSE, sizeof(GtkTreeIter));
+    if (gtk_tree_model_get_iter(t->filter, &fit, start)) {
+        gboolean more = TRUE;
+        while (more) {
+            GtkTreePath *p = gtk_tree_model_get_path(t->filter, &fit);
+            GtkTreeIter  cit;
+            gboolean     past = gtk_tree_path_compare(p, end) > 0;
+            gtk_tree_path_free(p);
+            if (past && extra-- <= 0)
+                break;
+            gtk_tree_model_filter_convert_iter_to_child_iter(GTK_TREE_MODEL_FILTER(t->filter),
+                                                             &cit, &fit);
+            g_array_append_val(rows, cit);
+            more = gtk_tree_model_iter_next(t->filter, &fit);
+        }
+    }
+    gtk_tree_path_free(start);
+    gtk_tree_path_free(end);
+
+    for (i = 0; i < rows->len; i++) {
+        GtkTreeIter *it = &g_array_index(rows, GtkTreeIter, i);
+        char        *name, *type;
+        gint64       size, mtime;
+        gboolean     is_dir;
+        int          state;
+
+        gtk_tree_model_get(GTK_TREE_MODEL(t->store), it, COL_FILENAME, &name, COL_TYPE, &type,
+                           COL_SIZE, &size, COL_MTIME, &mtime, COL_IS_DIR, &is_dir,
+                           COL_THUMB, &state, -1);
+        if (state == THUMB_NONE && !is_dir && thumbs_can(type, size)) {
+            GdkPixbuf *p = cached_thumb(t, name, mtime);
+            if (p) {
+                gtk_list_store_set(t->store, it, COL_ICON, p, COL_THUMB, THUMB_OK, -1);
+                g_object_unref(p);
+            } else {
+                GFile *f = g_file_get_child(t->dir, name);
+                gtk_list_store_set(t->store, it, COL_THUMB, THUMB_PENDING, -1);
+                thumbs_request(t->cancel, f, name, type, mtime, size,
+                               prefs.icon_size > 128, on_thumb_done);
+                g_object_unref(f);
+            }
+        }
+        g_free(name);
+        g_free(type);
+    }
+    g_array_free(rows, TRUE);
+    return FALSE;
+}
+
+void
+tab_request_thumbs(CrowTab *t)
+{
+    if (!t->thumb_idle && use_thumbs(t))
+        t->thumb_idle = g_timeout_add_full(G_PRIORITY_LOW, 80, request_thumbs_idle, t, NULL);
+}
+
+static void
+on_scrolled(GtkAdjustment *adj, CrowTab *t)
+{
+    tab_request_thumbs(t);
+}
+
+static void
+on_iconview_size(GtkWidget *w, GtkAllocation *a, CrowTab *t)
+{
+    tab_request_thumbs(t);
 }
 
 /* ---- listado asíncrono ---------------------------------------------- */
@@ -350,6 +515,7 @@ static void
 finish_loading(CrowTab *t)
 {
     set_loading(t, FALSE);
+    tab_request_thumbs(t);
     if (t->select_after) {
         select_name(t, t->select_after);
         g_free(t->select_after);
@@ -385,6 +551,7 @@ next_files_ready(GObject *src, GAsyncResult *res, gpointer data)
     }
     if (list && !err) {
         crow_window_update_status(t->win);
+        tab_request_thumbs(t);
         g_file_enumerator_next_files_async(en, BATCH, G_PRIORITY_DEFAULT, c,
                                            next_files_ready, c);
         return;
@@ -448,6 +615,7 @@ query_ready(GObject *src, GAsyncResult *res, gpointer data)
             g_free(name);
         }
         crow_window_update_status(t->win);
+        tab_request_thumbs(t);
     }
     if (info)
         g_object_unref(info);
@@ -484,6 +652,7 @@ static void
 stop_listing(CrowTab *t)
 {
     if (t->cancel) {
+        thumbs_forget(t->cancel);
         g_cancellable_cancel(t->cancel);
         g_object_unref(t->cancel);
         t->cancel = NULL;
@@ -898,24 +1067,31 @@ make_treeview(CrowTab *t)
 static GtkWidget *
 make_iconview(CrowTab *t, gboolean compact)
 {
-    GtkWidget       *iv = gtk_icon_view_new_with_model(t->filter);
-    GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
-    GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+    GtkWidget *iv = gtk_icon_view_new_with_model(t->filter);
 
     gtk_icon_view_set_selection_mode(GTK_ICON_VIEW(iv), GTK_SELECTION_MULTIPLE);
-    gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv),
-        compact ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL);
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), pr, FALSE);
-    gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), pr, "pixbuf", COL_ICON);
-    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), tr, TRUE);
-    gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), tr, "text", COL_NAME);
-    if (!compact)
-        g_object_set(pr, "yalign", 1.0, NULL);
+    if (compact) {
+        /* compacta: ícono chico y el nombre al lado, cortado con "…" */
+        GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
+        GtkCellRenderer *tr = gtk_cell_renderer_text_new();
+        gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv), GTK_ORIENTATION_HORIZONTAL);
+        gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), pr, FALSE);
+        gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), pr, "pixbuf", COL_ICON);
+        gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), tr, TRUE);
+        gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), tr, "text", COL_NAME);
+    } else {
+        /* íconos: las columnas propias de GtkIconView, que centran el
+         * nombre debajo del ícono o la miniatura */
+        gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv), GTK_ORIENTATION_VERTICAL);
+        gtk_icon_view_set_pixbuf_column(GTK_ICON_VIEW(iv), COL_ICON);
+        gtk_icon_view_set_text_column(GTK_ICON_VIEW(iv), COL_NAME);
+    }
     gtk_icon_view_set_tooltip_column(GTK_ICON_VIEW(iv), -1);
 
     g_signal_connect(iv, "item-activated", G_CALLBACK(on_item_activated), t);
     g_signal_connect(iv, "selection-changed", G_CALLBACK(on_selection_changed), t);
     g_signal_connect(iv, "button-press-event", G_CALLBACK(on_button_press), t);
+    g_signal_connect_after(iv, "size-allocate", G_CALLBACK(on_iconview_size), t);
     return iv;
 }
 
@@ -935,6 +1111,11 @@ tab_set_view(CrowTab *t, ViewMode mode)
         t->iconview = t->treeview = NULL;
     }
     t->mode = mode;
+    /* en las vistas de íconos los elementos se reacomodan al ancho:
+     * sin barra horizontal */
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(t->scroll),
+                                   mode == VIEW_DETAILS ? GTK_POLICY_AUTOMATIC : GTK_POLICY_NEVER,
+                                   GTK_POLICY_AUTOMATIC);
     if (mode == VIEW_DETAILS) {
         t->treeview = make_treeview(t);
         gtk_container_add(GTK_CONTAINER(t->scroll), t->treeview);
@@ -971,7 +1152,7 @@ tab_new(CrowWindow *w, GFile *dir)
                                   G_TYPE_BOOLEAN, G_TYPE_BOOLEAN,
                                   G_TYPE_INT64, G_TYPE_STRING,
                                   G_TYPE_STRING, G_TYPE_STRING,
-                                  G_TYPE_INT64, G_TYPE_STRING, G_TYPE_ICON);
+                                  G_TYPE_INT64, G_TYPE_STRING, G_TYPE_ICON, G_TYPE_INT);
     for (i = 0; i < N_SORTS; i++)
         gtk_tree_sortable_set_sort_func(GTK_TREE_SORTABLE(t->store), i, cmp_rows,
                                         GINT_TO_POINTER(i), NULL);
@@ -998,6 +1179,8 @@ tab_new(CrowWindow *w, GFile *dir)
                                    GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(t->scroll), GTK_SHADOW_IN);
     gtk_box_pack_start(GTK_BOX(t->page), t->scroll, TRUE, TRUE, 0);
+    t->vadj = g_object_ref(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(t->scroll)));
+    g_signal_connect(t->vadj, "value-changed", G_CALLBACK(on_scrolled), t);
     gtk_widget_show_all(t->page);
 
     /* etiqueta de la pestaña: ruedita mientras lista + nombre + botón ✕ */
@@ -1020,6 +1203,10 @@ tab_new(CrowWindow *w, GFile *dir)
 void
 tab_free(CrowTab *t)
 {
+    if (t->thumb_idle)
+        g_source_remove(t->thumb_idle);
+    g_signal_handlers_disconnect_by_data(t->vadj, t);
+    g_object_unref(t->vadj);
     stop_listing(t);
     g_list_free_full(t->back, g_object_unref);
     g_list_free_full(t->forward, g_object_unref);

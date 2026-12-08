@@ -1,0 +1,864 @@
+/* window.c - ventana principal: menú, barra de herramientas, pestañas,
+ * panel lateral y barra de estado
+ *
+ * Copyright (C) 2026 Sculptor Astro Soft
+ * Licencia: GNU GPL v3 o posterior. Ver COPYING.
+ */
+#include <string.h>
+#include "crowfiler.h"
+#include "family.h"
+
+static int n_windows;
+
+static const int zoom_steps[] = { 24, 32, 48, 64, 96, 128, 192, 256 };
+
+/* ---- pestañas ------------------------------------------------------- */
+
+static CrowTab *
+tab_of_page(GtkWidget *page)
+{
+    return page ? g_object_get_data(G_OBJECT(page), "crow-tab") : NULL;
+}
+
+CrowTab *
+crow_window_current_tab(CrowWindow *w)
+{
+    int n = gtk_notebook_get_current_page(GTK_NOTEBOOK(w->notebook));
+    return n < 0 ? NULL : tab_of_page(gtk_notebook_get_nth_page(GTK_NOTEBOOK(w->notebook), n));
+}
+
+void
+crow_window_for_each_tab(CrowWindow *w, void (*fn)(CrowTab *))
+{
+    int i, n = gtk_notebook_get_n_pages(GTK_NOTEBOOK(w->notebook));
+    for (i = 0; i < n; i++)
+        fn(tab_of_page(gtk_notebook_get_nth_page(GTK_NOTEBOOK(w->notebook), i)));
+}
+
+static void
+update_tabs_visible(CrowWindow *w)
+{
+    /* con una sola pestaña no hace falta la fila de pestañas */
+    gtk_notebook_set_show_tabs(GTK_NOTEBOOK(w->notebook),
+                               gtk_notebook_get_n_pages(GTK_NOTEBOOK(w->notebook)) > 1);
+}
+
+static void
+on_tab_close_clicked(GtkButton *b, CrowTab *t)
+{
+    crow_window_close_tab(t->win, t);
+}
+
+/* clic del medio sobre la pestaña: la cierra */
+static gboolean
+on_tab_label_press(GtkWidget *ebox, GdkEventButton *ev, CrowTab *t)
+{
+    if (ev->type == GDK_BUTTON_PRESS && ev->button == 2) {
+        crow_window_close_tab(t->win, t);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static GtkWidget *
+make_tab_label(CrowTab *t)
+{
+    GtkWidget *ebox = gtk_event_box_new();
+    GtkWidget *close = gtk_button_new();
+    GtkWidget *img = gtk_image_new_from_stock(GTK_STOCK_CLOSE, GTK_ICON_SIZE_MENU);
+    GtkRcStyle *rc = gtk_rc_style_new();
+
+    gtk_event_box_set_visible_window(GTK_EVENT_BOX(ebox), FALSE);
+    gtk_button_set_relief(GTK_BUTTON(close), GTK_RELIEF_NONE);
+    gtk_button_set_focus_on_click(GTK_BUTTON(close), FALSE);
+    gtk_container_add(GTK_CONTAINER(close), img);
+    /* botón chiquito, como en GNOME 2 */
+    rc->xthickness = rc->ythickness = 0;
+    gtk_widget_modify_style(close, rc);
+    g_object_unref(rc);
+    gtk_widget_set_tooltip_text(close, _("Close tab"));
+    g_signal_connect(close, "clicked", G_CALLBACK(on_tab_close_clicked), t);
+
+    gtk_box_pack_start(GTK_BOX(t->label_box), close, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(ebox), t->label_box);
+    g_signal_connect(ebox, "button-press-event", G_CALLBACK(on_tab_label_press), t);
+    gtk_widget_show(t->label);
+    gtk_widget_show_all(close);
+    gtk_widget_show(t->label_box);
+    gtk_widget_show(ebox);
+    return ebox;
+}
+
+CrowTab *
+crow_window_add_tab(CrowWindow *w, GFile *dir, gboolean switch_to)
+{
+    CrowTab *t = tab_new(w, dir);
+    int      pos = gtk_notebook_get_current_page(GTK_NOTEBOOK(w->notebook)) + 1;
+
+    g_object_set_data(G_OBJECT(t->page), "crow-tab", t);
+    pos = gtk_notebook_insert_page(GTK_NOTEBOOK(w->notebook), t->page, make_tab_label(t), pos);
+    gtk_notebook_set_tab_reorderable(GTK_NOTEBOOK(w->notebook), t->page, TRUE);
+    update_tabs_visible(w);
+    crow_window_tab_changed(w, t);
+    if (switch_to) {
+        gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook), pos);
+        tab_focus(t);
+    }
+    return t;
+}
+
+void
+crow_window_close_tab(CrowWindow *w, CrowTab *t)
+{
+    int n = gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), t->page);
+
+    if (gtk_notebook_get_n_pages(GTK_NOTEBOOK(w->notebook)) <= 1) {
+        gtk_widget_destroy(w->win);   /* era la última: se cierra la ventana */
+        return;
+    }
+    gtk_notebook_remove_page(GTK_NOTEBOOK(w->notebook), n);
+    tab_free(t);
+    update_tabs_visible(w);
+}
+
+void
+crow_window_go(CrowWindow *w, GFile *dir, gboolean new_tab)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    if (new_tab || !t)
+        crow_window_add_tab(w, dir, !new_tab || !t);
+    else
+        tab_go(t, dir, TRUE);
+}
+
+/* ---- estado de la ventana ------------------------------------------- */
+
+static GtkAction *
+act(CrowWindow *w, const char *name)
+{
+    return gtk_action_group_get_action(w->actions, name);
+}
+
+static void
+free_space_ready(GObject *src, GAsyncResult *res, gpointer data)
+{
+    CrowWindow *w = data;
+    GError     *err = NULL;
+    GFileInfo  *info = g_file_query_filesystem_info_finish(G_FILE(src), res, &err);
+
+    if (!info) {
+        if (!g_error_matches(err, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+            gtk_label_set_text(GTK_LABEL(w->st_free), "");
+        g_error_free(err);
+        return;
+    }
+    if (g_file_info_has_attribute(info, G_FILE_ATTRIBUTE_FILESYSTEM_FREE)) {
+        char *s = format_size((goffset)g_file_info_get_attribute_uint64(info,
+                                  G_FILE_ATTRIBUTE_FILESYSTEM_FREE));
+        char *msg = g_strdup_printf(_("Free: %s"), s);
+        gtk_label_set_text(GTK_LABEL(w->st_free), msg);
+        g_free(msg);
+        g_free(s);
+    } else {
+        gtk_label_set_text(GTK_LABEL(w->st_free), "");
+    }
+    g_object_unref(info);
+}
+
+static void
+query_free_space(CrowWindow *w, CrowTab *t)
+{
+    if (w->free_cancel) {
+        g_cancellable_cancel(w->free_cancel);
+        g_object_unref(w->free_cancel);
+    }
+    w->free_cancel = g_cancellable_new();
+    g_file_query_filesystem_info_async(t->dir, G_FILE_ATTRIBUTE_FILESYSTEM_FREE,
+                                       G_PRIORITY_LOW, w->free_cancel, free_space_ready, w);
+}
+
+static gboolean
+status_idle_cb(gpointer data)
+{
+    CrowWindow *w = data;
+    CrowTab    *t = crow_window_current_tab(w);
+    goffset     size;
+    int         n, shown;
+    char       *s, *sz;
+
+    w->status_idle = 0;
+    if (!t)
+        return FALSE;
+
+    shown = t->n_items - (prefs.show_hidden ? 0 : t->n_hidden);
+    if (t->error)
+        s = g_strdup("");
+    else if (t->n_hidden && !prefs.show_hidden)
+        s = g_strdup_printf(ngettext("%d item (%d hidden)", "%d items (%d hidden)", shown),
+                            shown, t->n_hidden);
+    else
+        s = g_strdup_printf(ngettext("%d item", "%d items", shown), shown);
+    gtk_label_set_text(GTK_LABEL(w->st_items), s);
+    g_free(s);
+
+    n = tab_selection_info(t, &size);
+    if (n == 0) {
+        s = g_strdup("");
+    } else if (size == 0) {   /* solo carpetas: no se suman tamaños */
+        s = g_strdup_printf(ngettext("%d selected", "%d selected", n), n);
+    } else {
+        sz = format_size(size);
+        s = g_strdup_printf(ngettext("%d selected (%s)", "%d selected (%s)", n), n, sz);
+        g_free(sz);
+    }
+    gtk_label_set_text(GTK_LABEL(w->st_sel), s);
+    g_free(s);
+    return FALSE;
+}
+
+void
+crow_window_update_status(CrowWindow *w)
+{
+    /* se junta todo en una sola actualización (al listar llegan muchos) */
+    if (!w->status_idle)
+        w->status_idle = g_idle_add_full(G_PRIORITY_LOW, status_idle_cb, w, NULL);
+}
+
+static void
+sync_view_controls(CrowWindow *w)
+{
+    static const char *views[N_VIEWS] = { "ViewIcons", "ViewDetails", "ViewCompact" };
+    int i, idx = 0;
+
+    w->syncing = TRUE;
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, views[prefs.view])), TRUE);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "ShowHidden")), prefs.show_hidden);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "SortDesc")), prefs.sort_desc);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "DirsFirst")), prefs.dirs_first);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Sidebar")), prefs.sidebar);
+    gtk_radio_action_set_current_value(GTK_RADIO_ACTION(act(w, "SortName")), prefs.sort);
+    for (i = 0; i < (int)G_N_ELEMENTS(zoom_steps); i++)
+        if (zoom_steps[i] <= prefs.icon_size)
+            idx = i;
+    gtk_range_set_value(GTK_RANGE(w->zoom), idx);
+    gtk_widget_set_sensitive(w->zoom, prefs.view == VIEW_ICONS);
+    gtk_action_set_sensitive(act(w, "ZoomIn"),
+                             prefs.view == VIEW_ICONS && prefs.icon_size < ICON_SIZE_MAX);
+    gtk_action_set_sensitive(act(w, "ZoomOut"),
+                             prefs.view == VIEW_ICONS && prefs.icon_size > ICON_SIZE_MIN);
+    gtk_action_set_sensitive(act(w, "ZoomNormal"), prefs.view == VIEW_ICONS);
+    w->syncing = FALSE;
+}
+
+void
+crow_window_tab_changed(CrowWindow *w, CrowTab *t)
+{
+    char *title, *path;
+
+    /* todavía no está en el cuaderno (se está creando) */
+    if (gtk_notebook_page_num(GTK_NOTEBOOK(w->notebook), t->page) < 0)
+        return;
+    title = tab_title(t);
+    path = display_path(t->dir);
+    gtk_label_set_text(GTK_LABEL(t->label), title);
+    gtk_widget_set_tooltip_text(t->label_box, path);
+    gtk_notebook_set_menu_label_text(GTK_NOTEBOOK(w->notebook), t->page, title);
+
+    if (t == crow_window_current_tab(w)) {
+        char *wt = g_strdup_printf("%s — %s", title, CROW_NAME);
+        GFile *parent = g_file_get_parent(t->dir);
+
+        gtk_window_set_title(GTK_WINDOW(w->win), wt);
+        g_free(wt);
+        if (!gtk_widget_has_focus(w->location))
+            gtk_entry_set_text(GTK_ENTRY(w->location), path);
+        gtk_action_set_sensitive(act(w, "Back"), t->back != NULL);
+        gtk_action_set_sensitive(act(w, "Forward"), t->forward != NULL);
+        gtk_action_set_sensitive(act(w, "Up"), parent != NULL);
+        if (parent)
+            g_object_unref(parent);
+        if (t->mode != prefs.view)
+            tab_set_view(t, prefs.view);
+        query_free_space(w, t);
+        places_select_current(w);
+        crow_window_update_status(w);
+    }
+    g_free(path);
+    g_free(title);
+}
+
+static void
+on_switch_page_after(GtkNotebook *nb, gpointer page, guint num, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    if (t) {
+        crow_window_tab_changed(w, t);
+        tab_focus(t);
+    }
+}
+
+/* ---- acciones ------------------------------------------------------- */
+
+static void
+each_view(CrowTab *t)
+{
+    tab_set_view(t, prefs.view);
+}
+
+static void
+each_sort(CrowTab *t)
+{
+    tab_apply_sort(t);
+}
+
+static void
+each_hidden(CrowTab *t)
+{
+    tab_apply_hidden(t);
+}
+
+static void
+each_icons(CrowTab *t)
+{
+    if (t->mode == VIEW_ICONS)
+        tab_apply_icon_size(t);
+}
+
+void
+crow_window_set_sort(CrowWindow *w, SortKey key, gboolean desc)
+{
+    prefs.sort = key;
+    prefs.sort_desc = desc;
+    crow_window_for_each_tab(w, each_sort);
+    sync_view_controls(w);
+}
+
+static void
+set_icon_size(CrowWindow *w, int size)
+{
+    size = CLAMP(size, ICON_SIZE_MIN, ICON_SIZE_MAX);
+    if (size == prefs.icon_size)
+        return;
+    prefs.icon_size = size;
+    crow_window_for_each_tab(w, each_icons);
+    sync_view_controls(w);
+}
+
+static void
+zoom_step(CrowWindow *w, int dir)
+{
+    int i, n = G_N_ELEMENTS(zoom_steps);
+
+    if (prefs.view != VIEW_ICONS)
+        return;
+    if (dir > 0) {
+        for (i = 0; i < n; i++)
+            if (zoom_steps[i] > prefs.icon_size) {
+                set_icon_size(w, zoom_steps[i]);
+                return;
+            }
+    } else {
+        for (i = n - 1; i >= 0; i--)
+            if (zoom_steps[i] < prefs.icon_size) {
+                set_icon_size(w, zoom_steps[i]);
+                return;
+            }
+    }
+}
+
+static void
+on_zoom_changed(GtkRange *r, CrowWindow *w)
+{
+    int idx = (int)(gtk_range_get_value(r) + 0.5);
+    if (!w->syncing)
+        set_icon_size(w, zoom_steps[CLAMP(idx, 0, (int)G_N_ELEMENTS(zoom_steps) - 1)]);
+}
+
+static char *
+zoom_format(GtkScale *s, double v, gpointer data)
+{
+    int idx = CLAMP((int)(v + 0.5), 0, (int)G_N_ELEMENTS(zoom_steps) - 1);
+    return g_strdup_printf("%d px", zoom_steps[idx]);
+}
+
+#define CUR(w) CrowTab *t = crow_window_current_tab(w); if (!t) return
+
+static void a_new_tab(GtkAction *a, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    GFile   *home = g_file_new_for_path(g_get_home_dir());
+    crow_window_add_tab(w, t ? t->dir : home, TRUE);
+    g_object_unref(home);
+}
+
+static void a_new_window(GtkAction *a, CrowWindow *w)
+{
+    CrowTab    *t = crow_window_current_tab(w);
+    CrowWindow *nw = crow_window_new();
+    GFile      *home = g_file_new_for_path(g_get_home_dir());
+    crow_window_add_tab(nw, t ? t->dir : home, TRUE);
+    gtk_widget_show(nw->win);
+    g_object_unref(home);
+}
+
+static void a_close_tab(GtkAction *a, CrowWindow *w) { CUR(w); crow_window_close_tab(w, t); }
+static void a_close_win(GtkAction *a, CrowWindow *w) { gtk_widget_destroy(w->win); }
+static void a_quit(GtkAction *a, CrowWindow *w)      { gtk_widget_destroy(w->win); }
+static void a_open(GtkAction *a, CrowWindow *w)      { CUR(w); tab_activate_selection(t, FALSE); }
+static void a_select_all(GtkAction *a, CrowWindow *w){ CUR(w); tab_select_all(t); }
+static void a_back(GtkAction *a, CrowWindow *w)      { CUR(w); tab_back(t); }
+static void a_forward(GtkAction *a, CrowWindow *w)   { CUR(w); tab_forward(t); }
+static void a_up(GtkAction *a, CrowWindow *w)        { CUR(w); tab_up(t); }
+static void a_reload(GtkAction *a, CrowWindow *w)    { CUR(w); tab_reload(t); }
+static void a_zoom_in(GtkAction *a, CrowWindow *w)   { zoom_step(w, +1); }
+static void a_zoom_out(GtkAction *a, CrowWindow *w)  { zoom_step(w, -1); }
+static void a_zoom_normal(GtkAction *a, CrowWindow *w) { set_icon_size(w, ICON_SIZE_DEFAULT); }
+
+static void a_home(GtkAction *a, CrowWindow *w)
+{
+    GFile *home = g_file_new_for_path(g_get_home_dir());
+    crow_window_go(w, home, FALSE);
+    g_object_unref(home);
+}
+
+static void a_location(GtkAction *a, CrowWindow *w)
+{
+    gtk_widget_grab_focus(w->location);
+    gtk_editable_select_region(GTK_EDITABLE(w->location), 0, -1);
+}
+
+static void a_next_tab(GtkAction *a, CrowWindow *w)
+{
+    GtkNotebook *nb = GTK_NOTEBOOK(w->notebook);
+    int n = gtk_notebook_get_n_pages(nb);
+    gtk_notebook_set_current_page(nb, (gtk_notebook_get_current_page(nb) + 1) % n);
+}
+
+static void a_prev_tab(GtkAction *a, CrowWindow *w)
+{
+    GtkNotebook *nb = GTK_NOTEBOOK(w->notebook);
+    int n = gtk_notebook_get_n_pages(nb);
+    gtk_notebook_set_current_page(nb, (gtk_notebook_get_current_page(nb) + n - 1) % n);
+}
+
+static void a_view(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    prefs.view = gtk_radio_action_get_current_value(cur);
+    crow_window_for_each_tab(w, each_view);
+    sync_view_controls(w);
+}
+
+static void a_sort(GtkRadioAction *a, GtkRadioAction *cur, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    crow_window_set_sort(w, gtk_radio_action_get_current_value(cur), prefs.sort_desc);
+}
+
+static void a_sort_desc(GtkToggleAction *a, CrowWindow *w)
+{
+    if (!w->syncing)
+        crow_window_set_sort(w, prefs.sort, gtk_toggle_action_get_active(a));
+}
+
+static void a_dirs_first(GtkToggleAction *a, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    prefs.dirs_first = gtk_toggle_action_get_active(a);
+    crow_window_for_each_tab(w, each_sort);
+}
+
+static void a_hidden(GtkToggleAction *a, CrowWindow *w)
+{
+    if (w->syncing)
+        return;
+    prefs.show_hidden = gtk_toggle_action_get_active(a);
+    crow_window_for_each_tab(w, each_hidden);
+}
+
+static void a_sidebar(GtkToggleAction *a, CrowWindow *w)
+{
+    prefs.sidebar = gtk_toggle_action_get_active(a);
+    gtk_widget_set_visible(w->sidebar, prefs.sidebar);
+}
+
+static void a_family(GtkAction *a, CrowWindow *w)
+{
+    family_show(GTK_WINDOW(w->win), "crowfiler");
+}
+
+static void a_about(GtkAction *a, CrowWindow *w)
+{
+    const char *authors[] = { "Sculptor Astro Soft", NULL };
+    gtk_show_about_dialog(GTK_WINDOW(w->win),
+        "program-name", CROW_NAME,
+        "version", CROW_VERSION,
+        "logo-icon-name", "crowfiler",
+        "comments", _("The crow remembers where it stashed every thing.\n"
+                      "A lightweight file manager in GTK2."),
+        "website", CROW_URL,
+        "copyright", "© 2026 Sculptor Astro Soft",
+        "license", _("GNU General Public License, version 3 or later."),
+        "authors", authors,
+        NULL);
+}
+
+static const GtkActionEntry entries[] = {
+    { "FileMenu", NULL, N_("_File"), NULL, NULL, NULL },
+    { "EditMenu", NULL, N_("_Edit"), NULL, NULL, NULL },
+    { "ViewMenu", NULL, N_("_View"), NULL, NULL, NULL },
+    { "SortMenu", NULL, N_("_Sort by"), NULL, NULL, NULL },
+    { "GoMenu",   NULL, N_("_Go"), NULL, NULL, NULL },
+    { "HelpMenu", NULL, N_("_Help"), NULL, NULL, NULL },
+
+    { "NewTab",    "tab-new",          N_("New _Tab"),    "<control>T", N_("Open a new tab here"), G_CALLBACK(a_new_tab) },
+    { "NewWindow", "window-new",       N_("New _Window"), "<control>N", NULL, G_CALLBACK(a_new_window) },
+    { "Open",      GTK_STOCK_OPEN,     N_("_Open"),       "", NULL, G_CALLBACK(a_open) },
+    { "CloseTab",  GTK_STOCK_CLOSE,    N_("_Close Tab"),  "<control>W", NULL, G_CALLBACK(a_close_tab) },
+    { "CloseWin",  NULL,               N_("Close Win_dow"), "<control><shift>W", NULL, G_CALLBACK(a_close_win) },
+    { "Quit",      GTK_STOCK_QUIT,     N_("_Quit"),       "<control>Q", NULL, G_CALLBACK(a_quit) },
+
+    { "SelectAll", GTK_STOCK_SELECT_ALL, N_("Select _All"), "<control>A", NULL, G_CALLBACK(a_select_all) },
+
+    { "ZoomIn",     GTK_STOCK_ZOOM_IN,  N_("_Larger Icons"),  "<control>plus", N_("Larger icons"), G_CALLBACK(a_zoom_in) },
+    { "ZoomOut",    GTK_STOCK_ZOOM_OUT, N_("S_maller Icons"), "<control>minus", N_("Smaller icons"), G_CALLBACK(a_zoom_out) },
+    { "ZoomNormal", GTK_STOCK_ZOOM_100, N_("_Normal Size"),   "<control>0", NULL, G_CALLBACK(a_zoom_normal) },
+    { "Reload",     GTK_STOCK_REFRESH,  N_("_Reload"),        "F5", N_("Reload this folder"), G_CALLBACK(a_reload) },
+
+    { "Back",     GTK_STOCK_GO_BACK,    N_("_Back"),    "<alt>Left",  N_("Go to the previous folder"), G_CALLBACK(a_back) },
+    { "Forward",  GTK_STOCK_GO_FORWARD, N_("_Forward"), "<alt>Right", N_("Go to the next folder"), G_CALLBACK(a_forward) },
+    { "Up",       GTK_STOCK_GO_UP,      N_("_Up"),      "<alt>Up",    N_("Go to the parent folder"), G_CALLBACK(a_up) },
+    { "Home",     GTK_STOCK_HOME,       N_("_Home Folder"), "<alt>Home", N_("Go to your home folder"), G_CALLBACK(a_home) },
+    { "Location", NULL,                 N_("_Location…"), "<control>L", NULL, G_CALLBACK(a_location) },
+    { "NextTab",  NULL,                 N_("_Next Tab"),  "<control>Page_Down", NULL, G_CALLBACK(a_next_tab) },
+    { "PrevTab",  NULL,                 N_("_Previous Tab"), "<control>Page_Up", NULL, G_CALLBACK(a_prev_tab) },
+
+    { "Family",   GTK_STOCK_HOME,       N_("The Sculptor Astro Soft _Family…"), "<control>F1", NULL, G_CALLBACK(a_family) },
+    { "About",    GTK_STOCK_ABOUT,      N_("_About"),   NULL, NULL, G_CALLBACK(a_about) },
+};
+
+static const GtkToggleActionEntry toggles[] = {
+    { "ShowHidden", NULL, N_("_Hidden Files"),  "<control>H", N_("Show hidden files"), G_CALLBACK(a_hidden), FALSE },
+    { "Sidebar",    NULL, N_("Side _Panel"),    "F9", NULL, G_CALLBACK(a_sidebar), TRUE },
+    { "SortDesc",   NULL, N_("_Descending"),    NULL, NULL, G_CALLBACK(a_sort_desc), FALSE },
+    { "DirsFirst",  NULL, N_("_Folders First"), NULL, NULL, G_CALLBACK(a_dirs_first), TRUE },
+};
+
+static const GtkRadioActionEntry view_entries[] = {
+    { "ViewIcons",   NULL, N_("_Icons"),   "<control>1", N_("Icon view"), VIEW_ICONS },
+    { "ViewDetails", NULL, N_("_Details"), "<control>2", N_("Detailed list"), VIEW_DETAILS },
+    { "ViewCompact", NULL, N_("_Compact"), "<control>3", N_("Compact list"), VIEW_COMPACT },
+};
+
+static const GtkRadioActionEntry sort_entries[] = {
+    { "SortName",  NULL, N_("_Name"),     NULL, NULL, SORT_NAME },
+    { "SortSize",  NULL, N_("_Size"),     NULL, NULL, SORT_SIZE },
+    { "SortType",  NULL, N_("_Type"),     NULL, NULL, SORT_TYPE },
+    { "SortMtime", NULL, N_("_Modified"), NULL, NULL, SORT_MTIME },
+};
+
+static const char *ui_xml =
+"<ui>"
+" <menubar name='Menu'>"
+"  <menu action='FileMenu'>"
+"   <menuitem action='NewTab'/><menuitem action='NewWindow'/>"
+"   <separator/><menuitem action='Open'/>"
+"   <separator/><menuitem action='CloseTab'/><menuitem action='CloseWin'/><menuitem action='Quit'/>"
+"  </menu>"
+"  <menu action='EditMenu'><menuitem action='SelectAll'/></menu>"
+"  <menu action='ViewMenu'>"
+"   <menuitem action='ViewIcons'/><menuitem action='ViewDetails'/><menuitem action='ViewCompact'/>"
+"   <separator/><menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomNormal'/>"
+"   <separator/>"
+"   <menu action='SortMenu'>"
+"    <menuitem action='SortName'/><menuitem action='SortSize'/>"
+"    <menuitem action='SortType'/><menuitem action='SortMtime'/>"
+"    <separator/><menuitem action='SortDesc'/><menuitem action='DirsFirst'/>"
+"   </menu>"
+"   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/>"
+"   <separator/><menuitem action='Reload'/>"
+"  </menu>"
+"  <menu action='GoMenu'>"
+"   <menuitem action='Back'/><menuitem action='Forward'/><menuitem action='Up'/>"
+"   <menuitem action='Home'/><separator/><menuitem action='Location'/>"
+"   <separator/><menuitem action='NextTab'/><menuitem action='PrevTab'/>"
+"  </menu>"
+"  <menu action='HelpMenu'><menuitem action='Family'/><menuitem action='About'/></menu>"
+" </menubar>"
+" <toolbar name='Toolbar'>"
+"  <toolitem action='Back'/><toolitem action='Forward'/><toolitem action='Up'/>"
+"  <toolitem action='Home'/><toolitem action='Reload'/>"
+"  <placeholder name='LocationHere'/>"
+"  <toolitem action='NewTab'/>"
+" </toolbar>"
+"</ui>";
+
+/* ---- barra de ubicación --------------------------------------------- */
+
+static void
+on_location_activate(GtkEntry *e, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    GFile   *f = parse_location(gtk_entry_get_text(e), t ? t->dir : NULL);
+
+    if (!f)
+        return;
+    if (g_file_query_file_type(f, G_FILE_QUERY_INFO_NONE, NULL) == G_FILE_TYPE_REGULAR) {
+        /* escribir la ruta de un archivo: va a su carpeta y lo marca */
+        GFile *parent = g_file_get_parent(f);
+        if (parent && t) {
+            tab_go(t, parent, TRUE);
+            g_free(t->select_after);
+            t->select_after = g_file_get_basename(f);
+        }
+        if (parent)
+            g_object_unref(parent);
+    } else {
+        crow_window_go(w, f, FALSE);
+    }
+    g_object_unref(f);
+    if (t)
+        tab_focus(t);
+}
+
+static gboolean
+on_location_key(GtkWidget *e, GdkEventKey *ev, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    if (ev->keyval == GDK_Escape && t) {
+        char *p = display_path(t->dir);
+        gtk_entry_set_text(GTK_ENTRY(e), p);
+        g_free(p);
+        tab_focus(t);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* ---- teclado -------------------------------------------------------- */
+
+static gboolean
+on_key_press(GtkWidget *win, GdkEventKey *ev, CrowWindow *w)
+{
+    GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(win));
+    guint      mods = ev->state & gtk_accelerator_get_default_mod_mask();
+    CrowTab   *t = crow_window_current_tab(w);
+
+    if (GTK_IS_ENTRY(focus))
+        return FALSE;
+    /* Retroceso sube de carpeta, como en ROX-Filer y Thunar */
+    if (ev->keyval == GDK_BackSpace && mods == 0 && t) {
+        tab_up(t);
+        return TRUE;
+    }
+    /* Ctrl+= y el + del teclado numérico también agrandan */
+    if (mods == GDK_CONTROL_MASK &&
+        (ev->keyval == GDK_equal || ev->keyval == GDK_KP_Add)) {
+        zoom_step(w, +1);
+        return TRUE;
+    }
+    if (mods == GDK_CONTROL_MASK && ev->keyval == GDK_KP_Subtract) {
+        zoom_step(w, -1);
+        return TRUE;
+    }
+    /* Ctrl+Tab / Ctrl+Shift+Tab entre pestañas */
+    if ((mods & GDK_CONTROL_MASK) && (ev->keyval == GDK_Tab || ev->keyval == GDK_ISO_Left_Tab)) {
+        if (mods & GDK_SHIFT_MASK)
+            a_prev_tab(NULL, w);
+        else
+            a_next_tab(NULL, w);
+        return TRUE;
+    }
+    /* Alt+1…9: ir a esa pestaña */
+    if (mods == GDK_MOD1_MASK && ev->keyval >= GDK_1 && ev->keyval <= GDK_9) {
+        int n = ev->keyval - GDK_1;
+        if (n < gtk_notebook_get_n_pages(GTK_NOTEBOOK(w->notebook)))
+            gtk_notebook_set_current_page(GTK_NOTEBOOK(w->notebook), n);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* botones 8 y 9 del mouse: atrás y adelante */
+static gboolean
+on_button_press(GtkWidget *win, GdkEventButton *ev, CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+    if (!t || ev->type != GDK_BUTTON_PRESS)
+        return FALSE;
+    if (ev->button == 8) {
+        tab_back(t);
+        return TRUE;
+    }
+    if (ev->button == 9) {
+        tab_forward(t);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* ---- crear y cerrar ------------------------------------------------- */
+
+static gboolean
+on_configure(GtkWidget *win, GdkEventConfigure *ev, CrowWindow *w)
+{
+    if (!prefs.maximized) {
+        prefs.win_w = ev->width;
+        prefs.win_h = ev->height;
+    }
+    return FALSE;
+}
+
+static gboolean
+on_window_state(GtkWidget *win, GdkEventWindowState *ev, CrowWindow *w)
+{
+    prefs.maximized = (ev->new_window_state & GDK_WINDOW_STATE_MAXIMIZED) != 0;
+    return FALSE;
+}
+
+static void
+on_destroy(GtkWidget *win, CrowWindow *w)
+{
+    GtkNotebook *nb = GTK_NOTEBOOK(w->notebook);
+
+    if (prefs.sidebar)
+        prefs.sidebar_width = gtk_paned_get_position(GTK_PANED(w->paned));
+    prefs_save();
+
+    if (w->status_idle)
+        g_source_remove(w->status_idle);
+    if (w->free_cancel) {
+        g_cancellable_cancel(w->free_cancel);
+        g_object_unref(w->free_cancel);
+    }
+    while (gtk_notebook_get_n_pages(nb) > 0) {
+        CrowTab *t = tab_of_page(gtk_notebook_get_nth_page(nb, 0));
+        gtk_notebook_remove_page(nb, 0);
+        tab_free(t);
+    }
+    g_object_unref(w->ui);
+    g_free(w);
+    if (--n_windows == 0)
+        gtk_main_quit();
+}
+
+CrowWindow *
+crow_window_new(void)
+{
+    CrowWindow *w = g_new0(CrowWindow, 1);
+    GtkWidget  *vbox, *status, *frame, *loc_item, *zl;
+    GtkToolItem *sep;
+    GError     *err = NULL;
+    int         i;
+
+    n_windows++;
+    w->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    gtk_window_set_default_size(GTK_WINDOW(w->win), prefs.win_w, prefs.win_h);
+    gtk_window_set_role(GTK_WINDOW(w->win), "crowfiler-main");
+    if (prefs.maximized)
+        gtk_window_maximize(GTK_WINDOW(w->win));
+
+    /* menú y barra con GtkUIManager */
+    w->actions = gtk_action_group_new("crowfiler");
+    gtk_action_group_set_translation_domain(w->actions, GETTEXT_PACKAGE);
+    gtk_action_group_add_actions(w->actions, entries, G_N_ELEMENTS(entries), w);
+    gtk_action_group_add_toggle_actions(w->actions, toggles, G_N_ELEMENTS(toggles), w);
+    gtk_action_group_add_radio_actions(w->actions, view_entries, G_N_ELEMENTS(view_entries),
+                                       prefs.view, G_CALLBACK(a_view), w);
+    gtk_action_group_add_radio_actions(w->actions, sort_entries, G_N_ELEMENTS(sort_entries),
+                                       prefs.sort, G_CALLBACK(a_sort), w);
+    g_object_set(act(w, "Back"), "is-important", TRUE, NULL);
+    g_object_set(act(w, "NewTab"), "short-label", _("Tab"), NULL);
+    gtk_action_set_icon_name(act(w, "NewTab"), "tab-new");
+
+    w->ui = gtk_ui_manager_new();
+    gtk_ui_manager_insert_action_group(w->ui, w->actions, 0);
+    if (!gtk_ui_manager_add_ui_from_string(w->ui, ui_xml, -1, &err)) {
+        g_warning("UI: %s", err->message);
+        g_error_free(err);
+    }
+    gtk_window_add_accel_group(GTK_WINDOW(w->win), gtk_ui_manager_get_accel_group(w->ui));
+    w->menubar = gtk_ui_manager_get_widget(w->ui, "/Menu");
+    w->toolbar = gtk_ui_manager_get_widget(w->ui, "/Toolbar");
+    gtk_toolbar_set_style(GTK_TOOLBAR(w->toolbar), GTK_TOOLBAR_BOTH_HORIZ);
+    gtk_toolbar_set_icon_size(GTK_TOOLBAR(w->toolbar), GTK_ICON_SIZE_LARGE_TOOLBAR);
+
+    /* barra de ubicación dentro de la barra de herramientas */
+    w->location = gtk_entry_new();
+    gtk_widget_set_tooltip_text(w->location,
+        _("Type a folder and press Enter (~ is your home folder)"));
+    g_signal_connect(w->location, "activate", G_CALLBACK(on_location_activate), w);
+    g_signal_connect(w->location, "key-press-event", G_CALLBACK(on_location_key), w);
+    loc_item = GTK_WIDGET(gtk_tool_item_new());
+    gtk_tool_item_set_expand(GTK_TOOL_ITEM(loc_item), TRUE);
+    gtk_container_set_border_width(GTK_CONTAINER(loc_item), 2);
+    gtk_container_add(GTK_CONTAINER(loc_item), w->location);
+    sep = gtk_separator_tool_item_new();
+    for (i = 0; i < gtk_toolbar_get_n_items(GTK_TOOLBAR(w->toolbar)); i++)
+        if (gtk_toolbar_get_nth_item(GTK_TOOLBAR(w->toolbar), i) ==
+            GTK_TOOL_ITEM(gtk_ui_manager_get_widget(w->ui, "/Toolbar/NewTab")))
+            break;
+    gtk_toolbar_insert(GTK_TOOLBAR(w->toolbar), sep, i);
+    gtk_toolbar_insert(GTK_TOOLBAR(w->toolbar), GTK_TOOL_ITEM(loc_item), i + 1);
+
+    /* pestañas */
+    w->notebook = gtk_notebook_new();
+    gtk_notebook_set_scrollable(GTK_NOTEBOOK(w->notebook), TRUE);
+    gtk_notebook_set_show_border(GTK_NOTEBOOK(w->notebook), FALSE);
+    gtk_notebook_popup_enable(GTK_NOTEBOOK(w->notebook));
+    g_signal_connect_after(w->notebook, "switch-page", G_CALLBACK(on_switch_page_after), w);
+
+    /* panel lateral | pestañas */
+    w->paned = gtk_hpaned_new();
+    w->sidebar = places_new(w);
+    gtk_paned_pack1(GTK_PANED(w->paned), w->sidebar, FALSE, FALSE);
+    gtk_paned_pack2(GTK_PANED(w->paned), w->notebook, TRUE, TRUE);
+    gtk_paned_set_position(GTK_PANED(w->paned), prefs.sidebar_width);
+
+    /* barra de estado: elementos | selección | espacio libre | tamaño */
+    status = gtk_hbox_new(FALSE, 12);
+    gtk_container_set_border_width(GTK_CONTAINER(status), 2);
+    w->st_items = gtk_label_new("");
+    w->st_sel = gtk_label_new("");
+    w->st_free = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(w->st_items), 0, 0.5);
+    gtk_misc_set_alignment(GTK_MISC(w->st_sel), 0, 0.5);
+    gtk_label_set_ellipsize(GTK_LABEL(w->st_sel), PANGO_ELLIPSIZE_END);
+    gtk_box_pack_start(GTK_BOX(status), w->st_items, FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(status), w->st_sel, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(status), w->st_free, FALSE, FALSE, 0);
+    zl = gtk_image_new_from_stock(GTK_STOCK_ZOOM_IN, GTK_ICON_SIZE_MENU);
+    w->zoom = gtk_hscale_new_with_range(0, G_N_ELEMENTS(zoom_steps) - 1, 1);
+    gtk_scale_set_draw_value(GTK_SCALE(w->zoom), FALSE);
+    gtk_range_set_increments(GTK_RANGE(w->zoom), 1, 1);
+    gtk_widget_set_size_request(w->zoom, 110, -1);
+    gtk_widget_set_tooltip_text(w->zoom, _("Icon size"));
+    g_signal_connect(w->zoom, "format-value", G_CALLBACK(zoom_format), NULL);
+    g_signal_connect(w->zoom, "value-changed", G_CALLBACK(on_zoom_changed), w);
+    gtk_box_pack_end(GTK_BOX(status), w->zoom, FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(status), zl, FALSE, FALSE, 0);
+    frame = gtk_frame_new(NULL);
+    gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(frame), status);
+
+    vbox = gtk_vbox_new(FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), w->menubar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), w->toolbar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), w->paned, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(vbox), frame, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(w->win), vbox);
+    gtk_widget_show_all(vbox);
+    gtk_widget_set_visible(w->sidebar, prefs.sidebar);
+
+    g_signal_connect(w->win, "key-press-event", G_CALLBACK(on_key_press), w);
+    g_signal_connect(w->win, "button-press-event", G_CALLBACK(on_button_press), w);
+    g_signal_connect(w->win, "configure-event", G_CALLBACK(on_configure), w);
+    g_signal_connect(w->win, "window-state-event", G_CALLBACK(on_window_state), w);
+    g_signal_connect(w->win, "destroy", G_CALLBACK(on_destroy), w);
+
+    sync_view_controls(w);
+    return w;
+}

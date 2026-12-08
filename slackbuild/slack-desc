@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+           |-----handy-ruler------------------------------------------------------|
+crowfiler: crowfiler (administrador de archivos liviano)
+crowfiler:
+crowfiler: CrowFiler es un administrador de archivos en C y GTK2, a medio camino
+crowfiler: entre ROX-Filer y PCManFM: pestanas, vista de iconos con tamano
+crowfiler: ajustable, vista detallada ordenable y vista compacta. El doble clic
+crowfiler: abre cada archivo con su aplicacion asociada. Listado asincrono, se
+crowfiler: actualiza solo cuando cambia la carpeta.
+crowfiler:
+crowfiler: Homepage: https://github.com/asterismo/crowfiler
+crowfiler:
+crowfiler:

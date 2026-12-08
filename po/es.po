@@ -1,0 +1,323 @@
+# Spanish translations for crowfiler (español rioplatense).
+# Copyright (C) 2026 Sculptor Astro Soft
+# This file is distributed under the same license as crowfiler.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: crowfiler\n"
+"PO-Revision-Date: 2026-12-07 21:40-0300\n"
+"Last-Translator: Sculptor Astro Soft\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid ""
+"Usage: %s [FOLDER ...]\n"
+"\n"
+"Opens each folder in its own tab (your home folder if none is given).\n"
+"A file opens its folder with the file selected.\n"
+msgstr ""
+"Uso: %s [CARPETA ...]\n"
+"\n"
+"Abre cada carpeta en su propia pestaña (la carpeta personal si no se indica ninguna).\n"
+"Si se da un archivo, abre su carpeta con el archivo seleccionado.\n"
+
+msgid "Close tab"
+msgstr "Cerrar pestaña"
+
+#, c-format
+msgid "Free: %s"
+msgstr "Libre: %s"
+
+#, c-format
+msgid "%d item (%d hidden)"
+msgid_plural "%d items (%d hidden)"
+msgstr[0] "%d elemento (%d ocultos)"
+msgstr[1] "%d elementos (%d ocultos)"
+
+#, c-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] "%d elemento"
+msgstr[1] "%d elementos"
+
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] "%d seleccionado"
+msgstr[1] "%d seleccionados"
+
+#, c-format
+msgid "%d selected (%s)"
+msgid_plural "%d selected (%s)"
+msgstr[0] "%d seleccionado (%s)"
+msgstr[1] "%d seleccionados (%s)"
+
+msgid ""
+"The crow remembers where it stashed every thing.\n"
+"A lightweight file manager in GTK2."
+msgstr ""
+"El cuervo se acuerda de dónde guardó cada cosa.\n"
+"Administrador de archivos liviano en GTK2."
+
+msgid "GNU General Public License, version 3 or later."
+msgstr "Licencia Pública General GNU, versión 3 o posterior."
+
+msgid "_File"
+msgstr "_Archivo"
+
+msgid "_Edit"
+msgstr "_Editar"
+
+msgid "_View"
+msgstr "_Ver"
+
+msgid "_Sort by"
+msgstr "_Ordenar por"
+
+msgid "_Go"
+msgstr "_Ir"
+
+msgid "_Help"
+msgstr "Ay_uda"
+
+msgid "New _Tab"
+msgstr "Nueva _pestaña"
+
+msgid "Open a new tab here"
+msgstr "Abrir una pestaña nueva acá"
+
+msgid "New _Window"
+msgstr "Nueva _ventana"
+
+msgid "_Open"
+msgstr "_Abrir"
+
+msgid "_Close Tab"
+msgstr "_Cerrar pestaña"
+
+msgid "Close Win_dow"
+msgstr "Cerrar ve_ntana"
+
+msgid "_Quit"
+msgstr "_Salir"
+
+msgid "Select _All"
+msgstr "Seleccionar _todo"
+
+msgid "_Larger Icons"
+msgstr "Íconos más _grandes"
+
+msgid "Larger icons"
+msgstr "Íconos más grandes"
+
+msgid "S_maller Icons"
+msgstr "Íconos más _chicos"
+
+msgid "Smaller icons"
+msgstr "Íconos más chicos"
+
+msgid "_Normal Size"
+msgstr "Tamaño _normal"
+
+msgid "_Reload"
+msgstr "_Actualizar"
+
+msgid "Reload this folder"
+msgstr "Volver a leer esta carpeta"
+
+msgid "_Back"
+msgstr "_Atrás"
+
+msgid "Go to the previous folder"
+msgstr "Ir a la carpeta anterior"
+
+msgid "_Forward"
+msgstr "_Adelante"
+
+msgid "Go to the next folder"
+msgstr "Ir a la carpeta siguiente"
+
+msgid "_Up"
+msgstr "_Subir"
+
+msgid "Go to the parent folder"
+msgstr "Ir a la carpeta de arriba"
+
+msgid "_Home Folder"
+msgstr "Carpeta _personal"
+
+msgid "Go to your home folder"
+msgstr "Ir a tu carpeta personal"
+
+msgid "_Location…"
+msgstr "_Ubicación…"
+
+msgid "_Next Tab"
+msgstr "Pestaña _siguiente"
+
+msgid "_Previous Tab"
+msgstr "Pestaña _anterior"
+
+msgid "The Sculptor Astro Soft _Family…"
+msgstr "La _familia Sculptor Astro Soft…"
+
+msgid "_About"
+msgstr "_Acerca de"
+
+msgid "_Hidden Files"
+msgstr "Archivos _ocultos"
+
+msgid "Show hidden files"
+msgstr "Mostrar los archivos ocultos"
+
+msgid "Side _Panel"
+msgstr "_Panel lateral"
+
+msgid "_Descending"
+msgstr "_Descendente"
+
+msgid "_Folders First"
+msgstr "_Carpetas primero"
+
+msgid "_Icons"
+msgstr "Í_conos"
+
+msgid "Icon view"
+msgstr "Vista de íconos"
+
+msgid "_Details"
+msgstr "_Detallada"
+
+msgid "Detailed list"
+msgstr "Lista detallada"
+
+msgid "_Compact"
+msgstr "Co_mpacta"
+
+msgid "Compact list"
+msgstr "Lista compacta"
+
+msgid "_Name"
+msgstr "_Nombre"
+
+msgid "_Size"
+msgstr "_Tamaño"
+
+msgid "_Type"
+msgstr "T_ipo"
+
+msgid "_Modified"
+msgstr "_Fecha de modificación"
+
+msgid "Tab"
+msgstr "Pestaña"
+
+msgid "Type a folder and press Enter (~ is your home folder)"
+msgstr "Escribí una carpeta y apretá Enter (~ es tu carpeta personal)"
+
+msgid "Icon size"
+msgstr "Tamaño de los íconos"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+#, c-format
+msgid "You don't have permission to open “%s”."
+msgstr "No tenés permiso para abrir «%s»."
+
+#, c-format
+msgid "“%s” doesn't exist."
+msgstr "«%s» no existe."
+
+#, c-format
+msgid "Could not open “%s”: %s"
+msgstr "No se pudo abrir «%s»: %s"
+
+msgid "Home"
+msgstr "Carpeta personal"
+
+msgid "Trash"
+msgstr "Papelera"
+
+msgid "Could not open the file"
+msgstr "No se pudo abrir el archivo"
+
+#, c-format
+msgid "Open %d item?"
+msgid_plural "Open %d items?"
+msgstr[0] "¿Abrir %d elemento?"
+msgstr[1] "¿Abrir %d elementos?"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "Bookmarks"
+msgstr "Marcadores"
+
+msgid "Places"
+msgstr "Lugares"
+
+msgid "File System"
+msgstr "Sistema de archivos"
+
+#, c-format
+msgid "%d byte"
+msgid_plural "%d bytes"
+msgstr[0] "%d byte"
+msgstr[1] "%d bytes"
+
+#, c-format
+msgid "%.1f KB"
+msgstr "%.1f KB"
+
+#, c-format
+msgid "%.1f MB"
+msgstr "%.1f MB"
+
+#, c-format
+msgid "%.1f GB"
+msgstr "%.1f GB"
+
+msgid "Today %H:%M"
+msgstr "Hoy %H:%M"
+
+msgid "%Y-%m-%d %H:%M"
+msgstr "%d/%m/%Y %H:%M"
+
+msgid "Could not run the program"
+msgstr "No se pudo ejecutar el programa"
+
+#, c-format
+msgid "“%s” is a program. Run it?"
+msgstr "«%s» es un programa. ¿Ejecutarlo?"
+
+msgid "Only run programs you trust."
+msgstr "Ejecutá solo programas en los que confíes."
+
+msgid "_Run"
+msgstr "_Ejecutar"
+
+#, c-format
+msgid "Could not open “%s”"
+msgstr "No se pudo abrir «%s»"
+
+#, c-format
+msgid "No application is set to open “%s”"
+msgstr "No hay ninguna aplicación configurada para abrir «%s»"
+
+msgid "“Open with” will come in a later version."
+msgstr "«Abrir con» llega en una versión próxima."

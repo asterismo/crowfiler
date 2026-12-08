@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=CrowFiler
+GenericName=File Manager
+GenericName[es]=Administrador de archivos
+GenericName[pt]=Gerenciador de arquivos
+GenericName[fr]=Gestionnaire de fichiers
+GenericName[it]=Gestore di file
+GenericName[de]=Dateimanager
+Comment=Lightweight GTK2 file manager with tabs
+Comment[es]=Administrador de archivos liviano en GTK2, con pestañas
+Comment[pt]=Gerenciador de arquivos leve em GTK2, com abas
+Comment[fr]=Gestionnaire de fichiers léger en GTK2, avec onglets
+Comment[it]=Gestore di file leggero in GTK2, con schede
+Comment[de]=Schlanker Dateimanager mit GTK2 und Tabs
+Exec=crowfiler %F
+Icon=crowfiler
+Terminal=false
+StartupNotify=true
+Categories=System;FileTools;FileManager;GTK;
+MimeType=inode/directory;
+Keywords=folder;files;explorer;browser;
+Keywords[es]=carpeta;archivos;explorador;

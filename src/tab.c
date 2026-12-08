@@ -92,8 +92,11 @@ cached_thumb(CrowTab *t, const char *name, gint64 mtime)
     return res;
 }
 
+/* Llena la fila. Si es nueva (it_new), se inserta de una sola vez con
+ * todos los valores: con el modelo ordenado y la vista conectada, un
+ * insert seguido de un set reordena y avisa a la vista dos veces. */
 static void
-set_row(CrowTab *t, GtkTreeIter *it, GFileInfo *info)
+set_row_full(CrowTab *t, GtkTreeIter *it, GFileInfo *info, gboolean is_new)
 {
     const char *name = g_file_info_get_name(info);
     const char *disp = g_file_info_get_display_name(info);
@@ -126,27 +129,49 @@ set_row(CrowTab *t, GtkTreeIter *it, GFileInfo *info)
     folded = g_utf8_collate_key_for_filename(lower, -1);
     g_free(lower);
 
-    gtk_list_store_set(t->store, it,
-                       COL_ICON, pix,
-                       COL_NAME, disp,
-                       COL_FILENAME, name,
-                       COL_COLLATE, folded,
-                       COL_IS_DIR, is_dir,
-                       COL_HIDDEN, hidden,
-                       COL_SIZE, (gint64)(is_dir ? 0 : size),
-                       COL_SIZE_STR, size_str,
-                       COL_TYPE, is_dir ? "inode/directory" : (type ? type : ""),
-                       COL_TYPE_STR, is_dir ? _("Folder") : type_description(type),
-                       COL_MTIME, mtime,
-                       COL_MTIME_STR, time_str,
-                       COL_GICON, gicon,
-                       COL_THUMB, tstate,
-                       -1);
+    {
+        static int cols[N_COLS] = {
+            COL_ICON, COL_NAME, COL_FILENAME, COL_COLLATE, COL_IS_DIR, COL_HIDDEN, COL_SIZE,
+            COL_SIZE_STR, COL_TYPE, COL_TYPE_STR, COL_MTIME, COL_MTIME_STR, COL_GICON, COL_THUMB,
+        };
+        GValue v[N_COLS];
+        int    i;
+
+        memset(v, 0, sizeof v);
+        g_value_init(&v[0], GDK_TYPE_PIXBUF);   g_value_set_object(&v[0], pix);
+        g_value_init(&v[1], G_TYPE_STRING);     g_value_set_static_string(&v[1], disp);
+        g_value_init(&v[2], G_TYPE_STRING);     g_value_set_static_string(&v[2], name);
+        g_value_init(&v[3], G_TYPE_STRING);     g_value_set_static_string(&v[3], folded);
+        g_value_init(&v[4], G_TYPE_BOOLEAN);    g_value_set_boolean(&v[4], is_dir);
+        g_value_init(&v[5], G_TYPE_BOOLEAN);    g_value_set_boolean(&v[5], hidden);
+        g_value_init(&v[6], G_TYPE_INT64);      g_value_set_int64(&v[6], is_dir ? 0 : size);
+        g_value_init(&v[7], G_TYPE_STRING);     g_value_set_static_string(&v[7], size_str);
+        g_value_init(&v[8], G_TYPE_STRING);
+        g_value_set_static_string(&v[8], is_dir ? "inode/directory" : (type ? type : ""));
+        g_value_init(&v[9], G_TYPE_STRING);
+        g_value_set_static_string(&v[9], is_dir ? _("Folder") : type_description(type));
+        g_value_init(&v[10], G_TYPE_INT64);     g_value_set_int64(&v[10], mtime);
+        g_value_init(&v[11], G_TYPE_STRING);    g_value_set_static_string(&v[11], time_str);
+        g_value_init(&v[12], G_TYPE_ICON);      g_value_set_object(&v[12], gicon);
+        g_value_init(&v[13], G_TYPE_INT);       g_value_set_int(&v[13], tstate);
+        if (is_new)
+            gtk_list_store_insert_with_valuesv(t->store, it, -1, cols, v, N_COLS);
+        else
+            gtk_list_store_set_valuesv(t->store, it, cols, v, N_COLS);
+        for (i = 0; i < N_COLS; i++)
+            g_value_unset(&v[i]);
+    }
     g_object_unref(pix);
     g_object_unref(gicon);
     g_free(folded);
     g_free(size_str);
     g_free(time_str);
+}
+
+static void
+set_row(CrowTab *t, GtkTreeIter *it, GFileInfo *info)
+{
+    set_row_full(t, it, info, FALSE);
 }
 
 static void
@@ -177,8 +202,7 @@ upsert(CrowTab *t, GFileInfo *info)
         set_row(t, it, info);
     } else {
         GtkTreeIter iter;
-        gtk_list_store_insert(t->store, &iter, 0);
-        set_row(t, &iter, info);
+        set_row_full(t, &iter, info, TRUE);
         it = g_slice_dup(GtkTreeIter, &iter);
         g_hash_table_insert(t->rows, g_strdup(name), it);
     }
@@ -254,12 +278,15 @@ tab_apply_sort(CrowTab *t)
 {
     int i;
 
+    if (t->detached)   /* se ordena una sola vez, al conectar (attach_model) */
+        goto indicators;
     /* se fuerza un reordenamiento aunque la columna sea la misma */
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(t->store),
                                          GTK_TREE_SORTABLE_UNSORTED_SORT_COLUMN_ID,
                                          GTK_SORT_ASCENDING);
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(t->store), prefs.sort,
                                          GTK_SORT_ASCENDING);
+indicators:
     if (t->treeview)
         for (i = 0; i < N_SORTS; i++) {
             gtk_tree_view_column_set_sort_indicator(t->cols[i], i == (int)prefs.sort);
@@ -369,34 +396,38 @@ redraw_icon(GtkTreeModel *m, GtkTreePath *p, GtkTreeIter *it, gpointer data)
     return FALSE;
 }
 
+/* Medidas como las de PCManFM: el ancho de la etiqueta es el ícono más
+ * 40 px (con miniaturas grandes, apenas más que la miniatura), el nombre
+ * en dos renglones como mucho (tres con íconos grandes) y poco espacio
+ * entre filas. El ícono tiene tamaño fijo: una miniatura que llega no
+ * cambia la grilla. */
 static void
 setup_iconview_geometry(CrowTab *t)
 {
-    GtkIconView *iv = GTK_ICON_VIEW(t->iconview);
-    GList       *cells = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(iv));
-    GtkCellRenderer *text = t->mode == VIEW_COMPACT ? g_list_nth_data(cells, 1) : NULL;
-    int          w;
+    ExoIconView     *iv = EXO_ICON_VIEW(t->iconview);
+    GtkCellRenderer *pix = g_object_get_data(G_OBJECT(iv), "crow-pix");
+    GtkCellRenderer *text = g_object_get_data(G_OBJECT(iv), "crow-text");
+    int              size = current_icon_size(t), w;
 
     if (t->mode == VIEW_COMPACT) {
-        w = 200;
-        gtk_icon_view_set_item_width(iv, w);
-        gtk_icon_view_set_row_spacing(iv, 0);
-        gtk_icon_view_set_column_spacing(iv, 4);
-        gtk_icon_view_set_margin(iv, 4);
-        gtk_icon_view_set_spacing(iv, 4);
-        if (text)
-            g_object_set(text, "wrap-width", -1, "ellipsize", PANGO_ELLIPSIZE_END,
-                         "width", w - COMPACT_ICON_SIZE - 12, "xalign", 0.0, NULL);
+        gtk_cell_renderer_set_fixed_size(pix, size + 4, size + 4);
+        g_object_set(text, "wrap-width", 200, "max-lines", 1, "xalign", 0.0, "yalign", 0.5,
+                     "alignment", PANGO_ALIGN_LEFT, "xpad", 2, NULL);
+        exo_icon_view_set_row_spacing(iv, 0);
+        exo_icon_view_set_column_spacing(iv, 12);
+        exo_icon_view_set_margin(iv, 4);
+        exo_icon_view_set_spacing(iv, 4);
     } else {
-        /* las etiquetas crecen con el ícono, pero no tanto */
-        w = MAX(96, prefs.icon_size + (prefs.icon_size >= 128 ? 16 : 40));
-        gtk_icon_view_set_item_width(iv, w);
-        gtk_icon_view_set_row_spacing(iv, 6);
-        gtk_icon_view_set_column_spacing(iv, 6);
-        gtk_icon_view_set_margin(iv, 8);
-        gtk_icon_view_set_spacing(iv, 2);
+        w = size < 96 ? size + 40 : size + 16;
+        gtk_cell_renderer_set_fixed_size(pix, size + 4, size + 4);
+        g_object_set(text, "wrap-width", w, "max-lines", size < 96 ? 2 : 3,
+                     "wrap-mode", PANGO_WRAP_WORD_CHAR, "alignment", PANGO_ALIGN_CENTER,
+                     "xalign", 0.5, "yalign", 0.0, "xpad", 2, "ypad", 1, NULL);
+        exo_icon_view_set_row_spacing(iv, MIN(12, 2 + size / 8));
+        exo_icon_view_set_column_spacing(iv, 4);
+        exo_icon_view_set_margin(iv, 6);
+        exo_icon_view_set_spacing(iv, 2);
     }
-    g_list_free(cells);
 }
 
 void
@@ -454,7 +485,7 @@ request_thumbs_idle(gpointer data)
 
     t->thumb_idle = 0;
     if (!use_thumbs(t) || !t->iconview || !t->cancel ||
-        !gtk_icon_view_get_visible_range(GTK_ICON_VIEW(t->iconview), &start, &end))
+        !exo_icon_view_get_visible_range(EXO_ICON_VIEW(t->iconview), &start, &end))
         return FALSE;
 
     rows = g_array_new(FALSE, FALSE, sizeof(GtkTreeIter));
@@ -565,9 +596,12 @@ tab_from_cancel(GCancellable *c)
     return g_object_get_data(G_OBJECT(c), "tab");
 }
 
+static void attach_model(CrowTab *t);
+
 static void
 finish_loading(CrowTab *t)
 {
+    attach_model(t);
     set_loading(t, FALSE);
     tab_request_thumbs(t);
     if (t->select_after) {
@@ -719,12 +753,88 @@ stop_listing(CrowTab *t)
     }
 }
 
+/* ---- modelo nuevo por listado ----------------------------------------- *
+ *
+ * Con miles de archivos, agregarlos de a uno con la vista conectada y la
+ * lista ordenada es lentísimo: por cada uno se reordena y GtkIconView
+ * rehace todo (crece al cuadrado: 7000 archivos, más de 12 segundos).
+ * Por eso cada listado arma una lista nueva, desordenada y sin vista; al
+ * terminar se ordena una sola vez y recién ahí se conecta. Si el listado
+ * tarda (una carpeta de red), se conecta a los 400 ms y lo que falta va
+ * apareciendo, ya en su lugar. */
+
+static GtkListStore *
+new_store(void)
+{
+    GtkListStore *st = gtk_list_store_new(N_COLS,
+                                          GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
+                                          G_TYPE_BOOLEAN, G_TYPE_BOOLEAN,
+                                          G_TYPE_INT64, G_TYPE_STRING,
+                                          G_TYPE_STRING, G_TYPE_STRING,
+                                          G_TYPE_INT64, G_TYPE_STRING, G_TYPE_ICON, G_TYPE_INT);
+    int i;
+    for (i = 0; i < N_SORTS; i++)
+        gtk_tree_sortable_set_sort_func(GTK_TREE_SORTABLE(st), i, cmp_rows, GINT_TO_POINTER(i), NULL);
+    return st;
+}
+
+static void
+set_views_model(CrowTab *t, GtkTreeModel *m)
+{
+    if (t->iconview)
+        exo_icon_view_set_model(EXO_ICON_VIEW(t->iconview), m);
+    if (t->treeview)
+        gtk_tree_view_set_model(GTK_TREE_VIEW(t->treeview), m);
+}
+
+static void
+detach_model(CrowTab *t)
+{
+    set_views_model(t, NULL);
+    if (t->filter)
+        g_object_unref(t->filter);
+    if (t->store)
+        g_object_unref(t->store);
+    t->store = new_store();
+    t->filter = gtk_tree_model_filter_new(GTK_TREE_MODEL(t->store), NULL);
+    gtk_tree_model_filter_set_visible_func(GTK_TREE_MODEL_FILTER(t->filter), row_visible, t, NULL);
+    t->detached = TRUE;
+}
+
+static void
+attach_model(CrowTab *t)
+{
+    if (t->attach_id) {
+        g_source_remove(t->attach_id);
+        t->attach_id = 0;
+    }
+    if (!t->detached)
+        return;
+    t->detached = FALSE;
+    tab_apply_sort(t);   /* una sola vez, sin nadie escuchando */
+    set_views_model(t, t->filter);
+    tab_apply_sort(t);   /* indicadores de la vista detallada */
+}
+
+static gboolean
+attach_timeout(gpointer data)
+{
+    CrowTab *t = data;
+    t->attach_id = 0;
+    attach_model(t);
+    tab_request_thumbs(t);
+    return FALSE;
+}
+
 static void
 load(CrowTab *t)
 {
     stop_listing(t);
     g_hash_table_remove_all(t->rows);
-    gtk_list_store_clear(t->store);
+    detach_model(t);
+    if (t->attach_id)
+        g_source_remove(t->attach_id);
+    t->attach_id = g_timeout_add(400, attach_timeout, t);
     t->n_items = t->n_hidden = 0;
     t->total_size = 0;
     show_error(t, NULL);
@@ -845,7 +955,7 @@ static GList *
 selected_paths(CrowTab *t)
 {
     if (t->iconview)
-        return gtk_icon_view_get_selected_items(GTK_ICON_VIEW(t->iconview));
+        return exo_icon_view_get_selected_items(EXO_ICON_VIEW(t->iconview));
     if (t->treeview) {
         GtkTreeSelection *s = gtk_tree_view_get_selection(GTK_TREE_VIEW(t->treeview));
         return gtk_tree_selection_get_selected_rows(s, NULL);
@@ -897,7 +1007,7 @@ void
 tab_select_all(CrowTab *t)
 {
     if (t->iconview)
-        gtk_icon_view_select_all(GTK_ICON_VIEW(t->iconview));
+        exo_icon_view_select_all(EXO_ICON_VIEW(t->iconview));
     else if (t->treeview)
         gtk_tree_selection_select_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(t->treeview)));
 }
@@ -963,10 +1073,10 @@ select_name(CrowTab *t, const char *name)
         return;
     p = gtk_tree_model_get_path(t->filter, &fit);
     if (t->iconview) {
-        gtk_icon_view_unselect_all(GTK_ICON_VIEW(t->iconview));
-        gtk_icon_view_select_path(GTK_ICON_VIEW(t->iconview), p);
-        gtk_icon_view_set_cursor(GTK_ICON_VIEW(t->iconview), p, NULL, FALSE);
-        gtk_icon_view_scroll_to_path(GTK_ICON_VIEW(t->iconview), p, FALSE, 0, 0);
+        exo_icon_view_unselect_all(EXO_ICON_VIEW(t->iconview));
+        exo_icon_view_select_path(EXO_ICON_VIEW(t->iconview), p);
+        exo_icon_view_set_cursor(EXO_ICON_VIEW(t->iconview), p, NULL, FALSE);
+        exo_icon_view_scroll_to_path(EXO_ICON_VIEW(t->iconview), p, FALSE, 0, 0);
     } else if (t->treeview) {
         gtk_tree_view_set_cursor(GTK_TREE_VIEW(t->treeview), p, NULL, FALSE);
         gtk_tree_view_scroll_to_cell(GTK_TREE_VIEW(t->treeview), p, NULL, FALSE, 0, 0);
@@ -1046,7 +1156,7 @@ tab_activate_selection(CrowTab *t, gboolean new_tab)
 /* ---- vistas --------------------------------------------------------- */
 
 static void
-on_item_activated(GtkIconView *iv, GtkTreePath *p, CrowTab *t)
+on_item_activated(ExoIconView *iv, GtkTreePath *p, CrowTab *t)
 {
     tab_activate_selection(t, FALSE);
 }
@@ -1063,6 +1173,18 @@ on_selection_changed(gpointer w, CrowTab *t)
     crow_window_update_status(t->win);
 }
 
+/* El elemento bajo un clic. ExoIconView recibe los clics en su ventana
+ * interna, que se mueve con el scroll: hay que pasar a coordenadas del
+ * widget. */
+static GtkTreePath *
+icon_path_at_event(GtkWidget *w, GdkEventButton *ev)
+{
+    int x = (int)ev->x, y = (int)ev->y;
+    if (ev->window != gtk_widget_get_window(w))
+        exo_icon_view_icon_to_widget_coords(EXO_ICON_VIEW(w), x, y, &x, &y);
+    return exo_icon_view_get_path_at_pos(EXO_ICON_VIEW(w), x, y);
+}
+
 /* Clic derecho: si el elemento no estaba elegido, queda elegido solo él;
  * sobre el fondo, se deselecciona todo y sale el menú de la carpeta. */
 static gboolean
@@ -1072,20 +1194,20 @@ popup_at(CrowTab *t, GtkWidget *w, GdkEventButton *ev)
     gboolean     on_item;
 
     if (t->iconview)
-        p = gtk_icon_view_get_path_at_pos(GTK_ICON_VIEW(w), (int)ev->x, (int)ev->y);
+        p = icon_path_at_event(w, ev);
     else
         gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y,
                                       &p, NULL, NULL, NULL);
     on_item = p != NULL;
     gtk_widget_grab_focus(w);
     if (t->iconview) {
-        GtkIconView *iv = GTK_ICON_VIEW(w);
+        ExoIconView *iv = EXO_ICON_VIEW(w);
         if (!p)
-            gtk_icon_view_unselect_all(iv);
-        else if (!gtk_icon_view_path_is_selected(iv, p)) {
-            gtk_icon_view_unselect_all(iv);
-            gtk_icon_view_select_path(iv, p);
-            gtk_icon_view_set_cursor(iv, p, NULL, FALSE);
+            exo_icon_view_unselect_all(iv);
+        else if (!exo_icon_view_path_is_selected(iv, p)) {
+            exo_icon_view_unselect_all(iv);
+            exo_icon_view_select_path(iv, p);
+            exo_icon_view_set_cursor(iv, p, NULL, FALSE);
         }
     } else {
         GtkTreeSelection *sel = gtk_tree_view_get_selection(GTK_TREE_VIEW(w));
@@ -1127,7 +1249,7 @@ on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
     if (ev->type != GDK_BUTTON_PRESS || ev->button != 2)
         return FALSE;
     if (t->iconview)
-        p = gtk_icon_view_get_path_at_pos(GTK_ICON_VIEW(w), (int)ev->x, (int)ev->y);
+        p = icon_path_at_event(w, ev);
     else
         gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y,
                                       &p, NULL, NULL, NULL);
@@ -1169,7 +1291,7 @@ on_col_width(GtkTreeViewColumn *col, GParamSpec *ps, gpointer data)
 static GtkWidget *
 make_treeview(CrowTab *t)
 {
-    GtkWidget         *tv = gtk_tree_view_new_with_model(t->filter);
+    GtkWidget         *tv = gtk_tree_view_new_with_model(t->detached ? NULL : t->filter);
     GtkCellRenderer   *r;
     GtkTreeViewColumn *c;
     static const struct { const char *title; int col; float xalign; } cols[N_SORTS] = {
@@ -1223,29 +1345,58 @@ make_treeview(CrowTab *t)
     return tv;
 }
 
+/* El nombre completo, solo si en la vista quedó cortado con «…» */
+static gboolean
+on_icon_tooltip(GtkWidget *w, int x, int y, gboolean kbd, GtkTooltip *tip, CrowTab *t)
+{
+    GtkTreePath *p;
+    GtkTreeIter  it;
+    GtkCellRenderer *text = g_object_get_data(G_OBJECT(w), "crow-text");
+    char        *name = NULL;
+    gboolean     show = FALSE;
+
+    if (kbd || !(p = exo_icon_view_get_path_at_pos(EXO_ICON_VIEW(w), x, y)))
+        return FALSE;
+    if (gtk_tree_model_get_iter(t->filter, &it, p))
+        gtk_tree_model_get(t->filter, &it, COL_NAME, &name, -1);
+    if (name && text && crow_cell_text_is_cut(text, w, name)) {
+        gtk_tooltip_set_text(tip, name);
+        show = TRUE;
+    }
+    g_free(name);
+    gtk_tree_path_free(p);
+    return show;
+}
+
 static GtkWidget *
 make_iconview(CrowTab *t, gboolean compact)
 {
-    GtkWidget *iv = gtk_icon_view_new_with_model(t->filter);
+    GtkWidget       *iv = exo_icon_view_new();
+    GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
+    GtkCellRenderer *tr = crow_cell_text_new();
 
-    gtk_icon_view_set_selection_mode(GTK_ICON_VIEW(iv), GTK_SELECTION_MULTIPLE);
+    if (!t->detached)
+        exo_icon_view_set_model(EXO_ICON_VIEW(iv), t->filter);
+    exo_icon_view_set_selection_mode(EXO_ICON_VIEW(iv), GTK_SELECTION_MULTIPLE);
     if (compact) {
-        /* compacta: ícono chico y el nombre al lado, cortado con "…" */
-        GtkCellRenderer *pr = gtk_cell_renderer_pixbuf_new();
-        GtkCellRenderer *tr = gtk_cell_renderer_text_new();
-        gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv), GTK_ORIENTATION_HORIZONTAL);
-        gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), pr, FALSE);
-        gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), pr, "pixbuf", COL_ICON);
-        gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), tr, TRUE);
-        gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), tr, "text", COL_NAME);
+        /* compacta: ícono chico y el nombre al lado, en columnas que se
+         * leen de arriba abajo (como la vista compacta de PCManFM) */
+        exo_icon_view_set_layout_mode(EXO_ICON_VIEW(iv), EXO_ICON_VIEW_LAYOUT_COLS);
+        exo_icon_view_set_orientation(EXO_ICON_VIEW(iv), GTK_ORIENTATION_HORIZONTAL);
     } else {
-        /* íconos: las columnas propias de GtkIconView, que centran el
-         * nombre debajo del ícono o la miniatura */
-        gtk_icon_view_set_item_orientation(GTK_ICON_VIEW(iv), GTK_ORIENTATION_VERTICAL);
-        gtk_icon_view_set_pixbuf_column(GTK_ICON_VIEW(iv), COL_ICON);
-        gtk_icon_view_set_text_column(GTK_ICON_VIEW(iv), COL_NAME);
+        exo_icon_view_set_orientation(EXO_ICON_VIEW(iv), GTK_ORIENTATION_VERTICAL);
     }
-    gtk_icon_view_set_tooltip_column(GTK_ICON_VIEW(iv), -1);
+    g_object_set(pr, "follow-state", TRUE, NULL);
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), pr, FALSE);
+    gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), pr, "pixbuf", COL_ICON);
+    gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(iv), tr, FALSE);
+    gtk_cell_layout_add_attribute(GTK_CELL_LAYOUT(iv), tr, "text", COL_NAME);
+    g_object_set_data(G_OBJECT(iv), "crow-pix", pr);   /* ExoIconView no tiene get_cells */
+    g_object_set_data(G_OBJECT(iv), "crow-text", tr);
+    /* escribir un nombre salta a él (como en PCManFM) */
+    exo_icon_view_set_search_column(EXO_ICON_VIEW(iv), COL_NAME);
+    gtk_widget_set_has_tooltip(iv, TRUE);
+    g_signal_connect(iv, "query-tooltip", G_CALLBACK(on_icon_tooltip), t);
 
     g_signal_connect(iv, "item-activated", G_CALLBACK(on_item_activated), t);
     g_signal_connect(iv, "selection-changed", G_CALLBACK(on_selection_changed), t);
@@ -1272,11 +1423,12 @@ tab_set_view(CrowTab *t, ViewMode mode)
         t->iconview = t->treeview = NULL;
     }
     t->mode = mode;
-    /* en las vistas de íconos los elementos se reacomodan al ancho:
-     * sin barra horizontal */
+    /* íconos: los elementos se reacomodan al ancho, sin barra horizontal.
+     * Compacta: columnas de arriba abajo, con barra horizontal (sin ella,
+     * la ventana pediría el ancho de todas las columnas). */
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(t->scroll),
-                                   mode == VIEW_DETAILS ? GTK_POLICY_AUTOMATIC : GTK_POLICY_NEVER,
-                                   GTK_POLICY_AUTOMATIC);
+                                   mode == VIEW_ICONS ? GTK_POLICY_NEVER : GTK_POLICY_AUTOMATIC,
+                                   mode == VIEW_COMPACT ? GTK_POLICY_NEVER : GTK_POLICY_AUTOMATIC);
     if (mode == VIEW_DETAILS) {
         t->treeview = make_treeview(t);
         gtk_container_add(GTK_CONTAINER(t->scroll), t->treeview);
@@ -1305,18 +1457,9 @@ tab_new(CrowWindow *w, GFile *dir)
 {
     CrowTab   *t = g_new0(CrowTab, 1);
     GtkWidget *content;
-    int        i;
 
     t->win = w;
-    t->store = gtk_list_store_new(N_COLS,
-                                  GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
-                                  G_TYPE_BOOLEAN, G_TYPE_BOOLEAN,
-                                  G_TYPE_INT64, G_TYPE_STRING,
-                                  G_TYPE_STRING, G_TYPE_STRING,
-                                  G_TYPE_INT64, G_TYPE_STRING, G_TYPE_ICON, G_TYPE_INT);
-    for (i = 0; i < N_SORTS; i++)
-        gtk_tree_sortable_set_sort_func(GTK_TREE_SORTABLE(t->store), i, cmp_rows,
-                                        GINT_TO_POINTER(i), NULL);
+    t->store = new_store();
     t->filter = gtk_tree_model_filter_new(GTK_TREE_MODEL(t->store), NULL);
     gtk_tree_model_filter_set_visible_func(GTK_TREE_MODEL_FILTER(t->filter),
                                            row_visible, t, NULL);
@@ -1366,6 +1509,8 @@ tab_free(CrowTab *t)
 {
     if (t->thumb_idle)
         g_source_remove(t->thumb_idle);
+    if (t->attach_id)
+        g_source_remove(t->attach_id);
     g_signal_handlers_disconnect_by_data(t->vadj, t);
     g_object_unref(t->vadj);
     stop_listing(t);

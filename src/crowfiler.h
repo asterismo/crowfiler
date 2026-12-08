@@ -14,6 +14,7 @@
 #include <gio/gio.h>
 #include <gdk/gdkkeysyms.h>
 #include <libintl.h>
+#include "exo/exo-icon-view.h"
 
 /* Traducciones (gettext). Los textos del código están en inglés; el
  * español y los demás idiomas están en po/. */
@@ -111,6 +112,8 @@ struct _CrowTab {
     GtkWidget *label, *label_box, *spinner;
     guint      thumb_idle;          /* pedir las miniaturas de lo visible */
     ViewMode   mode;                /* vista armada en este momento */
+    gboolean   detached;            /* listando: el modelo todavía no está en la vista */
+    guint      attach_id;           /* conectarlo igual si el listado tarda */
     char      *filter_raw;          /* lo escrito en "Filtrar" (Ctrl+F), o NULL */
     char      *filter_key;          /* lo mismo, en minúsculas y normalizado */
 };
@@ -221,6 +224,10 @@ GList    *apps_for_type(const char *type);
 gboolean  launch_with(GtkWindow *parent, GAppInfo *app, GList *files);
 GAppInfo *choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *remember);
 void      open_with_dialog(GtkWindow *parent, GList *files, const char *type);
+
+/* ---- nombre bajo el ícono, como en PCManFM (celltext.c) ------------- */
+GtkCellRenderer *crow_cell_text_new(void);
+gboolean         crow_cell_text_is_cut(GtkCellRenderer *cell, GtkWidget *widget, const char *text);
 
 /* ---- tareas en segundo plano (jobs.c) -------------------------------- */
 typedef enum { JOB_COPY, JOB_MOVE, JOB_DELETE, JOB_COMPRESS, JOB_EXTRACT } JobKind;

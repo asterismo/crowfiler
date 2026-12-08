@@ -30,14 +30,30 @@ y buscar.
     Las pestañas se pueden reordenar arrastrándolas.
   - Con una sola pestaña, la fila de pestañas no se muestra.
 - **Tres vistas**, que se cambian desde *Ver*:
-  - **Íconos** (*Ctrl+1*). El tamaño va de 24 a 256 px con el
+  - **Íconos** (*Ctrl+1*), como en PCManFM: el nombre centrado debajo, en
+    dos renglones como mucho y con «…» si no entra (el nombre completo
+    sale al pasar el mouse), sin guiones agregados al partir palabras y
+    con poco espacio entre filas. El tamaño va de 24 a 256 px con el
     deslizador de la barra de estado o con *Ctrl+*`+` y *Ctrl+*`-`
     (*Ctrl+0* vuelve al normal).
   - **Detallada** (*Ctrl+2*), con columnas de nombre, tamaño, tipo y fecha.
     Un clic en el encabezado ordena por esa columna y otro clic invierte el
     orden. El ancho de las columnas se recuerda.
   - **Compacta** (*Ctrl+3*): íconos chicos con el nombre al lado, en
-    columnas.
+    columnas que se leen de arriba abajo (la rueda del mouse las corre de
+    costado).
+  - En íconos y compacta se selecciona **arrastrando un rectángulo**, y
+    **escribir el principio de un nombre** salta a ese archivo.
+- **Rápido con carpetas enormes**: una carpeta de 7600 archivos abre en
+  menos de medio segundo y el scroll no se traba mientras llegan las
+  miniaturas.
+  - La lista se arma sin la vista conectada y se ordena una sola vez al
+    terminar (agregarlos de a uno, ordenados y con la vista conectada,
+    tardaba más de 12 segundos).
+  - La vista de íconos es la de PCManFM (*ExoIconView*, de libfm), que
+    guarda la medida de cada elemento: el GtkIconView de GTK2 vuelve a
+    medir los 7600 nombres cada vez que cambia uno (por ejemplo, cuando
+    llega una miniatura), y con eso el scroll se trababa.
 - **Miniaturas** de fotos, imágenes y videos en la vista de íconos
   (*Ver → Miniaturas*, *Ctrl+M*), del tamaño de los íconos: se agrandan y
   achican con ellos, de 24 a 256 px.
@@ -468,6 +484,8 @@ src/clip.c      portapapeles (formato de GNOME/Thunar) y arrastrar y soltar
 src/props.c     propiedades: general (tamaño en segundo plano) y permisos
 src/util.c      íconos (con caché), formatos, rutas, abrir con la app asociada
 src/prefs.c     preferencias (~/.config/crowfiler/crowfiler.conf)
+src/celltext.c  el nombre bajo el ícono: renglones con «…», sin guiones
+src/exo/        la vista de íconos de PCManFM (ExoIconView de libfm, LGPL 2+)
 ```
 
 ## Ícono
@@ -485,3 +503,7 @@ los cinco juntos.
 
 Código: GNU GPL v3 o posterior (ver `COPYING`). Copyright © 2026 Santiago Roland Alvarez (@asterismo).
 Ícono: CC BY-SA 4.0.
+
+La vista de íconos de `src/exo/` es ExoIconView, de libexo (Xfce), en la
+versión que mantiene libfm (LXDE) para PCManFM, con licencia LGPL 2 o
+posterior; ver `src/exo/README`.

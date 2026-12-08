@@ -182,9 +182,8 @@ drop_dir_at(CrowTab *t, GtkWidget *view, int x, int y, GtkTreePath **path)
     int          bx, by;
 
     *path = NULL;
-    if (GTK_IS_ICON_VIEW(view)) {
-        gtk_icon_view_convert_widget_to_bin_window_coords(GTK_ICON_VIEW(view), x, y, &bx, &by);
-        p = gtk_icon_view_get_path_at_pos(GTK_ICON_VIEW(view), bx, by);
+    if (EXO_IS_ICON_VIEW(view)) {
+        p = exo_icon_view_get_path_at_pos(EXO_ICON_VIEW(view), x, y);   /* coordenadas del widget */
     } else {
         gtk_tree_view_convert_widget_to_bin_window_coords(GTK_TREE_VIEW(view), x, y, &bx, &by);
         if (!gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(view), bx, by, &p, NULL, NULL, NULL))
@@ -210,8 +209,8 @@ drop_dir_at(CrowTab *t, GtkWidget *view, int x, int y, GtkTreePath **path)
 static void
 highlight(GtkWidget *view, GtkTreePath *p)
 {
-    if (GTK_IS_ICON_VIEW(view))
-        gtk_icon_view_set_drag_dest_item(GTK_ICON_VIEW(view), p, GTK_ICON_VIEW_DROP_INTO);
+    if (EXO_IS_ICON_VIEW(view))
+        exo_icon_view_set_drag_dest_item(EXO_ICON_VIEW(view), p, EXO_ICON_VIEW_DROP_INTO);
     else
         gtk_tree_view_set_drag_dest_row(GTK_TREE_VIEW(view), p, GTK_TREE_VIEW_DROP_INTO_OR_AFTER);
 }
@@ -241,8 +240,8 @@ on_drag_motion(GtkWidget *view, GdkDragContext *ctx, int x, int y, guint time, C
     }
     /* soltar una carpeta sobre sí misma: nada */
     if (p && from_here(ctx, view)) {
-        gboolean sel = GTK_IS_ICON_VIEW(view)
-            ? gtk_icon_view_path_is_selected(GTK_ICON_VIEW(view), p)
+        gboolean sel = EXO_IS_ICON_VIEW(view)
+            ? exo_icon_view_path_is_selected(EXO_ICON_VIEW(view), p)
             : gtk_tree_selection_path_is_selected(gtk_tree_view_get_selection(GTK_TREE_VIEW(view)), p);
         if (sel) {
             highlight(view, NULL);
@@ -340,7 +339,7 @@ on_drag_get(GtkWidget *view, GdkDragContext *ctx, GtkSelectionData *sd, guint in
     g_list_free_full(files, g_object_unref);
 }
 
-/* GtkIconView y GtkTreeView querrían sacar la fila del modelo: no. */
+/* ExoIconView y GtkTreeView querrían sacar la fila del modelo: no. */
 static void
 on_drag_delete(GtkWidget *view, GdkDragContext *ctx, CrowTab *t)
 {
@@ -352,8 +351,8 @@ tab_setup_dnd(CrowTab *t, GtkWidget *view)
 {
     GdkDragAction acts = GDK_ACTION_COPY | GDK_ACTION_MOVE | GDK_ACTION_LINK;
 
-    if (GTK_IS_ICON_VIEW(view))
-        gtk_icon_view_enable_model_drag_source(GTK_ICON_VIEW(view), GDK_BUTTON1_MASK,
+    if (EXO_IS_ICON_VIEW(view))
+        exo_icon_view_enable_model_drag_source(EXO_ICON_VIEW(view), GDK_BUTTON1_MASK,
                                                dnd_targets, G_N_ELEMENTS(dnd_targets), acts);
     else
         gtk_tree_view_enable_model_drag_source(GTK_TREE_VIEW(view), GDK_BUTTON1_MASK,

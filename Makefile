@@ -35,8 +35,10 @@ ALL_CFLAGS = $(CFLAGS) -std=gnu99 -Wall -Wextra -Wno-unused-parameter \
            $(shell pkg-config --cflags $(PKGS))
 ALL_LIBS = $(shell pkg-config --libs $(PKGS)) -lm $(LDLIBS)
 
-SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/openwith.c src/ops.c src/props.c src/jobs.c src/clip.c src/archive.c src/term.c src/search.c src/shortcuts.c
-OBJ = $(SRC:.c=.o)
+SRC = src/main.c src/window.c src/tab.c src/places.c src/util.c src/prefs.c src/thumbs.c src/openwith.c src/ops.c src/props.c src/jobs.c src/clip.c src/archive.c src/term.c src/search.c src/shortcuts.c src/celltext.c
+# la vista de íconos de PCManFM (ExoIconView de libfm, LGPL 2+; ver src/exo/README)
+EXO_SRC = src/exo/exo-icon-view.c src/exo/exo-marshal.c src/exo/exo-private.c src/exo/exo-string.c
+OBJ = $(SRC:.c=.o) $(EXO_SRC:.c=.o)
 HDR = src/crowfiler.h src/jobs-priv.h
 
 ICON_SIZES = 16 22 24 32 48 64 128 256
@@ -59,6 +61,12 @@ $(APP): $(OBJ)
 
 src/%.o: src/%.c $(HDR)
 	$(CC) $(ALL_CFLAGS) -c -o $@ $<
+
+# código de otro proyecto: se compila tal cual, sin nuestros avisos
+src/exo/%.o: src/exo/%.c src/exo/*.h
+	$(CC) $(CFLAGS) -std=gnu99 -w -D_FILE_OFFSET_BITS=64 -DGETTEXT_PACKAGE=\"$(APP)\" \
+	    -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_70 -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_2_70 \
+	    $(shell pkg-config --cflags $(PKGS)) -c -o $@ $<
 
 # Traducciones: po/*.po -> locale/LANG/LC_MESSAGES/crowfiler.mo
 # (sin msgfmt se compila igual, solo que en inglés)

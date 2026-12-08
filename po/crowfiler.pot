@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler 0.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-08 00:21-0300\n"
+"POT-Creation-Date: 2026-12-08 00:49-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -420,57 +420,57 @@ msgstr ""
 msgid "Icon size"
 msgstr ""
 
-#: src/tab.c:139 src/search.c:493
+#: src/tab.c:152 src/search.c:493
 msgid "Folder"
 msgstr ""
 
-#: src/tab.c:638
+#: src/tab.c:672
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr ""
 
-#: src/tab.c:640
+#: src/tab.c:674
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr ""
 
-#: src/tab.c:642
+#: src/tab.c:676
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr ""
 
-#: src/tab.c:830 src/places.c:318
+#: src/tab.c:940 src/places.c:318
 msgid "Home"
 msgstr ""
 
-#: src/tab.c:832 src/places.c:329
+#: src/tab.c:942 src/places.c:329
 msgid "Trash"
 msgstr ""
 
-#: src/tab.c:1003
+#: src/tab.c:1113
 msgid "Could not open the file"
 msgstr ""
 
-#: src/tab.c:1033
+#: src/tab.c:1143
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tab.c:1176 src/search.c:480
+#: src/tab.c:1298 src/search.c:480
 msgid "Name"
 msgstr ""
 
-#: src/tab.c:1177 src/search.c:494
+#: src/tab.c:1299 src/search.c:494
 msgid "Size"
 msgstr ""
 
-#: src/tab.c:1178
+#: src/tab.c:1300
 msgid "Type"
 msgstr ""
 
-#: src/tab.c:1179 src/search.c:495
+#: src/tab.c:1301 src/search.c:495
 msgid "Modified"
 msgstr ""
 

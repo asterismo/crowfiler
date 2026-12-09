@@ -165,6 +165,7 @@ struct _CrowWindow {
     char           *term_dir;         /* donde creemos que está el shell */
     gint64          term_expect_until;
     guint           term_poll;
+    gboolean        term_xfocus;      /* xterm: el foco del teclado (de X) lo tiene la terminal */
 
     /* filtrar la carpeta (Ctrl+F) */
     GtkWidget      *filterbar, *filter_entry;
@@ -189,7 +190,9 @@ typedef struct {
     int      density;               /* espaciado: 0 compacto, 1 normal, 2 amplio */
     gboolean terminal;              /* terminal abajo (F4) */
     int      terminal_height;
-    char    *terminal_font;         /* de la terminal de abajo */
+    char    *terminal_font;         /* de la terminal de abajo: familia, estilo y tamaño */
+    char    *terminal_fg;           /* color del texto ("#d3d7cf") */
+    char    *terminal_bg;           /* color del fondo ("#2e3436") */
     char    *terminal_cmd;          /* la externa (Ctrl+Alt+T); vacío: la primera que haya */
 } Prefs;
 
@@ -202,6 +205,7 @@ CrowWindow *crow_window_new(void);
 CrowTab    *crow_window_add_tab(CrowWindow *w, GFile *dir, gboolean switch_to);
 CrowTab    *crow_window_add_search(CrowWindow *w, CrowFind *find);
 void        crow_windows_files_changed(void);
+void        crow_windows_terminal_changed(void);
 CrowTab    *crow_window_current_tab(CrowWindow *w);
 void        crow_window_close_tab(CrowWindow *w, CrowTab *t);
 void        crow_window_tab_changed(CrowWindow *w, CrowTab *t);  /* ubicación o contenido */
@@ -222,6 +226,9 @@ gboolean term_key(CrowWindow *w, GdkEventKey *ev);
 gboolean term_has_focus(CrowWindow *w);
 void     term_destroy(CrowWindow *w);
 void     term_open_external(GtkWindow *parent, GFile *dir);
+void     term_prefs_dialog(CrowWindow *w);   /* colores y letra */
+void     term_window_setup(CrowWindow *w);   /* el foco del teclado con xterm */
+void     term_apply(CrowWindow *w);          /* colores y letra nuevos */
 
 /* ---- buscar (search.c) y atajos (shortcuts.c) ------------------------ */
 void      find_dialog(CrowWindow *w);
@@ -277,7 +284,7 @@ typedef enum { JOB_COPY, JOB_MOVE, JOB_DELETE, JOB_COMPRESS, JOB_EXTRACT } JobKi
 void     job_start(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest);
 void     job_start_archive(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest,
                            int fmt, const char *name);
-void     delete_files(GtkWindow *parent, GList *files);
+void     delete_files(GtkWindow *parent, GList *files, gboolean ask);
 gboolean jobs_running(void);
 void     crow_window_job_done(GtkWindow *win, GFile *dest, GList *names, gboolean long_job);
 int      crow_window_count(void);

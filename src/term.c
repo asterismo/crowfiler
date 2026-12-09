@@ -13,7 +13,15 @@
  * Sin vte2 se usa un xterm metido en la ventana (xterm -into), sin
  * dependencias nuevas. Ahí la terminal no se puede escribir desde
  * afuera: sigue a la pestaña solo hacia un lado (de la terminal a los
- * archivos) y arranca en la carpeta de la pestaña.
+ * archivos) y arranca en la carpeta de la pestaña. xterm no habla XEmbed,
+ * así que el foco del teclado se maneja a mano: un clic en el xterm (o F4)
+ * le da el foco de X, y cuando el foco de GTK vuelve a los archivos, se lo
+ * devuelve a la ventana. Los clics se ven con XInput2 (eventos "raw" de
+ * la raíz, que llegan a todos sin quitárselos a nadie): un agarre pasivo
+ * sobre el xterm no sirve, porque el del gestor de ventanas lo tapa.
+ *
+ * Los colores del texto y del fondo y la letra (familia, estilo y tamaño)
+ * se eligen en Ver → Apariencia de la terminal.
  */
 #include <string.h>
 #include <signal.h>
@@ -21,10 +29,26 @@
 #include "crowfiler.h"
 #ifdef HAVE_VTE
 #include <vte/vte.h>
+#else
+#include <gdk/gdkx.h>
+#include <X11/Xlib.h>
+#include <X11/keysym.h>
+#include <X11/extensions/XInput2.h>
 #endif
 
-/* colores Tango, como las terminales de GNOME 2 y XFCE */
-static const char *fg_color = "#d3d7cf", *bg_color = "#2e3436";
+#define DEFAULT_FG "#d3d7cf"   /* Tango, como las terminales de GNOME 2 y XFCE */
+#define DEFAULT_BG "#2e3436"
+
+/* los colores elegidos, o los de siempre si están mal escritos */
+static void
+term_colors(GdkColor *fg, GdkColor *bg)
+{
+    if (!prefs.terminal_fg || !gdk_color_parse(prefs.terminal_fg, fg))
+        gdk_color_parse(DEFAULT_FG, fg);
+    if (!prefs.terminal_bg || !gdk_color_parse(prefs.terminal_bg, bg))
+        gdk_color_parse(DEFAULT_BG, bg);
+}
+
 #ifdef HAVE_VTE
 static const char *palette_hex[16] = {
     "#2e3436", "#cc0000", "#4e9a06", "#c4a000", "#3465a4", "#75507b", "#06989a", "#d3d7cf",
@@ -122,6 +146,12 @@ child_of(GPid parent)
 /* ---- armar y desarmar ---------------------------------------------------- */
 
 static void term_gone(CrowWindow *w);
+#ifndef HAVE_VTE
+static void xterm_focus(CrowWindow *w, Time when);
+static void xterm_unfocus(CrowWindow *w);
+static GSList *xterms;   /* ventanas con un xterm adentro */
+static gboolean refocus_idle(gpointer data);
+#endif
 
 static gboolean
 poll_cwd(gpointer data)
@@ -179,6 +209,10 @@ term_gone(CrowWindow *w)
     if (w->term_pid)
         g_spawn_close_pid(w->term_pid);
     w->term_pid = w->term_shell = 0;
+    w->term_xfocus = FALSE;
+#ifndef HAVE_VTE
+    xterms = g_slist_remove(xterms, w);
+#endif
     g_free(w->term_dir);
     w->term_dir = NULL;
     if (gtk_widget_get_visible(w->term_box)) {
@@ -213,8 +247,7 @@ build_vte(CrowWindow *w, const char *dir)
     GError    *err = NULL;
     int        i;
 
-    gdk_color_parse(fg_color, &fg);
-    gdk_color_parse(bg_color, &bg);
+    term_colors(&fg, &bg);
     for (i = 0; i < 16; i++)
         gdk_color_parse(palette_hex[i], &pal[i]);
     vte_terminal_set_colors(VTE_TERMINAL(vt), &fg, &bg, pal, 16);
@@ -255,11 +288,184 @@ on_plug_removed(GtkSocket *s, CrowWindow *w)
     return TRUE;
 }
 
+/* ---- el foco del teclado con xterm ---- */
+
+static Window
+plug_xid(CrowWindow *w)
+{
+    GdkWindow *pw = w->term && GTK_IS_SOCKET(w->term) ? gtk_socket_get_plug_window(GTK_SOCKET(w->term)) : NULL;
+    return pw ? GDK_WINDOW_XID(pw) : None;
+}
+
+/* El teclado, al xterm (como hace un gestor de ventanas con un clic). */
+static void
+xterm_focus(CrowWindow *w, Time when)
+{
+    Window x = plug_xid(w);
+
+    if (!x || !gtk_widget_get_visible(w->term_box))
+        return;
+    w->term_xfocus = TRUE;   /* antes de grab_focus: así set-focus no lo devuelve */
+    if (gtk_window_get_focus(GTK_WINDOW(w->win)) != w->term)
+        gtk_widget_grab_focus(w->term);
+    gdk_error_trap_push();
+    XSetInputFocus(GDK_WINDOW_XDISPLAY(w->win->window), x, RevertToParent, when);
+    XSync(GDK_WINDOW_XDISPLAY(w->win->window), False);
+    gdk_error_trap_pop();
+}
+
+/* El teclado, de vuelta a la ventana (a los archivos). */
+static void
+xterm_unfocus(CrowWindow *w)
+{
+    if (!w->term_xfocus || !w->win->window)
+        return;
+    w->term_xfocus = FALSE;
+    gdk_error_trap_push();
+    XSetInputFocus(GDK_WINDOW_XDISPLAY(w->win->window), GDK_WINDOW_XID(w->win->window),
+                   RevertToParent, CurrentTime);
+    XSync(GDK_WINDOW_XDISPLAY(w->win->window), False);
+    gdk_error_trap_pop();
+}
+
+static gboolean
+map_focus_idle(gpointer data)
+{
+    CrowWindow *w = data;
+    Window      x = plug_xid(w);
+    XWindowAttributes at;
+
+    if (!w->term || !x)
+        return FALSE;
+    gdk_error_trap_push();
+    if (!XGetWindowAttributes(GDK_WINDOW_XDISPLAY(w->win->window), x, &at) || at.map_state != IsViewable) {
+        gdk_error_trap_pop();
+        return TRUE;   /* todavía no se ve: probar de nuevo */
+    }
+    gdk_error_trap_pop();
+    xterm_focus(w, CurrentTime);
+    return FALSE;
+}
+
+static int     xi_opcode = -1;
+
+/* ¿El puntero está sobre el xterm de esta ventana? */
+static gboolean
+pointer_in_xterm(CrowWindow *w)
+{
+    GdkWindow *sw = w->term ? w->term->window : NULL;
+    int        x, y, ox, oy;
+
+    if (!sw || !gtk_widget_get_visible(w->term_box) || !gtk_widget_get_mapped(w->term))
+        return FALSE;
+    gdk_display_get_pointer(gdk_display_get_default(), NULL, &x, &y, NULL);
+    gdk_window_get_origin(sw, &ox, &oy);
+    return x >= ox && y >= oy && x < ox + w->term->allocation.width && y < oy + w->term->allocation.height;
+}
+
+/* Todos los eventos de X pasan por acá: un clic (raw, XInput2) sobre un
+ * xterm le da el foco; F4 (agarrado en el xterm) esconde la terminal. */
+static GdkFilterReturn
+xterm_filter(GdkXEvent *gx, GdkEvent *ev, gpointer data)
+{
+    XEvent *e = gx;
+    GSList *l;
+
+    if (e->type == GenericEvent && e->xcookie.extension == xi_opcode &&
+        e->xcookie.evtype == XI_RawButtonPress) {
+        for (l = xterms; l; l = l->next)
+            if (pointer_in_xterm(l->data))
+                xterm_focus(l->data, CurrentTime);
+        return GDK_FILTER_CONTINUE;
+    }
+    /* el gestor de ventanas le dio el foco a la ventana (y se lo sacó al
+     * xterm) estando la terminal en uso: GDK no avisa, porque para él la
+     * ventana nunca lo perdió */
+    if (e->type == FocusIn && e->xfocus.mode == NotifyNormal && e->xfocus.detail == NotifyInferior)
+        for (l = xterms; l; l = l->next) {
+            CrowWindow *w = l->data;
+            if (w->term_xfocus && w->win->window && e->xfocus.window == GDK_WINDOW_XID(w->win->window))
+                g_idle_add(refocus_idle, w);
+        }
+    if (e->type == KeyPress)
+        for (l = xterms; l; l = l->next) {
+            CrowWindow *w = l->data;
+            Window      x = plug_xid(w);
+            if (x && e->xkey.window == x) {
+                term_toggle(w);
+                return GDK_FILTER_REMOVE;
+            }
+        }
+    return GDK_FILTER_CONTINUE;
+}
+
+static void
+xi_setup(Display *d)
+{
+    int            ev, err, major = 2, minor = 0;
+    XIEventMask    m;
+    unsigned char  bits[XIMaskLen(XI_LASTEVENT)] = { 0 };
+
+    if (xi_opcode != -1)
+        return;
+    xi_opcode = -2;   /* intentado: sin XInput2, el foco llega con la primera tecla */
+    if (!XQueryExtension(d, "XInputExtension", &xi_opcode, &ev, &err) ||
+        XIQueryVersion(d, &major, &minor) != Success) {
+        xi_opcode = -2;
+        return;
+    }
+    XISetMask(bits, XI_RawButtonPress);
+    m.deviceid = XIAllMasterDevices;
+    m.mask_len = sizeof bits;
+    m.mask = bits;
+    XISelectEvents(d, DefaultRootWindow(d), &m, 1);
+    gdk_window_add_filter(NULL, xterm_filter, NULL);
+}
+
+static void
+on_plug_added(GtkSocket *s, CrowWindow *w)
+{
+    GdkWindow   *pw = gtk_socket_get_plug_window(s);
+    Display     *d;
+    Window       x;
+    KeyCode      f4;
+    unsigned int locks[] = { 0, LockMask, Mod2Mask, LockMask | Mod2Mask };   /* Bloq Mayús, Bloq Num */
+    guint        i;
+
+    if (!pw)
+        return;
+    d = GDK_WINDOW_XDISPLAY(pw);
+    x = GDK_WINDOW_XID(pw);
+    f4 = XKeysymToKeycode(d, XK_F4);
+    gdk_error_trap_push();
+    xi_setup(d);
+    for (i = 0; f4 && i < G_N_ELEMENTS(locks); i++)
+        XGrabKey(d, f4, locks[i], x, False, GrabModeAsync, GrabModeAsync);
+    XSync(d, False);
+    gdk_error_trap_pop();
+    if (xi_opcode < 0)   /* sin XInput2: igual hace falta ver F4 */
+        gdk_window_add_filter(NULL, xterm_filter, NULL);
+    if (!g_slist_find(xterms, w))
+        xterms = g_slist_prepend(xterms, w);
+    g_timeout_add(40, map_focus_idle, w);   /* recién abierta con F4: a escribir (cuando ya se ve) */
+}
+
+/* xterm -fa: "Familia:bold:italic" (fontconfig) */
+static char *
+xterm_face(PangoFontDescription *fd)
+{
+    const char *fam = pango_font_description_get_family(fd);
+    return g_strdup_printf("%s%s%s", fam ? fam : "Monospace",
+                           pango_font_description_get_weight(fd) >= PANGO_WEIGHT_BOLD ? ":bold" : "",
+                           pango_font_description_get_style(fd) != PANGO_STYLE_NORMAL ? ":italic" : "");
+}
+
 static gboolean
 build_xterm(CrowWindow *w, const char *dir)
 {
     GtkWidget  *sock = gtk_socket_new();
-    char       *xterm = g_find_program_in_path("xterm"), *xid, *fa, *fs;
+    char       *xterm = g_find_program_in_path("xterm"), *xid, *fa, *fs, fgs[8], bgs[8];
+    GdkColor    fg, bg;
     PangoFontDescription *fd = pango_font_description_from_string(prefs.terminal_font);
     GError     *err = NULL;
     char       *argv[20];
@@ -279,14 +485,18 @@ build_xterm(CrowWindow *w, const char *dir)
     gtk_widget_realize(sock);
     size = pango_font_description_get_size(fd) / PANGO_SCALE;
     xid = g_strdup_printf("%lu", (unsigned long)gtk_socket_get_id(GTK_SOCKET(sock)));
-    fa = g_strdup(pango_font_description_get_family(fd) ? pango_font_description_get_family(fd) : "Monospace");
+    fa = xterm_face(fd);
     fs = g_strdup_printf("%d", size > 0 ? size : 10);
+    term_colors(&fg, &bg);
+    g_snprintf(fgs, sizeof fgs, "#%02x%02x%02x", fg.red >> 8, fg.green >> 8, fg.blue >> 8);
+    g_snprintf(bgs, sizeof bgs, "#%02x%02x%02x", bg.red >> 8, bg.green >> 8, bg.blue >> 8);
     argv[n++] = xterm;
     argv[n++] = "-into";      argv[n++] = xid;
     argv[n++] = "-fa";        argv[n++] = fa;
     argv[n++] = "-fs";        argv[n++] = fs;
-    argv[n++] = "-bg";        argv[n++] = (char *)bg_color;
-    argv[n++] = "-fg";        argv[n++] = (char *)fg_color;
+    argv[n++] = "-bg";        argv[n++] = bgs;
+    argv[n++] = "-fg";        argv[n++] = fgs;
+    argv[n++] = "-cr";        argv[n++] = fgs;   /* el cursor, del color del texto */
     argv[n++] = "-sb";        argv[n++] = "-rightbar";
     argv[n++] = "-sl";        argv[n++] = "5000";
     argv[n++] = "-xrm";       argv[n++] = "XTerm*selectToClipboard: true";
@@ -301,6 +511,7 @@ build_xterm(CrowWindow *w, const char *dir)
         w->term_shell = 0;   /* se averigua después: el hijo del xterm */
         w->term = sock;
         g_signal_connect(sock, "plug-removed", G_CALLBACK(on_plug_removed), w);
+        g_signal_connect(sock, "plug-added", G_CALLBACK(on_plug_added), w);
     }
     pango_font_description_free(fd);
     g_free(fs);
@@ -344,6 +555,9 @@ term_show(CrowWindow *w)
     prefs.terminal = TRUE;
     crow_window_terminal_shown(w, TRUE);
     gtk_widget_grab_focus(w->term);
+#ifndef HAVE_VTE
+    xterm_focus(w, CurrentTime);   /* si el xterm todavía no está, lo hace on_plug_added */
+#endif
 }
 
 static void
@@ -352,6 +566,9 @@ term_hide(CrowWindow *w)
     CrowTab *t = crow_window_current_tab(w);
     if (gtk_widget_get_visible(w->term_box))
         prefs.terminal_height = MAX(60, w->term_box->allocation.height);
+#ifndef HAVE_VTE
+    xterm_unfocus(w);
+#endif
     gtk_widget_hide(w->term_box);   /* el shell sigue vivo: al volver, está igual */
     prefs.terminal = FALSE;
     crow_window_terminal_shown(w, FALSE);
@@ -373,12 +590,17 @@ term_toggle(CrowWindow *w)
 {
     if (!gtk_widget_get_visible(w->term_box) || !w->term)
         term_show(w);
-    else if (!w->term_is_vte)
-        term_hide(w);   /* con xterm, el foco no se puede saber bien: F4 muestra y esconde */
+#ifndef HAVE_VTE
+    else if (!w->term_xfocus)
+        xterm_focus(w, CurrentTime);
+    else
+        term_hide(w);
+#else
     else if (!term_has_focus(w))
         gtk_widget_grab_focus(w->term);
     else
         term_hide(w);
+#endif
 }
 
 /* Desde el menú (casilla de Ver → Terminal): mostrar o esconder. */
@@ -423,7 +645,7 @@ term_follow(CrowWindow *w, GFile *dir)
 
 /* Teclas con el foco en la terminal: todas son de la terminal (Ctrl+C
  * corta un programa, no copia archivos), menos F4 y copiar/pegar con
- * Ctrl+Mayús+C / Ctrl+Mayús+V. */
+ * Ctrl+Mayús+C / Ctrl+Mayús+V y Ctrl+Mayús+F4 (la apariencia). */
 gboolean
 term_key(CrowWindow *w, GdkEventKey *ev)
 {
@@ -435,6 +657,16 @@ term_key(CrowWindow *w, GdkEventKey *ev)
         term_toggle(w);
         return TRUE;
     }
+    if (ev->keyval == GDK_F4 && mods == (GDK_CONTROL_MASK | GDK_SHIFT_MASK)) {
+        term_prefs_dialog(w);   /* Apariencia de la terminal, también desde adentro */
+        return TRUE;
+    }
+#ifndef HAVE_VTE
+    /* si la tecla llegó acá, el foco de X no lo tenía el xterm (otra
+     * ventana se lo sacó): se lo devuelve, y las que siguen van a él */
+    xterm_focus(w, ev->time);
+    return TRUE;
+#endif
 #ifdef HAVE_VTE
     if (w->term_is_vte && mods == (GDK_CONTROL_MASK | GDK_SHIFT_MASK)) {
         if (ev->keyval == GDK_C || ev->keyval == GDK_c) {
@@ -508,4 +740,246 @@ term_open_external(GtkWindow *parent, GFile *dir)
     }
     g_strfreev(argv);
     g_free(path);
+}
+
+/* ---- el foco con xterm, desde la ventana ----------------------------- */
+
+#ifndef HAVE_VTE
+/* El foco de GTK fue a otro lado (un clic en los archivos, Tab, F6): el
+ * teclado vuelve a la ventana. */
+static void
+on_set_focus(GtkWindow *win, GtkWidget *widget, CrowWindow *w)
+{
+    if (w->term_xfocus && widget != w->term)
+        xterm_unfocus(w);
+}
+
+static gboolean
+refocus_idle(gpointer data)
+{
+    CrowWindow *w = data;
+    if (w->term && w->term_xfocus)
+        xterm_focus(w, CurrentTime);
+    return FALSE;
+}
+
+/* La ventana volvió a ser la activa (Alt+Tab, un clic en el título): si
+ * se estaba escribiendo en la terminal, el teclado vuelve a ella. */
+static gboolean
+on_win_focus_in(GtkWidget *win, GdkEventFocus *ev, CrowWindow *w)
+{
+    if (w->term && w->term_xfocus)
+        g_idle_add(refocus_idle, w);
+    return FALSE;
+}
+#endif
+
+void
+term_window_setup(CrowWindow *w)
+{
+#ifndef HAVE_VTE
+    g_signal_connect(w->win, "set-focus", G_CALLBACK(on_set_focus), w);
+    g_signal_connect(w->win, "focus-in-event", G_CALLBACK(on_win_focus_in), w);
+#else
+    (void)w;
+#endif
+}
+
+/* ---- apariencia: colores y letra -------------------------------------- */
+
+/* Aplicar los colores y la letra a la terminal abierta de esta ventana.
+ * vte cambia al instante; xterm se vuelve a abrir (no se le pueden
+ * cambiar desde afuera). */
+void
+term_apply(CrowWindow *w)
+{
+    if (!w->term)
+        return;
+#ifdef HAVE_VTE
+    {
+        GdkColor fg, bg, pal[16];
+        int      i;
+        term_colors(&fg, &bg);
+        for (i = 0; i < 16; i++)
+            gdk_color_parse(palette_hex[i], &pal[i]);
+        vte_terminal_set_colors(VTE_TERMINAL(w->term), &fg, &bg, pal, 16);
+        vte_terminal_set_font_from_string(VTE_TERMINAL(w->term), prefs.terminal_font);
+    }
+#else
+    {
+        gboolean shown = gtk_widget_get_visible(w->term_box);
+        term_gone(w);
+        if (shown)
+            term_show(w);
+    }
+#endif
+}
+
+typedef struct {
+    GtkWidget *font, *fg, *bg, *preset, *sample, *sample_box;
+    gboolean   setting;
+} AppDlg;
+
+static const struct { const char *name, *fg, *bg; } presets[] = {
+    { N_("Tango (dark)"),       "#d3d7cf", "#2e3436" },
+    { N_("Light"),              "#2e3436", "#ffffff" },
+    { N_("Green phosphor"),     "#33ff66", "#0a1a0a" },
+    { N_("Amber"),              "#ffb000", "#1a1000" },
+    { N_("Solarized dark"),     "#93a1a1", "#002b36" },
+    { N_("White on black"),     "#ffffff", "#000000" },
+};
+
+static void
+update_sample(AppDlg *a)
+{
+    GdkColor              fg, bg;
+    PangoFontDescription *fd;
+
+    gtk_color_button_get_color(GTK_COLOR_BUTTON(a->fg), &fg);
+    gtk_color_button_get_color(GTK_COLOR_BUTTON(a->bg), &bg);
+    fd = pango_font_description_from_string(gtk_font_button_get_font_name(GTK_FONT_BUTTON(a->font)));
+    gtk_widget_modify_fg(a->sample, GTK_STATE_NORMAL, &fg);
+    gtk_widget_modify_bg(a->sample_box, GTK_STATE_NORMAL, &bg);
+    gtk_widget_modify_font(a->sample, fd);
+    pango_font_description_free(fd);
+}
+
+static void
+on_changed(GtkWidget *any, AppDlg *a)
+{
+    if (!a->setting)   /* tocar un color a mano: ya no es ningún esquema */
+        gtk_combo_box_set_active(GTK_COMBO_BOX(a->preset), -1);
+    update_sample(a);
+}
+
+static void
+on_preset(GtkComboBox *c, AppDlg *a)
+{
+    int      i = gtk_combo_box_get_active(c);
+    GdkColor col;
+
+    if (i < 0 || i >= (int)G_N_ELEMENTS(presets))
+        return;
+    a->setting = TRUE;
+    gdk_color_parse(presets[i].fg, &col);
+    gtk_color_button_set_color(GTK_COLOR_BUTTON(a->fg), &col);
+    gdk_color_parse(presets[i].bg, &col);
+    gtk_color_button_set_color(GTK_COLOR_BUTTON(a->bg), &col);
+    a->setting = FALSE;
+    update_sample(a);
+}
+
+static char *
+color_hex(GtkWidget *b)
+{
+    GdkColor c;
+    gtk_color_button_get_color(GTK_COLOR_BUTTON(b), &c);
+    return g_strdup_printf("#%02x%02x%02x", c.red >> 8, c.green >> 8, c.blue >> 8);
+}
+
+static GtkWidget *
+row(GtkWidget *table, int r, const char *label, GtkWidget *what)
+{
+    GtkWidget *l = gtk_label_new_with_mnemonic(label);
+    gtk_misc_set_alignment(GTK_MISC(l), 0, .5);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(l), what);
+    gtk_table_attach(GTK_TABLE(table), l, 0, 1, r, r + 1, GTK_FILL, GTK_FILL, 0, 0);
+    gtk_table_attach(GTK_TABLE(table), what, 1, 2, r, r + 1, GTK_EXPAND | GTK_FILL, 0, 0, 0);
+    return l;
+}
+
+/* Ver → Apariencia de la terminal (Ctrl+Mayús+F4): colores y letra. */
+void
+term_prefs_dialog(CrowWindow *w)
+{
+    AppDlg     a = { 0 };
+    GtkWidget *d, *table, *frame, *note;
+    GdkColor   fg, bg;
+    guint      i;
+    int        r;
+
+    d = gtk_dialog_new_with_buttons(_("Terminal Appearance"), GTK_WINDOW(w->win),
+                                    GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_NO_SEPARATOR,
+                                    _("_Defaults"), 1,
+                                    GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                    GTK_STOCK_OK, GTK_RESPONSE_OK, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_OK);
+    gtk_window_set_resizable(GTK_WINDOW(d), FALSE);
+    table = gtk_table_new(5, 2, FALSE);
+    gtk_table_set_row_spacings(GTK_TABLE(table), 6);
+    gtk_table_set_col_spacings(GTK_TABLE(table), 12);
+    gtk_container_set_border_width(GTK_CONTAINER(table), 10);
+    gtk_box_pack_start(GTK_BOX(GTK_DIALOG(d)->vbox), table, TRUE, TRUE, 0);
+
+    a.preset = gtk_combo_box_new_text();
+    for (i = 0; i < G_N_ELEMENTS(presets); i++)
+        gtk_combo_box_append_text(GTK_COMBO_BOX(a.preset), _(presets[i].name));
+    row(table, 0, _("_Scheme:"), a.preset);
+
+    term_colors(&fg, &bg);
+    a.fg = gtk_color_button_new_with_color(&fg);
+    gtk_color_button_set_title(GTK_COLOR_BUTTON(a.fg), _("Text Color"));
+    row(table, 1, _("_Text:"), a.fg);
+    a.bg = gtk_color_button_new_with_color(&bg);
+    gtk_color_button_set_title(GTK_COLOR_BUTTON(a.bg), _("Background Color"));
+    row(table, 2, _("_Background:"), a.bg);
+
+    /* familia, estilo (negrita, cursiva) y tamaño, todo en el mismo botón */
+    a.font = gtk_font_button_new_with_font(prefs.terminal_font);
+    gtk_font_button_set_title(GTK_FONT_BUTTON(a.font), _("Terminal Font"));
+    gtk_font_button_set_use_font(GTK_FONT_BUTTON(a.font), TRUE);
+    row(table, 3, _("_Font:"), a.font);
+
+    /* cómo queda */
+    frame = gtk_frame_new(NULL);
+    gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
+    a.sample_box = gtk_event_box_new();
+    a.sample = gtk_label_new("usuario@pc:~/descargas$ ls\nfotos  informe.pdf  notas.txt\nusuario@pc:~/descargas$ _");
+    gtk_misc_set_alignment(GTK_MISC(a.sample), 0, 0);
+    gtk_misc_set_padding(GTK_MISC(a.sample), 8, 6);
+    gtk_container_add(GTK_CONTAINER(a.sample_box), a.sample);
+    gtk_container_add(GTK_CONTAINER(frame), a.sample_box);
+    gtk_table_attach(GTK_TABLE(table), frame, 0, 2, 4, 5, GTK_FILL, GTK_FILL, 0, 4);
+#ifndef HAVE_VTE
+    note = gtk_label_new(_("With xterm, the terminal reopens to show the changes."));
+    gtk_misc_set_alignment(GTK_MISC(note), 0, .5);
+    gtk_table_attach(GTK_TABLE(table), note, 0, 2, 5, 6, GTK_FILL, 0, 0, 0);
+#else
+    (void)note;
+#endif
+
+    for (i = 0; i < G_N_ELEMENTS(presets); i++)   /* ¿es uno de los esquemas? */
+        if (!g_ascii_strcasecmp(presets[i].fg, prefs.terminal_fg ? prefs.terminal_fg : DEFAULT_FG) &&
+            !g_ascii_strcasecmp(presets[i].bg, prefs.terminal_bg ? prefs.terminal_bg : DEFAULT_BG))
+            gtk_combo_box_set_active(GTK_COMBO_BOX(a.preset), i);
+    g_signal_connect(a.preset, "changed", G_CALLBACK(on_preset), &a);
+    g_signal_connect(a.fg, "color-set", G_CALLBACK(on_changed), &a);
+    g_signal_connect(a.bg, "color-set", G_CALLBACK(on_changed), &a);
+    g_signal_connect(a.font, "font-set", G_CALLBACK(on_changed), &a);
+    update_sample(&a);
+    gtk_widget_show_all(table);
+
+    while ((r = gtk_dialog_run(GTK_DIALOG(d))) == 1) {   /* Valores por defecto */
+        GdkColor c;
+        a.setting = TRUE;
+        gtk_combo_box_set_active(GTK_COMBO_BOX(a.preset), 0);
+        gdk_color_parse(DEFAULT_FG, &c);
+        gtk_color_button_set_color(GTK_COLOR_BUTTON(a.fg), &c);
+        gdk_color_parse(DEFAULT_BG, &c);
+        gtk_color_button_set_color(GTK_COLOR_BUTTON(a.bg), &c);
+        gtk_font_button_set_font_name(GTK_FONT_BUTTON(a.font), "Monospace 10");
+        a.setting = FALSE;
+        update_sample(&a);
+    }
+    if (r == GTK_RESPONSE_OK) {
+        g_free(prefs.terminal_fg);
+        prefs.terminal_fg = color_hex(a.fg);
+        g_free(prefs.terminal_bg);
+        prefs.terminal_bg = color_hex(a.bg);
+        g_free(prefs.terminal_font);
+        prefs.terminal_font = g_strdup(gtk_font_button_get_font_name(GTK_FONT_BUTTON(a.font)));
+        prefs_save();
+        crow_windows_terminal_changed();
+    }
+    gtk_widget_destroy(d);
 }

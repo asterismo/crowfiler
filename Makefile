@@ -22,6 +22,8 @@ VTE     ?= $(shell pkg-config --exists vte && echo yes || echo no)
 ifeq ($(VTE),yes)
 PKGS    += vte
 VTE_FLAGS = -DHAVE_VTE
+else
+PKGS    += x11 xi   # el foco del teclado del xterm: Xlib y XInput2
 endif
 CFLAGS  ?= -O2 -g
 # flags propias aparte, para que CFLAGS="..." desde un SlackBuild no las pise

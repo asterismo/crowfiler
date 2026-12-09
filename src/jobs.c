@@ -1197,7 +1197,7 @@ job_start_archive(GtkWindow *parent, JobKind kind, GList *sources, GFile *dest,
 
 /* Borrar del todo, después de preguntar. */
 void
-delete_files(GtkWindow *parent, GList *files)
+delete_files(GtkWindow *parent, GList *files, gboolean ask)
 {
     GtkWidget *d;
     int        n = g_list_length(files), r;
@@ -1205,6 +1205,10 @@ delete_files(GtkWindow *parent, GList *files)
 
     if (!files)
         return;
+    if (!ask) {   /* Mayús+Supr: directo */
+        job_start(parent, JOB_DELETE, files, NULL);
+        return;
+    }
     if (n == 1) {
         char *b = g_file_get_basename(files->data);
         what = g_filename_display_name(b);

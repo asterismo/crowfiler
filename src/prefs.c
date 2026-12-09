@@ -85,6 +85,10 @@ prefs_load(void)
     prefs.terminal_height = 180;
     g_free(prefs.terminal_font);
     prefs.terminal_font = g_strdup("Monospace 10");
+    g_free(prefs.terminal_fg);
+    prefs.terminal_fg   = g_strdup("#d3d7cf");   /* Tango, como GNOME 2 y XFCE */
+    g_free(prefs.terminal_bg);
+    prefs.terminal_bg   = g_strdup("#2e3436");
     g_free(prefs.terminal_cmd);
     prefs.terminal_cmd  = g_strdup("");
     prefs.col_width[SORT_NAME]  = 280;
@@ -112,6 +116,8 @@ prefs_load(void)
         prefs.terminal      = get_int(kf, "terminal", 0) != 0;
         prefs.terminal_height = CLAMP(get_int(kf, "terminal_height", 180), 60, 2000);
         get_str(kf, "terminal_font", &prefs.terminal_font);
+        get_str(kf, "terminal_fg", &prefs.terminal_fg);
+        get_str(kf, "terminal_bg", &prefs.terminal_bg);
         get_str(kf, "terminal_command", &prefs.terminal_cmd);
         for (i = 0; i < N_SORTS; i++) {
             char *k = g_strdup_printf("column_%s", sort_names[i]);
@@ -152,6 +158,8 @@ prefs_save(void)
     g_key_file_set_integer(kf, GROUP, "terminal", prefs.terminal);
     g_key_file_set_integer(kf, GROUP, "terminal_height", prefs.terminal_height);
     g_key_file_set_string(kf, GROUP, "terminal_font", prefs.terminal_font);
+    g_key_file_set_string(kf, GROUP, "terminal_fg", prefs.terminal_fg);
+    g_key_file_set_string(kf, GROUP, "terminal_bg", prefs.terminal_bg);
     g_key_file_set_string(kf, GROUP, "terminal_command", prefs.terminal_cmd);
     for (i = 0; i < N_SORTS; i++) {
         char *k = g_strdup_printf("column_%s", sort_names[i]);

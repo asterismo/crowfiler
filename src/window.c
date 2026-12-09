@@ -136,6 +136,15 @@ crow_windows_files_changed(void)
         crow_window_for_each_tab(l->data, prune_tab);
 }
 
+/* Cambiaron los colores o la letra de la terminal: a todas las ventanas. */
+void
+crow_windows_terminal_changed(void)
+{
+    GList *l;
+    for (l = windows; l; l = l->next)
+        term_apply(l->data);
+}
+
 static CrowTab *
 insert_tab(CrowWindow *w, CrowTab *t, gboolean switch_to)
 {
@@ -650,6 +659,11 @@ static void a_thumbnails(GtkToggleAction *a, CrowWindow *w)
     crow_window_for_each_tab(w, each_thumbs);
 }
 
+static void a_terminal_prefs(GtkAction *a, CrowWindow *w)
+{
+    term_prefs_dialog(w);
+}
+
 static void a_terminal(GtkToggleAction *a, CrowWindow *w)
 {
     if (!w->syncing)
@@ -718,13 +732,46 @@ static void a_rename(GtkAction *a, CrowWindow *w)
     g_list_free_full(files, g_object_unref);
 }
 
+/* ¿Mandar a la papelera? (Supr). Enter acepta. */
+static gboolean
+confirm_trash(GtkWindow *parent, GList *files)
+{
+    GtkWidget *d, *b;
+    int        n = g_list_length(files), r;
+
+    if (n == 1) {
+        char *base = g_file_get_basename(files->data);
+        char *what = g_filename_display_name(base);
+        d = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
+                                   _("Move “%s” to the trash?"), what);
+        g_free(what);
+        g_free(base);
+    } else {
+        d = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE,
+                                   ngettext("Move %d item to the trash?",
+                                            "Move %d items to the trash?", n), n);
+    }
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), "%s",
+        _("They can be recovered from the trash. Shift+Delete deletes them for good, "
+          "without asking."));
+    gtk_dialog_add_button(GTK_DIALOG(d), GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL);
+    b = gtk_dialog_add_button(GTK_DIALOG(d), _("Move to the _Trash"), GTK_RESPONSE_ACCEPT);
+    gtk_button_set_image(GTK_BUTTON(b), gtk_image_new_from_icon_name("user-trash", GTK_ICON_SIZE_BUTTON));
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_ACCEPT);
+    gtk_window_set_title(GTK_WINDOW(d), CROW_NAME);
+    r = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    return r == GTK_RESPONSE_ACCEPT;
+}
+
 static void a_trash(GtkAction *a, CrowWindow *w)
 {
     GList *files;
     CUR(w);
 
     files = tab_selected_files(t);
-    if (files && trash_files(GTK_WINDOW(w->win), files) > 0)
+    if (files && confirm_trash(GTK_WINDOW(w->win), files) &&
+        trash_files(GTK_WINDOW(w->win), files) > 0)
         crow_windows_files_changed();
     g_list_free_full(files, g_object_unref);
 }
@@ -755,12 +802,19 @@ static void a_paste(GtkAction *a, CrowWindow *w)
     clip_paste(w, t->dir);
 }
 
+/* Borrar del todo. Con Mayús+Supr, directo (sin preguntar); desde el
+ * menú o el clic derecho, pregunta (un clic de más no borra nada). */
 static void a_delete(GtkAction *a, CrowWindow *w)
 {
-    GList *files;
+    GList    *files;
+    GdkEvent *ev = gtk_get_current_event();
+    gboolean  ask = !ev || ev->type != GDK_KEY_PRESS;
     CUR(w);
+
+    if (ev)
+        gdk_event_free(ev);
     files = tab_selected_files(t);
-    delete_files(GTK_WINDOW(w->win), files);
+    delete_files(GTK_WINDOW(w->win), files, ask);
     g_list_free_full(files, g_object_unref);
 }
 
@@ -1079,11 +1133,12 @@ static const GtkActionEntry entries[] = {
     { "ExtractTo", NULL,               N_("Extract _To…"), "<control><shift>X", NULL, G_CALLBACK(a_extract_to) },
     { "OpenArchiver", NULL,            N_("Open in the Archive Manager"), "<control><shift>A", NULL, G_CALLBACK(a_open_archiver) },
     { "OpenTerminal", "utilities-terminal", N_("Open a Te_rminal Here"), "<control><alt>T", NULL, G_CALLBACK(a_open_terminal) },
+    { "TerminalPrefs", "preferences-desktop-font", N_("Terminal _Appearance…"), "<control><shift>F4", N_("Colors and font of the terminal below"), G_CALLBACK(a_terminal_prefs) },
     { "NewFolder", "folder-new",       N_("New _Folder…"), "<control><shift>N", NULL, G_CALLBACK(a_new_folder) },
     { "Properties", GTK_STOCK_PROPERTIES, N_("P_roperties"), "<alt>Return", NULL, G_CALLBACK(a_properties) },
     { "Rename",    NULL,               N_("_Rename…"),    "F2", NULL, G_CALLBACK(a_rename) },
     { "Trash",     "user-trash",       N_("Move to the _Trash"), "Delete", NULL, G_CALLBACK(a_trash) },
-    { "Delete",    GTK_STOCK_DELETE,   N_("_Delete Permanently…"), "<shift>Delete", NULL, G_CALLBACK(a_delete) },
+    { "Delete",    GTK_STOCK_DELETE,   N_("_Delete Permanently"), "<shift>Delete", N_("Without going through the trash (Shift+Delete doesn't ask)"), G_CALLBACK(a_delete) },
     { "Cut",       GTK_STOCK_CUT,      N_("Cu_t"),        "<control>X", NULL, G_CALLBACK(a_cut) },
     { "Copy",      GTK_STOCK_COPY,     N_("_Copy"),       "<control>C", NULL, G_CALLBACK(a_copy) },
     { "Paste",     GTK_STOCK_PASTE,    N_("_Paste"),      "<control>V", NULL, G_CALLBACK(a_paste) },
@@ -1171,6 +1226,7 @@ static const char *ui_xml =
 "    <separator/><menuitem action='SortDesc'/><menuitem action='DirsFirst'/>"
 "   </menu>"
 "   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/><menuitem action='Terminal'/>"
+"   <menuitem action='TerminalPrefs'/>"
 "   <menuitem action='ToolbarCompact'/>"
 "   <separator/><menuitem action='Reload'/>"
 "  </menu>"
@@ -1262,6 +1318,13 @@ on_key_press(GtkWidget *win, GdkEventKey *ev, CrowWindow *w)
         if (ev->keyval == GDK_Delete || ev->keyval == GDK_KP_Delete || ev->keyval == GDK_F2 ||
             (mods == GDK_MOD1_MASK && ev->keyval == GDK_Return))
             return TRUE;
+    }
+    /* Supr y Mayús+Supr, también los del teclado numérico: papelera o
+     * borrar del todo (algunos teclados mandan KP_Delete) */
+    if ((ev->keyval == GDK_Delete || ev->keyval == GDK_KP_Delete) &&
+        (mods == 0 || mods == GDK_SHIFT_MASK) && t && !GTK_IS_ENTRY(focus)) {
+        gtk_action_activate(act(w, mods ? "Delete" : "Trash"));
+        return TRUE;
     }
     /* Esc detiene una búsqueda en marcha (queda lo encontrado) */
     if (ev->keyval == GDK_Escape && mods == 0 && t && t->find && t->loading) {
@@ -1680,6 +1743,7 @@ crow_window_new(void)
         g_signal_connect(w->win, "map-event", G_CALLBACK(on_first_map), w);
 
     g_signal_connect(w->win, "key-press-event", G_CALLBACK(on_key_press), w);
+    term_window_setup(w);
     g_signal_connect(w->win, "button-press-event", G_CALLBACK(on_button_press), w);
     g_signal_connect(w->win, "configure-event", G_CALLBACK(on_configure), w);
     g_signal_connect(w->win, "window-state-event", G_CALLBACK(on_window_state), w);

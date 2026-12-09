@@ -134,9 +134,9 @@ y buscar.
 - **Renombrar** (*F2*): queda marcado el nombre sin la extensión, así se
   escribe el nombre nuevo sin tocar el `.jpg`. Avisa si ya hay algo con ese
   nombre.
-- **Mandar a la papelera** (*Supr*): sin preguntar, porque se puede
-  recuperar desde *Papelera*. Si el disco no tiene papelera (algunos
-  pendrives o carpetas de red), lo dice.
+- **Mandar a la papelera** (*Supr*, también el del teclado numérico):
+  pregunta antes (*Enter* acepta); se puede recuperar desde *Papelera*. Si
+  el disco no tiene papelera (algunos pendrives o carpetas de red), lo dice.
 - **Carpeta nueva** (*Ctrl+Mayús+N*), con un nombre libre ya propuesto.
 - **Propiedades** (*Alt+Enter*), de lo elegido o, sin nada elegido, de la
   carpeta actual:
@@ -156,7 +156,9 @@ y buscar.
   programas. Soltar sobre una carpeta la usa de destino (se resalta).
   Sin teclas, en el mismo disco se mueve y entre discos se copia;
   con *Ctrl* se copia y con *Mayús* se mueve.
-- **Borrar definitivamente** (*Mayús+Supr*), después de confirmar.
+- **Borrar definitivamente** (*Mayús+Supr*): directo, sin pasar por la
+  papelera y **sin preguntar**; no se puede deshacer. Desde el menú o el
+  clic derecho sí pregunta, para que un clic de más no borre nada.
 - **Todo en segundo plano**, cada tarea en su propio hilo:
   - Si dura más de medio segundo aparece una ventana como la de PCManFM:
     desde, hacia, archivo actual, porcentaje, cuánto va, velocidad y
@@ -227,10 +229,18 @@ y buscar.
   - Sin vte2 se usa un **xterm** metido en la ventana, sin dependencias
     nuevas. Arranca en la carpeta de la pestaña y un `cd` en el xterm
     lleva la pestaña atrás, pero no al revés (a un xterm no se le puede
-    escribir desde afuera). Con xterm, *F4* muestra y esconde.
-  - Colores Tango, fuente `Monospace 10` (`terminal_font` en la
-    configuración). La altura se recuerda, y si estaba abierta al salir,
-    vuelve.
+    escribir desde afuera). Como xterm no maneja el foco por su cuenta
+    dentro de otra ventana, CrowFiler se lo da: al abrirla con *F4* o con
+    un clic adentro, el cursor se enciende y se escribe ahí; un clic en
+    los archivos devuelve el teclado a la ventana. *F4* adentro del xterm
+    la esconde.
+  - **Apariencia** (*Ver → Apariencia de la terminal*, *Ctrl+Mayús+F4*):
+    color del texto y del fondo, letra (familia, estilo y tamaño) y
+    esquemas listos (Tango oscuro, claro, fósforo verde, ámbar, Solarized
+    oscuro, blanco sobre negro), con una muestra. Con vte2 cambia al
+    instante; el xterm se vuelve a abrir. Se guarda en `terminal_fg`,
+    `terminal_bg` y `terminal_font`. La altura se recuerda, y si estaba
+    abierta al salir, vuelve.
 - **Abrir una terminal aquí** (*Ctrl+Alt+T*): la terminal del escritorio
   (`x-terminal-emulator`, `xfce4-terminal`, `mate-terminal`, `lxterminal`…
   o la que pongas en `terminal_command`) en la carpeta actual.
@@ -358,7 +368,7 @@ y buscar.
 | `tar`, `gzip`, `xz`, `bzip2`, `zip`, `unzip` | a / ap | comprimir y extraer |
 | `p7zip` | SlackBuilds.org | `.7z` y `.rar` (opcional) |
 | `vte2` | SlackBuilds.org | la terminal de abajo integrada (opcional; sin ella, `xterm`) |
-| `xterm` | x | la terminal de abajo si no hay vte2 |
+| `xterm`, `libX11`, `libXi` | x | la terminal de abajo si no hay vte2 (Xlib y XInput2 manejan el foco del teclado) |
 | `xarchiver` | SlackBuilds.org | mirar adentro de un comprimido (opcional) |
 | `gcc`, `make`, `pkg-config` | d | compilar |
 | `gettext-tools` | d | traducciones (opcional) |
@@ -372,6 +382,7 @@ GLib 2.70). CrowFiler no usa nada de GLib más nuevo que la 2.70:
 ```sh
 sudo apt install build-essential pkg-config gettext libgtk2.0-dev gvfs
 sudo apt install zip unzip xterm          # comprimir y extraer; la terminal de abajo
+sudo apt install libx11-dev libxi-dev     # sin vte: el foco del teclado del xterm
 sudo apt install ffmpegthumbnailer        # opcional: miniaturas de videos
 sudo apt install p7zip-full xarchiver     # opcional: .7z y .rar; mirar comprimidos
 sudo apt install libvte-dev               # opcional: la terminal integrada (VTE 0.28)
@@ -475,8 +486,8 @@ y los `.po`.
 | `Enter`, doble clic | Abrir | `Ctrl+Enter` | Abrir en una pestaña nueva |
 | `Ctrl+Mayús+O` | Abrir con otra aplicación | `Alt+Enter` | Propiedades |
 | `Ctrl+C` / `Ctrl+X` | Copiar / cortar | `Ctrl+V` | Pegar |
-| `F2` | Renombrar | `Supr` | Mandar a la papelera |
-| `Mayús+Supr` | Borrar definitivamente | `Ctrl` / `Mayús` al soltar | Copiar / mover |
+| `F2` | Renombrar | `Supr` | Mandar a la papelera (pregunta) |
+| `Mayús+Supr` | Borrar definitivamente (sin preguntar) | `Ctrl` / `Mayús` al soltar | Copiar / mover |
 | `Ctrl+Mayús+N` | Carpeta nueva | `Ctrl+A` | Seleccionar todo |
 | `Ctrl+T` / `Ctrl+W` | Abrir / cerrar pestaña | `Ctrl+N` | Ventana nueva |
 | `Ctrl+Tab`, `Ctrl+AvPág` | Pestaña siguiente | `Alt+1…9` | Ir a la pestaña |
@@ -492,6 +503,7 @@ y los `.po`.
 | `Ctrl+Mayús+C` | Comprimir | `Ctrl+Mayús+A` | Abrir con Xarchiver |
 | `Ctrl+Mayús+E` | Extraer aquí | `Ctrl+Mayús+X` | Extraer en… |
 | `F4` | Terminal abajo | `Ctrl+Alt+T` | Abrir una terminal aquí |
+| `Ctrl+Mayús+F4` | Apariencia de la terminal | | |
 | `Ctrl+Mayús+C` / `V` (en la terminal) | Copiar / pegar | `Ctrl+F` | Filtrar la carpeta |
 | `Ctrl+Mayús+F` | Buscar archivos (al estilo find) | `F1` | Atajos de teclado |
 | `Ctrl+Alt+O` (en una búsqueda) | Abrir la carpeta donde está | `Esc` (en una búsqueda) | Detener la búsqueda |

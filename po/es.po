@@ -5,8 +5,6 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
-"Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-08 11:31-0300\n"
 "PO-Revision-Date: 2026-12-07 21:40-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Spanish\n"
@@ -16,7 +14,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/main.c:24
 #, c-format
 msgid ""
 "Usage: %s [FOLDER ...]\n"
@@ -26,92 +23,91 @@ msgid ""
 msgstr ""
 "Uso: %s [CARPETA ...]\n"
 "\n"
-"Abre cada carpeta en su propia pestaña (la carpeta personal si no se indica "
-"ninguna).\n"
+"Abre cada carpeta en su propia pestaña (la carpeta personal si no se indica ninguna).\n"
 "Si se da un archivo, abre su carpeta con el archivo seleccionado.\n"
 
-#: src/tbstyle.c:225 src/window.c:1120
 msgid "_Compact Toolbar"
 msgstr "Barra de herramientas _compacta"
 
-#: src/tbstyle.c:229 src/window.c:1120
 msgid "Only small icons in the toolbar, without the names"
 msgstr "Solo íconos chicos en la barra, sin los nombres"
 
-#: src/window.c:86
 msgid "Close tab"
 msgstr "Cerrar pestaña"
 
-#: src/window.c:204
 #, c-format
 msgid "Free: %s"
 msgstr "Libre: %s"
 
-#: src/window.c:243
 #, c-format
 msgid "%d found"
 msgid_plural "%d found"
 msgstr[0] "%d encontrado"
 msgstr[1] "%d encontrados"
 
-#: src/window.c:248
 #, c-format
 msgid "%d of %d item (filtered)"
 msgid_plural "%d of %d items (filtered)"
 msgstr[0] "%d de %d elemento (filtrado)"
 msgstr[1] "%d de %d elementos (filtrados)"
 
-#: src/window.c:251
 #, c-format
 msgid "%d item (%d hidden)"
 msgid_plural "%d items (%d hidden)"
 msgstr[0] "%d elemento (%d ocultos)"
 msgstr[1] "%d elementos (%d ocultos)"
 
-#: src/window.c:254
 #, c-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d elemento"
 msgstr[1] "%d elementos"
 
-#: src/window.c:264
 #, c-format
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "%d seleccionado"
 msgstr[1] "%d seleccionados"
 
-#: src/window.c:267
 #, c-format
 msgid "%d selected (%s)"
 msgid_plural "%d selected (%s)"
 msgstr[0] "%d seleccionado (%s)"
 msgstr[1] "%d seleccionados (%s)"
 
-#: src/window.c:540
 #, c-format
 msgid "“%s” is already in the bookmarks"
 msgstr "«%s» ya está en los marcadores"
 
-#: src/window.c:543
 #, c-format
 msgid "“%s” added to the bookmarks"
 msgstr "«%s» quedó en los marcadores"
 
-#: src/window.c:932
+#, c-format
+msgid "Move “%s” to the trash?"
+msgstr "¿Mandar «%s» a la papelera?"
+
+#, c-format
+msgid "Move %d item to the trash?"
+msgid_plural "Move %d items to the trash?"
+msgstr[0] "¿Mandar %d elemento a la papelera?"
+msgstr[1] "¿Mandar %d elementos a la papelera?"
+
+msgid "They can be recovered from the trash. Shift+Delete deletes them for good, without asking."
+msgstr "Se pueden recuperar desde la papelera. Mayús+Supr los borra del todo, sin preguntar."
+
+msgid "Move to the _Trash"
+msgstr "Mandar a la _papelera"
+
 msgid "Open Wit_h"
 msgstr "Abrir _con"
 
-#: src/window.c:988 src/window.c:1066
 msgid "_Sort by"
 msgstr "_Ordenar por"
 
-#: src/window.c:1043
 msgid "License: GNU GPL version 3 or later"
 msgstr "Licencia: GNU GPL versión 3 o posterior"
 
-#: src/window.c:1051
 msgid ""
 "The crow remembers where it stashed every thing.\n"
 "A lightweight file manager in GTK2."
@@ -119,613 +115,464 @@ msgstr ""
 "El cuervo se acuerda de dónde guardó cada cosa.\n"
 "Administrador de archivos liviano en GTK2."
 
-#: src/window.c:1063
 msgid "_File"
 msgstr "_Archivo"
 
-#: src/window.c:1064
 msgid "_Edit"
 msgstr "_Editar"
 
-#: src/window.c:1065
 msgid "_View"
 msgstr "_Ver"
 
-#: src/window.c:1067
 msgid "S_pacing"
 msgstr "_Espaciado"
 
-#: src/window.c:1068
 msgid "_Go"
 msgstr "_Ir"
 
-#: src/window.c:1069
 msgid "_Help"
 msgstr "Ay_uda"
 
-#: src/window.c:1071
 msgid "New _Tab"
 msgstr "Nueva _pestaña"
 
-#: src/window.c:1071
 msgid "Open a new tab here"
 msgstr "Abrir una pestaña nueva acá"
 
-#: src/window.c:1072
 msgid "New _Window"
 msgstr "Nueva _ventana"
 
-#: src/window.c:1073 src/places.c:827 src/util.c:254
 msgid "_Open"
 msgstr "_Abrir"
 
-#: src/window.c:1074 src/places.c:828
 msgid "Open in New _Tab"
 msgstr "Abrir en una _pestaña nueva"
 
-#: src/window.c:1075
 msgid "Open With _Other Application…"
 msgstr "Abrir con _otra aplicación…"
 
-#: src/window.c:1076
 msgid "Open Containing _Folder"
 msgstr "Abrir la _carpeta donde está"
 
-#: src/window.c:1076
 msgid "Go to the folder of the result, with it selected"
 msgstr "Ir a la carpeta del resultado, con él marcado"
 
-#: src/window.c:1077
 msgid "_Compress…"
 msgstr "_Comprimir…"
 
-#: src/window.c:1077
 msgid "Make an archive with the selected items"
 msgstr "Hacer un comprimido con lo elegido"
 
-#: src/window.c:1078
 msgid "E_xtract Here"
 msgstr "E_xtraer aquí"
 
-#: src/window.c:1079
 msgid "Extract _To…"
 msgstr "Extraer _en…"
 
-#: src/window.c:1080
 msgid "Open in the Archive Manager"
 msgstr "Abrir en el gestor de comprimidos"
 
-#: src/window.c:1081
 msgid "Open a Te_rminal Here"
 msgstr "Abrir una te_rminal aquí"
 
-#: src/window.c:1082
+msgid "Terminal _Appearance…"
+msgstr "Apar_iencia de la terminal…"
+
+msgid "Colors and font of the terminal below"
+msgstr "Colores y letra de la terminal de abajo"
+
 msgid "New _Folder…"
 msgstr "_Carpeta nueva…"
 
-#: src/window.c:1083 src/places.c:852
 msgid "P_roperties"
 msgstr "P_ropiedades"
 
-#: src/window.c:1084 src/places.c:832
 msgid "_Rename…"
 msgstr "_Renombrar…"
 
-#: src/window.c:1085
-msgid "Move to the _Trash"
-msgstr "Mandar a la _papelera"
+msgid "_Delete Permanently"
+msgstr "_Borrar definitivamente"
 
-#: src/window.c:1086
-msgid "_Delete Permanently…"
-msgstr "_Borrar definitivamente…"
+msgid "Without going through the trash (Shift+Delete doesn't ask)"
+msgstr "Sin pasar por la papelera (Mayús+Supr no pregunta)"
 
-#: src/window.c:1087
 msgid "Cu_t"
 msgstr "Cor_tar"
 
-#: src/window.c:1088
 msgid "_Copy"
 msgstr "_Copiar"
 
-#: src/window.c:1089
 msgid "_Paste"
 msgstr "_Pegar"
 
-#: src/window.c:1090
 msgid "_Close Tab"
 msgstr "_Cerrar pestaña"
 
-#: src/window.c:1091
 msgid "Close Win_dow"
 msgstr "Cerrar ve_ntana"
 
-#: src/window.c:1092
 msgid "_Quit"
 msgstr "_Salir"
 
-#: src/window.c:1094
 msgid "Select _All"
 msgstr "Seleccionar _todo"
 
-#: src/window.c:1095
 msgid "_Filter…"
 msgstr "_Filtrar…"
 
-#: src/window.c:1095
 msgid "Show only the names that contain a text"
 msgstr "Mostrar solo los nombres que contienen un texto"
 
-#: src/window.c:1096
 msgid "_Search Files…"
 msgstr "_Buscar archivos…"
 
-#: src/window.c:1096
 msgid "Search by name, text, size or date, like find"
 msgstr "Buscar por nombre, texto, tamaño o fecha, como find"
 
-#: src/window.c:1097
 msgid "_Keyboard Shortcuts"
 msgstr "_Atajos de teclado"
 
-#: src/window.c:1099
 msgid "_Larger Icons"
 msgstr "Íconos más _grandes"
 
-#: src/window.c:1099
 msgid "Larger icons"
 msgstr "Íconos más grandes"
 
-#: src/window.c:1100
 msgid "S_maller Icons"
 msgstr "Íconos más _chicos"
 
-#: src/window.c:1100
 msgid "Smaller icons"
 msgstr "Íconos más chicos"
 
-#: src/window.c:1101
 msgid "_Normal Size"
 msgstr "Tamaño _normal"
 
-#: src/window.c:1102
 msgid "_Reload"
 msgstr "_Actualizar"
 
-#: src/window.c:1102
 msgid "Reload this folder"
 msgstr "Volver a leer esta carpeta"
 
-#: src/window.c:1104
 msgid "_Back"
 msgstr "_Atrás"
 
-#: src/window.c:1104
 msgid "Go to the previous folder"
 msgstr "Ir a la carpeta anterior"
 
-#: src/window.c:1105
 msgid "_Forward"
 msgstr "_Adelante"
 
-#: src/window.c:1105
 msgid "Go to the next folder"
 msgstr "Ir a la carpeta siguiente"
 
-#: src/window.c:1106
 msgid "_Up"
 msgstr "_Subir"
 
-#: src/window.c:1106
 msgid "Go to the parent folder"
 msgstr "Ir a la carpeta de arriba"
 
-#: src/window.c:1107
 msgid "_Home Folder"
 msgstr "Carpeta _personal"
 
-#: src/window.c:1107
 msgid "Go to your home folder"
 msgstr "Ir a tu carpeta personal"
 
-#: src/window.c:1108
 msgid "_Location…"
 msgstr "_Ubicación…"
 
-#: src/window.c:1109
 msgid "_Bookmark This Folder"
 msgstr "_Agregar a marcadores"
 
-#: src/window.c:1110
 msgid "Go to the Side _Panel"
 msgstr "Ir al _panel lateral"
 
-#: src/window.c:1111
 msgid "_Next Tab"
 msgstr "Pestaña _siguiente"
 
-#: src/window.c:1112
 msgid "_Previous Tab"
 msgstr "Pestaña _anterior"
 
-#: src/window.c:1114
 msgid "_About"
 msgstr "_Acerca de"
 
-#: src/window.c:1118
 msgid "_Thumbnails"
 msgstr "_Miniaturas"
 
-#: src/window.c:1118
 msgid "Show image and video thumbnails"
 msgstr "Mostrar miniaturas de imágenes y videos"
 
-#: src/window.c:1119
 msgid "_Hidden Files"
 msgstr "Archivos _ocultos"
 
-#: src/window.c:1119
 msgid "Show hidden files"
 msgstr "Mostrar los archivos ocultos"
 
-#: src/window.c:1121
 msgid "Side _Panel"
 msgstr "_Panel lateral"
 
-#: src/window.c:1122
 msgid "T_erminal"
 msgstr "T_erminal"
 
-#: src/window.c:1122
 msgid "A terminal below, in this folder"
 msgstr "Una terminal abajo, en esta carpeta"
 
-#: src/window.c:1123
 msgid "_Descending"
 msgstr "_Descendente"
 
-#: src/window.c:1124
 msgid "_Folders First"
 msgstr "_Carpetas primero"
 
-#: src/window.c:1128
 msgid "_Icons"
 msgstr "Í_conos"
 
-#: src/window.c:1128
 msgid "Icon view"
 msgstr "Vista de íconos"
 
-#: src/window.c:1129
 msgid "_Details"
 msgstr "_Detallada"
 
-#: src/window.c:1129
 msgid "Detailed list"
 msgstr "Lista detallada"
 
-#: src/window.c:1130
 msgid "_Compact"
 msgstr "Co_mpacta"
 
-#: src/window.c:1130
 msgid "Compact list"
 msgstr "Lista compacta"
 
-#: src/window.c:1134
 msgid "_Tight"
 msgstr "_Compacto"
 
-#: src/window.c:1134
 msgid "Less space between icons"
 msgstr "Menos espacio entre los íconos"
 
-#: src/window.c:1135
 msgid "_Normal"
 msgstr "_Normal"
 
-#: src/window.c:1135
 msgid "Spacing like PCManFM"
 msgstr "El espaciado de PCManFM"
 
-#: src/window.c:1136
 msgid "_Loose"
 msgstr "_Amplio"
 
-#: src/window.c:1136
 msgid "More space between icons"
 msgstr "Más espacio entre los íconos"
 
-#: src/window.c:1140
 msgid "_Name"
 msgstr "_Nombre"
 
-#: src/window.c:1141
 msgid "_Size"
 msgstr "_Tamaño"
 
-#: src/window.c:1142
 msgid "_Type"
 msgstr "T_ipo"
 
-#: src/window.c:1143
 msgid "_Modified"
 msgstr "_Fecha de modificación"
 
-#: src/window.c:1373
 msgid "_Filter:"
 msgstr "_Filtrar:"
 
-#: src/window.c:1376
 msgid "Shows only the names that contain this text. Esc removes the filter."
-msgstr ""
-"Muestra solo los nombres que contienen este texto. Esc quita el filtro."
+msgstr "Muestra solo los nombres que contienen este texto. Esc quita el filtro."
 
-#: src/window.c:1383
 msgid "Remove the filter (Esc)"
 msgstr "Quitar el filtro (Esc)"
 
-#: src/window.c:1564
 msgid "Tab"
 msgstr "Pestaña"
 
-#: src/window.c:1566
 msgid "Personal"
 msgstr "Personal"
 
-#: src/window.c:1578
 msgid "Hidden"
 msgstr "Ocultos"
 
-#: src/window.c:1581
 #, c-format
 msgid "Open with %s"
 msgstr "Abrir con %s"
 
-#: src/window.c:1601
 msgid "Type a folder and press Enter (~ is your home folder)"
 msgstr "Escribí una carpeta y apretá Enter (~ es tu carpeta personal)"
 
-#: src/window.c:1660
 msgid "Icon size"
 msgstr "Tamaño de los íconos"
 
-#: src/tab.c:158 src/tab.c:1403
 msgid "Folder"
 msgstr "Carpeta"
 
-#: src/tab.c:708
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr "No tenés permiso para abrir «%s»."
 
-#: src/tab.c:710
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr "«%s» no existe."
 
-#: src/tab.c:712
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr "No se pudo abrir «%s»: %s"
 
-#: src/tab.c:885 src/find.c:367
 msgid "searching…"
 msgstr "buscando…"
 
-#: src/tab.c:995
 #, c-format
 msgid "Search: %s"
 msgstr "Buscar: %s"
 
-#: src/tab.c:1004 src/places.c:318
 msgid "Home"
 msgstr "Carpeta personal"
 
-#: src/tab.c:1006 src/places.c:329
 msgid "Trash"
 msgstr "Papelera"
 
-#: src/tab.c:1177
 msgid "Could not open the file"
 msgstr "No se pudo abrir el archivo"
 
-#: src/tab.c:1207
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] "¿Abrir %d elemento?"
 msgstr[1] "¿Abrir %d elementos?"
 
-#: src/tab.c:1362
 msgid "Name"
 msgstr "Nombre"
 
-#: src/tab.c:1363
 msgid "Size"
 msgstr "Tamaño"
 
-#: src/tab.c:1364
 msgid "Type"
 msgstr "Tipo"
 
-#: src/tab.c:1365
 msgid "Modified"
 msgstr "Modificado"
 
-#: src/tab.c:1654
 msgid "stopped"
 msgstr "detenida"
 
-#: src/places.c:243
 msgid "Devices"
 msgstr "Dispositivos"
 
-#: src/places.c:317
 msgid "Places"
 msgstr "Lugares"
 
-#: src/places.c:326
 msgid "File System"
 msgstr "Sistema de archivos"
 
-#: src/places.c:337 src/places.c:1000
 msgid "Bookmarks"
 msgstr "Marcadores"
 
-#: src/places.c:429
 #, c-format
 msgid "Could not mount “%s”"
 msgstr "No se pudo montar «%s»"
 
-#: src/places.c:472
 #, c-format
 msgid "“%s” is still being copied to or from"
 msgstr "Todavía se está copiando desde o hacia «%s»"
 
-#: src/places.c:474
-msgid ""
-"Wait until the copy finishes (or cancel it) before removing the device. "
-"Unplugging it now could leave files incomplete."
-msgstr ""
-"Esperá a que termine la copia (o cancelala) antes de sacar el dispositivo. "
-"Si lo desconectás ahora, pueden quedar archivos incompletos."
+msgid "Wait until the copy finishes (or cancel it) before removing the device. Unplugging it now could leave files incomplete."
+msgstr "Esperá a que termine la copia (o cancelala) antes de sacar el dispositivo. Si lo desconectás ahora, pueden quedar archivos incompletos."
 
-#: src/places.c:504
 #, c-format
 msgid "Could not eject “%s”"
 msgstr "No se pudo expulsar «%s»"
 
-#: src/places.c:505
 #, c-format
 msgid "Could not unmount “%s”"
 msgstr "No se pudo desmontar «%s»"
 
-#: src/places.c:507
-msgid ""
-"Some program is still using it (maybe a terminal or a file open in another "
-"program). Close it and try again."
-msgstr ""
-"Algún programa lo está usando todavía (quizá una terminal o un archivo "
-"abierto en otro programa). Cerralo y probá de nuevo."
+msgid "Some program is still using it (maybe a terminal or a file open in another program). Close it and try again."
+msgstr "Algún programa lo está usando todavía (quizá una terminal o un archivo abierto en otro programa). Cerralo y probá de nuevo."
 
-#: src/places.c:518
 #, c-format
 msgid "“%s” can be unplugged now"
 msgstr "Ya se puede desconectar «%s»"
 
-#: src/places.c:676
 msgid "Rename Bookmark"
 msgstr "Renombrar el marcador"
 
-#: src/places.c:679 src/ops.c:84
 msgid "_Rename"
 msgstr "_Renombrar"
 
-#: src/places.c:687
 msgid "Name shown in the side panel:"
 msgstr "Nombre que se ve en el panel lateral:"
 
-#: src/places.c:833
 msgid "Move _Up"
 msgstr "_Subir"
 
-#: src/places.c:834
 msgid "Move _Down"
 msgstr "_Bajar"
 
-#: src/places.c:835
 msgid "Re_move Bookmark"
 msgstr "_Quitar el marcador"
 
-#: src/places.c:838
 msgid "_Mount"
 msgstr "_Montar"
 
-#: src/places.c:840
 msgid "_Eject"
 msgstr "_Expulsar"
 
-#: src/places.c:844
 msgid "_Unmount"
 msgstr "_Desmontar"
 
-#: src/places.c:847
 msgid "_Eject (Safely Remove)"
 msgstr "_Expulsar (quitar con seguridad)"
 
-#: src/util.c:96
 #, c-format
 msgid "%d byte"
 msgid_plural "%d bytes"
 msgstr[0] "%d byte"
 msgstr[1] "%d bytes"
 
-#: src/util.c:98
 #, c-format
 msgid "%.1f KB"
 msgstr "%.1f KB"
 
-#: src/util.c:100
 #, c-format
 msgid "%.1f MB"
 msgstr "%.1f MB"
 
-#: src/util.c:101
 #, c-format
 msgid "%.1f GB"
 msgstr "%.1f GB"
 
-#. TRANSLATORS: archivo modificado hoy
-#: src/util.c:119
 msgid "Today %H:%M"
 msgstr "Hoy %H:%M"
 
-#. TRANSLATORS: formato de fecha de g_date_time_format
-#: src/util.c:122
 msgid "%Y-%m-%d %H:%M"
 msgstr "%d/%m/%Y %H:%M"
 
-#: src/util.c:220
 msgid "Could not run the program"
 msgstr "No se pudo ejecutar el programa"
 
-#: src/util.c:250
 #, c-format
 msgid "“%s” is a program. Run it?"
 msgstr "«%s» es un programa. ¿Ejecutarlo?"
 
-#: src/util.c:252
 msgid "Only run programs you trust."
 msgstr "Ejecutá solo programas en los que confíes."
 
-#: src/util.c:254
 msgid "_Run"
 msgstr "_Ejecutar"
 
-#: src/util.c:281
 #, c-format
 msgid "Could not open “%s”"
 msgstr "No se pudo abrir «%s»"
 
-#: src/util.c:295
 #, c-format
 msgid "No application is set to open “%s”"
 msgstr "No hay ninguna aplicación configurada para abrir «%s»"
 
-#: src/util.c:296
 msgid "“Open with” will come in a later version."
 msgstr "«Abrir con» llega en una versión próxima."
 
-#: src/openwith.c:66
 #, c-format
 msgid "Could not start %s"
 msgstr "No se pudo iniciar %s"
 
-#: src/openwith.c:141
 msgid "Open With"
 msgstr "Abrir con"
 
-#: src/openwith.c:150
 #, c-format
 msgid ""
 "Choose the application to open <b>%s</b>\n"
@@ -734,413 +581,311 @@ msgstr ""
 "Elegí la aplicación para abrir <b>%s</b>\n"
 "<small>%s</small>"
 
-#: src/openwith.c:182
 msgid "Co_mmand:"
 msgstr "Co_mando:"
 
-#: src/openwith.c:186
 msgid "Or type a command; the file is added at the end"
 msgstr "O escribí un comando; el archivo se agrega al final"
 
-#: src/openwith.c:194
 #, c-format
 msgid "_Always use it for “%s”"
 msgstr "Usarla _siempre para «%s»"
 
-#: src/openwith.c:215
 msgid "That command can't be used"
 msgstr "Ese comando no se puede usar"
 
-#: src/openwith.c:240
 #, c-format
 msgid "%d file"
 msgid_plural "%d files"
 msgstr[0] "%d archivo"
 msgstr[1] "%d archivos"
 
-#: src/openwith.c:252 src/props.c:149
 msgid "Could not save it as the default application"
 msgstr "No se pudo dejar como aplicación predeterminada"
 
-#: src/ops.c:49
 msgid "The name can't be empty"
 msgstr "El nombre no puede quedar vacío"
 
-#: src/ops.c:51
 msgid "The name can't contain “/”"
 msgstr "El nombre no puede tener «/»"
 
-#: src/ops.c:52
 msgid "A “/” separates folders in a path."
 msgstr "La «/» separa las carpetas en una ruta."
 
-#: src/ops.c:76 src/ops.c:102
 msgid "Could not rename"
 msgstr "No se pudo renombrar"
 
-#: src/ops.c:84
 msgid "Rename"
 msgstr "Renombrar"
 
-#: src/ops.c:84 src/jobs.c:984
 msgid "New name:"
 msgstr "Nombre nuevo:"
 
-#: src/ops.c:98 src/ops.c:141
 #, c-format
 msgid "There is already something called “%s” here"
 msgstr "Ya hay algo que se llama «%s» acá"
 
-#: src/ops.c:99 src/ops.c:142
 msgid "Choose another name."
 msgstr "Elegí otro nombre."
 
-#: src/ops.c:117 src/ops.c:125 src/ops.c:131
 msgid "New Folder"
 msgstr "Carpeta nueva"
 
-#: src/ops.c:131
 msgid "Folder name:"
 msgstr "Nombre de la carpeta:"
 
-#: src/ops.c:131
 msgid "C_reate"
 msgstr "C_rear"
 
-#: src/ops.c:145
 msgid "Could not create the folder"
 msgstr "No se pudo crear la carpeta"
 
-#: src/ops.c:191
 #, c-format
 msgid "%d item could not be moved to the trash"
 msgid_plural "%d items could not be moved to the trash"
 msgstr[0] "%d elemento no se pudo mandar a la papelera"
 msgstr[1] "%d elementos no se pudieron mandar a la papelera"
 
-#: src/ops.c:194
-msgid ""
-"This disk has no trash (for example, some USB sticks or network folders)."
-msgstr ""
-"Este disco no tiene papelera (por ejemplo, algunos pendrives o carpetas de "
-"red)."
+msgid "This disk has no trash (for example, some USB sticks or network folders)."
+msgstr "Este disco no tiene papelera (por ejemplo, algunos pendrives o carpetas de red)."
 
-#: src/props.c:70
 #, c-format
 msgid "%s (%s bytes)"
 msgstr "%s (%s bytes)"
 
-#. TRANSLATORS: fecha completa en el diálogo de propiedades
-#: src/props.c:86
 msgid "%A %d %B %Y, %H:%M:%S"
 msgstr "%A %d de %B de %Y, %H:%M:%S"
 
-#: src/props.c:99
 #, c-format
 msgid "%s file"
 msgid_plural "%s files"
 msgstr[0] "%s archivo"
 msgstr[1] "%s archivos"
 
-#: src/props.c:100
 #, c-format
 msgid "%s folder"
 msgid_plural "%s folders"
 msgstr[0] "%s carpeta"
 msgstr[1] "%s carpetas"
 
-#: src/props.c:189
 msgid "Could not change the permissions"
 msgstr "No se pudieron cambiar los permisos"
 
-#: src/props.c:200
 msgid "Owner"
 msgstr "Dueño"
 
-#: src/props.c:200
 msgid "Group"
 msgstr "Grupo"
 
-#: src/props.c:200
 msgid "Others"
 msgstr "Otros"
 
-#: src/props.c:202
 msgid "Read"
 msgstr "Leer"
 
-#: src/props.c:202
 msgid "Write"
 msgstr "Escribir"
 
-#: src/props.c:202
 msgid "Enter"
 msgstr "Entrar"
 
-#: src/props.c:202
 msgid "Run"
 msgstr "Ejecutar"
 
-#: src/props.c:218
 msgid "Owner / group:"
 msgstr "Dueño / grupo:"
 
-#: src/props.c:247
 msgid "In numbers:"
 msgstr "En números:"
 
-#: src/props.c:257
 msgid "Only the owner can change the permissions."
 msgstr "Solo el dueño puede cambiar los permisos."
 
-#: src/props.c:288
 msgid "Could not read the properties"
 msgstr "No se pudieron leer las propiedades"
 
-#: src/props.c:293
 #, c-format
 msgid "%s — Properties"
 msgstr "%s — Propiedades"
 
-#: src/props.c:295
 #, c-format
 msgid "%d item — Properties"
 msgid_plural "%d items — Properties"
 msgstr[0] "%d elemento — Propiedades"
 msgstr[1] "%d elementos — Propiedades"
 
-#: src/props.c:356
 msgid "Type:"
 msgstr "Tipo:"
 
-#: src/props.c:360
 msgid "Location:"
 msgstr "Ubicación:"
 
-#: src/props.c:365
 msgid "Link to:"
 msgstr "Enlace a:"
 
-#: src/props.c:368
 msgid "Contents:"
 msgstr "Contenido:"
 
-#: src/props.c:368 src/props.c:408
 msgid "Counting…"
 msgstr "Contando…"
 
-#: src/props.c:372
 msgid "Size:"
 msgstr "Tamaño:"
 
-#: src/props.c:376
 msgid "Modified:"
 msgstr "Modificado:"
 
-#: src/props.c:379
 msgid "Accessed:"
 msgstr "Último acceso:"
 
-#: src/props.c:386
 msgid "Opens with:"
 msgstr "Se abre con:"
 
-#: src/props.c:387
 msgid "(nothing)"
 msgstr "(ninguna)"
 
-#: src/props.c:389
 msgid "C_hange…"
 msgstr "_Cambiar…"
 
-#: src/props.c:408
 msgid "Total size:"
 msgstr "Tamaño total:"
 
-#: src/props.c:411
 msgid "General"
 msgstr "General"
 
-#: src/props.c:419
 msgid "Permissions"
 msgstr "Permisos"
 
-#: src/jobs.c:137 src/jobs.c:138
 msgid "copy"
 msgstr "copia"
 
-#: src/jobs.c:297
 #, c-format
 msgid "Incomplete copy: %s of %s were written"
 msgstr "Copia incompleta: se escribieron %s de %s"
 
-#: src/jobs.c:576
 msgid "Copying"
 msgstr "Copiando"
 
-#: src/jobs.c:577
 msgid "Moving"
 msgstr "Moviendo"
 
-#: src/jobs.c:578
 msgid "Compressing"
 msgstr "Comprimiendo"
 
-#: src/jobs.c:579
 msgid "Extracting"
 msgstr "Extrayendo"
 
-#: src/jobs.c:580
 msgid "Deleting"
 msgstr "Borrando"
 
-#: src/jobs.c:609
 msgid "_Resume"
 msgstr "_Seguir"
 
-#: src/jobs.c:609 src/jobs.c:729
 msgid "_Pause"
 msgstr "_Pausar"
 
-#: src/jobs.c:623
 msgid "The operation is still running. Cancel it?"
 msgstr "La operación todavía está en curso. ¿Cancelarla?"
 
-#: src/jobs.c:626
-msgid ""
-"What was already copied stays where it is. To keep the window out of the "
-"way, minimize it instead."
-msgstr ""
-"Lo que ya se copió queda donde está. Para que la ventana no moleste, mejor "
-"minimizala."
+msgid "What was already copied stays where it is. To keep the window out of the way, minimize it instead."
+msgstr "Lo que ya se copió queda donde está. Para que la ventana no moleste, mejor minimizala."
 
-#: src/jobs.c:628
 msgid "_Keep Going"
 msgstr "_Seguir"
 
-#: src/jobs.c:629
 msgid "_Cancel the Operation"
 msgstr "_Cancelar la operación"
 
-#: src/jobs.c:689
 msgid "Copying files"
 msgstr "Copiando archivos"
 
-#: src/jobs.c:690
 msgid "Moving files"
 msgstr "Moviendo archivos"
 
-#: src/jobs.c:691
 msgid "Compressing files"
 msgstr "Comprimiendo archivos"
 
-#: src/jobs.c:692
 msgid "Extracting files"
 msgstr "Extrayendo archivos"
 
-#: src/jobs.c:692
 msgid "Deleting files"
 msgstr "Borrando archivos"
 
-#: src/jobs.c:703
 msgid "From:"
 msgstr "Desde:"
 
-#: src/jobs.c:704
 msgid "To:"
 msgstr "Hacia:"
 
-#: src/jobs.c:706
 msgid "Archive:"
 msgstr "Comprimido:"
 
-#: src/jobs.c:706
 msgid "File:"
 msgstr "Archivo:"
 
-#: src/jobs.c:780
 #, c-format
 msgid "Preparing… %u items"
 msgstr "Preparando… %u elementos"
 
-#: src/jobs.c:784
 msgid "Checking the archive"
 msgstr "Verificando el comprimido"
 
-#: src/jobs.c:785
 msgid "Checking that the archive is complete and can be read…"
 msgstr "Verificando que el comprimido esté entero y se pueda leer…"
 
-#: src/jobs.c:793 src/jobs.c:820
 msgid "Paused"
 msgstr "En pausa"
 
-#: src/jobs.c:799
 #, c-format
 msgid "Paused — %s of %s"
 msgstr "En pausa — %s de %s"
 
-#: src/jobs.c:804
 #, c-format
 msgid "%s of %s (%s/s) — %s left"
 msgstr "%s de %s (%s/s) — faltan %s"
 
-#: src/jobs.c:808
 #, c-format
 msgid "%s of %s"
 msgstr "%s de %s"
 
-#: src/jobs.c:826
 #, c-format
 msgid "Paused — %s of %s, %u of %u items"
 msgstr "En pausa — %s de %s, %u de %u elementos"
 
-#: src/jobs.c:831
 #, c-format
 msgid "%s of %s (%s/s) — %u of %u items — %s left"
 msgstr "%s de %s (%s/s) — %u de %u elementos — faltan %s"
 
-#: src/jobs.c:836
 #, c-format
 msgid "%s of %s — %u of %u items"
 msgstr "%s de %s — %u de %u elementos"
 
-#: src/jobs.c:865
 msgid "folder"
 msgstr "carpeta"
 
-#: src/jobs.c:941
 msgid "Confirm folder merge"
 msgstr "Confirmar la combinación de carpetas"
 
-#: src/jobs.c:941
 msgid "Confirm file replace"
 msgstr "Confirmar el reemplazo del archivo"
 
-#: src/jobs.c:944
 msgid "_Skip (keep the existing one)"
 msgstr "_Saltar (mantener el que está)"
 
-#: src/jobs.c:945
 msgid "_Merge"
 msgstr "_Combinar"
 
-#: src/jobs.c:945
 msgid "_Overwrite"
 msgstr "_Sobrescribir"
 
-#: src/jobs.c:953
 #, c-format
 msgid ""
 "<big><b>There is already a folder called “%s” here.</b></big>\n"
-"Merging puts the new files inside it; files with the same name will be asked "
-"about one by one."
+"Merging puts the new files inside it; files with the same name will be asked about one by one."
 msgstr ""
 "<big><b>Ya hay una carpeta que se llama «%s» acá.</b></big>\n"
-"Al combinar, los archivos nuevos van adentro; por los que tengan el mismo "
-"nombre se pregunta uno por uno."
+"Al combinar, los archivos nuevos van adentro; por los que tengan el mismo nombre se pregunta uno por uno."
 
-#: src/jobs.c:956
 #, c-format
 msgid ""
 "<big><b>There is already a file called “%s” here.</b></big>\n"
@@ -1149,541 +894,441 @@ msgstr ""
 "<big><b>Ya hay un archivo que se llama «%s» acá.</b></big>\n"
 "¿Querés reemplazar el archivo que está por el nuevo?"
 
-#: src/jobs.c:965
 msgid "Existing file:"
 msgstr "Archivo que está:"
 
-#: src/jobs.c:967
 msgid "New file:"
 msgstr "Archivo nuevo:"
 
-#: src/jobs.c:970
 msgid "The new file is more recent."
 msgstr "El archivo nuevo es más reciente."
 
-#: src/jobs.c:971
 msgid "The existing file is more recent."
 msgstr "El archivo que está es más reciente."
 
-#: src/jobs.c:982
 msgid "_Rename the new one"
 msgstr "_Renombrar el nuevo"
 
-#: src/jobs.c:989
 msgid "_Apply this choice to all the files"
 msgstr "_Aplicar a todos los archivos"
 
-#: src/jobs.c:1039
 #, c-format
 msgid "Problem with “%s”"
 msgstr "Problema con «%s»"
 
-#: src/jobs.c:1042
 msgid "_Skip"
 msgstr "_Saltar"
 
-#: src/jobs.c:1045
 msgid "Skip _all errors"
 msgstr "Saltar _todos los errores"
 
-#: src/jobs.c:1082
 #, c-format
 msgid "“%s” could not be created"
 msgstr "No se pudo crear «%s»"
 
-#: src/jobs.c:1083
 #, c-format
 msgid "“%s” could not be extracted"
 msgstr "No se pudo extraer «%s»"
 
-#: src/jobs.c:1084
 #, c-format
 msgid "%d item could not be processed"
 msgid_plural "%d items could not be processed"
 msgstr[0] "%d elemento no se pudo procesar"
 msgstr[1] "%d elementos no se pudieron procesar"
 
-#: src/jobs.c:1176
 msgid "A folder can't go inside itself"
 msgstr "Una carpeta no puede ir adentro de sí misma"
 
-#: src/jobs.c:1177
 msgid "Choose a destination outside the folder."
 msgstr "Elegí un destino fuera de la carpeta."
 
-#: src/jobs.c:1213
 #, c-format
 msgid "Delete “%s” permanently?"
 msgstr "¿Borrar «%s» definitivamente?"
 
-#: src/jobs.c:1216
 #, c-format
 msgid "Delete %d item permanently?"
 msgid_plural "Delete %d items permanently?"
 msgstr[0] "¿Borrar %d elemento definitivamente?"
 msgstr[1] "¿Borrar %d elementos definitivamente?"
 
-#: src/jobs.c:1221
 msgid "They won't go to the trash and can't be recovered."
 msgstr "No van a la papelera y no se pueden recuperar."
 
-#: src/archive.c:45
 msgid "the usual one on Linux"
 msgstr "el de siempre en Linux"
 
-#: src/archive.c:46
 msgid "smaller, slower"
 msgstr "más chico, más lento"
 
-#: src/archive.c:47
 msgid "older, for compatibility"
 msgstr "más viejo, por compatibilidad"
 
-#: src/archive.c:48
 msgid "for Windows and Mac"
 msgstr "para Windows y Mac"
 
-#: src/archive.c:49
 msgid "very small, with 7-Zip"
 msgstr "muy chico, con 7-Zip"
 
-#: src/archive.c:408
 #, c-format
 msgid "“%s” ended with an error."
 msgstr "«%s» terminó con un error."
 
-#: src/archive.c:433
 msgid "Unknown error."
 msgstr "Error desconocido."
 
-#: src/archive.c:646
 msgid "This kind of file can't be extracted."
 msgstr "Este tipo de archivo no se puede extraer."
 
-#: src/archive.c:671
 msgid "The archive is empty."
 msgstr "El comprimido está vacío."
 
-#: src/archive.c:710
 #, c-format
 msgid "To extract it, install “%s”."
 msgstr "Para extraerlo, instalá «%s»."
 
-#: src/archive.c:764
 #, c-format
 msgid "“%s” already exists. Replace it?"
 msgstr "«%s» ya existe. ¿Reemplazarlo?"
 
-#: src/archive.c:767
-msgid ""
-"The old file is replaced only when the new archive is complete and checked."
-msgstr ""
-"El archivo viejo se reemplaza recién cuando el nuevo está entero y "
-"verificado."
+msgid "The old file is replaced only when the new archive is complete and checked."
+msgstr "El archivo viejo se reemplaza recién cuando el nuevo está entero y verificado."
 
-#: src/archive.c:769
 msgid "_Replace"
 msgstr "_Reemplazar"
 
-#: src/archive.c:787
 msgid "Can't compress here"
 msgstr "No se puede comprimir acá"
 
-#: src/archive.c:788
 msgid "Archives can only be made in local folders."
 msgstr "Solo se pueden hacer comprimidos en carpetas locales."
 
-#: src/archive.c:808
 msgid "archive"
 msgstr "comprimido"
 
-#: src/archive.c:818
 msgid "Compress"
 msgstr "Comprimir"
 
-#: src/archive.c:822
 msgid "_Compress"
 msgstr "_Comprimir"
 
-#: src/archive.c:841
 #, c-format
 msgid "Compress %d item into a new archive"
 msgid_plural "Compress %d items into a new archive"
 msgstr[0] "Comprimir %d elemento en un comprimido nuevo"
 msgstr[1] "Comprimir %d elementos en un comprimido nuevo"
 
-#: src/archive.c:851 src/find.c:598
 msgid "_Name:"
 msgstr "_Nombre:"
 
-#: src/archive.c:860
 msgid "_Format:"
 msgstr "_Formato:"
 
-#: src/archive.c:882
 msgid "For .7z, install p7zip (7z)."
 msgstr "Para .7z, instalá p7zip (7z)."
 
-#: src/archive.c:903
 msgid "That name can't be used"
 msgstr "Ese nombre no se puede usar"
 
-#: src/archive.c:904
 msgid "Type a name without “/”."
 msgstr "Escribí un nombre sin «/»."
 
-#: src/archive.c:908
 #, c-format
-msgid ""
-"To make %s archives, install the program that makes them (tar, gzip, xz, "
-"bzip2, zip or 7z)."
-msgstr ""
-"Para hacer comprimidos %s, instalá el programa que los hace (tar, gzip, xz, "
-"bzip2, zip o 7z)."
+msgid "To make %s archives, install the program that makes them (tar, gzip, xz, bzip2, zip or 7z)."
+msgstr "Para hacer comprimidos %s, instalá el programa que los hace (tar, gzip, xz, bzip2, zip o 7z)."
 
-#: src/archive.c:910
 msgid "This format isn't available"
 msgstr "Este formato no está disponible"
 
-#: src/archive.c:949
 msgid "Can't extract here"
 msgstr "No se puede extraer acá"
 
-#: src/archive.c:950
 msgid "Archives can only be extracted into local folders."
 msgstr "Los comprimidos solo se pueden extraer en carpetas locales."
 
-#: src/archive.c:966
 msgid "Extract To"
 msgstr "Extraer en"
 
-#: src/archive.c:969
 msgid "_Extract"
 msgstr "_Extraer"
 
-#: src/archive.c:1035
 msgid "Could not open the archive"
 msgstr "No se pudo abrir el comprimido"
 
-#: src/term.c:228 src/term.c:295
 msgid "Could not start the terminal"
 msgstr "No se pudo abrir la terminal"
 
-#: src/term.c:269
 msgid "There's no terminal to show"
 msgstr "No hay ninguna terminal para mostrar"
 
-#: src/term.c:270
-msgid ""
-"Install xterm, or compile CrowFiler with vte2 (VTE 0.28 for GTK2) for a "
-"built-in terminal."
-msgstr ""
-"Instalá xterm, o compilá CrowFiler con vte2 (VTE 0.28 para GTK2) para tener "
-"una terminal integrada."
+msgid "Install xterm, or compile CrowFiler with vte2 (VTE 0.28 for GTK2) for a built-in terminal."
+msgstr "Instalá xterm, o compilá CrowFiler con vte2 (VTE 0.28 para GTK2) para tener una terminal integrada."
 
-#: src/term.c:489 src/term.c:501 src/term.c:506
 msgid "Could not open the terminal"
 msgstr "No se pudo abrir la terminal"
 
-#: src/term.c:502
-msgid ""
-"No terminal program was found. Set one in “terminal_command” in ~/.config/"
-"crowfiler/crowfiler.conf."
-msgstr ""
-"No se encontró ningún programa de terminal. Poné uno en «terminal_command», "
-"en ~/.config/crowfiler/crowfiler.conf."
+msgid "No terminal program was found. Set one in “terminal_command” in ~/.config/crowfiler/crowfiler.conf."
+msgstr "No se encontró ningún programa de terminal. Poné uno en «terminal_command», en ~/.config/crowfiler/crowfiler.conf."
 
-#: src/find.c:61
+msgid "Tango (dark)"
+msgstr "Tango (oscuro)"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Green phosphor"
+msgstr "Fósforo verde"
+
+msgid "Amber"
+msgstr "Ámbar"
+
+msgid "Solarized dark"
+msgstr "Solarized oscuro"
+
+msgid "White on black"
+msgstr "Blanco sobre negro"
+
+msgid "Terminal Appearance"
+msgstr "Apariencia de la terminal"
+
+msgid "_Defaults"
+msgstr "_Valores de siempre"
+
+msgid "_Scheme:"
+msgstr "_Esquema:"
+
+msgid "Text Color"
+msgstr "Color del texto"
+
+msgid "_Text:"
+msgstr "_Texto:"
+
+msgid "Background Color"
+msgstr "Color del fondo"
+
+msgid "_Background:"
+msgstr "_Fondo:"
+
+msgid "Terminal Font"
+msgstr "Letra de la terminal"
+
+msgid "_Font:"
+msgstr "_Letra:"
+
+msgid "With xterm, the terminal reopens to show the changes."
+msgstr "Con xterm, la terminal se vuelve a abrir para mostrar los cambios."
+
 msgid "everything"
 msgstr "todo"
 
-#: src/find.c:367
 #, c-format
 msgid "searching in %s…"
 msgstr "buscando en %s…"
 
-#: src/find.c:369
 #, c-format
 msgid "the search stops at %d"
 msgstr "la búsqueda se corta en %d"
 
-#: src/find.c:371
 #, c-format
 msgid "%d folder could not be read"
 msgid_plural "%d folders could not be read"
 msgstr[0] "%d carpeta no se pudo leer"
 msgstr[1] "%d carpetas no se pudieron leer"
 
-#: src/find.c:530
 msgid "The regular expression is not valid"
 msgstr "La expresión regular no es válida"
 
-#: src/find.c:564
 msgid "Search Files"
 msgstr "Buscar archivos"
 
-#: src/find.c:567
 msgid "_Search"
 msgstr "_Buscar"
 
-#: src/find.c:582
 msgid "Search in"
 msgstr "Buscar en"
 
-#: src/find.c:585
 msgid "Search _in:"
 msgstr "Buscar _en:"
 
-#: src/find.c:595
-msgid ""
-"Part of the name, or wildcards: *.pdf, photo??.jpg. Several patterns "
-"separated by ; (*.jpg; *.png). Empty: any name."
-msgstr ""
-"Parte del nombre, o comodines: *.pdf, foto??.jpg. Varios patrones separados "
-"por ; (*.jpg; *.png). Vacío: cualquier nombre."
+msgid "Part of the name, or wildcards: *.pdf, photo??.jpg. Several patterns separated by ; (*.jpg; *.png). Empty: any name."
+msgstr "Parte del nombre, o comodines: *.pdf, foto??.jpg. Varios patrones separados por ; (*.jpg; *.png). Vacío: cualquier nombre."
 
-#: src/find.c:607
-msgid ""
-"Only files that contain this text, like grep. Empty: don't look inside the "
-"files."
-msgstr ""
-"Solo los archivos que tienen este texto adentro, como grep. Vacío: no se "
-"mira adentro."
+msgid "Only files that contain this text, like grep. Empty: don't look inside the files."
+msgstr "Solo los archivos que tienen este texto adentro, como grep. Vacío: no se mira adentro."
 
-#: src/find.c:609
 msgid "Containing _text:"
 msgstr "Con el _texto:"
 
-#: src/find.c:614
 msgid "Regular e_xpression"
 msgstr "E_xpresión regular"
 
-#: src/find.c:616
-msgid ""
-"The name and the text are regular expressions (like find -regex and grep -E)"
-msgstr ""
-"El nombre y el texto son expresiones regulares (como find -regex y grep -E)"
+msgid "The name and the text are regular expressions (like find -regex and grep -E)"
+msgstr "El nombre y el texto son expresiones regulares (como find -regex y grep -E)"
 
-#: src/find.c:618
 msgid "_Match case"
 msgstr "Distinguir ma_yúsculas"
 
-#: src/find.c:620
 msgid "Without it, “arbol” also finds “Árbol”"
 msgstr "Sin esto, «arbol» también encuentra «Árbol»"
 
-#: src/find.c:627
 msgid "Files and folders"
 msgstr "Archivos y carpetas"
 
-#: src/find.c:627
 msgid "Files only"
 msgstr "Solo archivos"
 
-#: src/find.c:627
 msgid "Folders only"
 msgstr "Solo carpetas"
 
-#: src/find.c:629
 msgid "T_ype:"
 msgstr "T_ipo:"
 
-#: src/find.c:635
 msgid "Any"
 msgstr "Cualquiera"
 
-#: src/find.c:635
 msgid "At least"
 msgstr "Al menos"
 
-#: src/find.c:635
 msgid "At most"
 msgstr "Como mucho"
 
-#: src/find.c:641
 msgid "bytes"
 msgstr "bytes"
 
-#: src/find.c:646
 msgid "Si_ze:"
 msgstr "Ta_maño:"
 
-#: src/find.c:652
 msgid "Any time"
 msgstr "Cuando sea"
 
-#: src/find.c:652
 msgid "In the last"
 msgstr "En los últimos"
 
-#: src/find.c:652
 msgid "More than"
 msgstr "Hace más de"
 
-#: src/find.c:657
 msgid "days ago"
 msgstr "días"
 
-#: src/find.c:661
 msgid "_Modified:"
 msgstr "Modi_ficado:"
 
-#: src/find.c:667
 msgid "_Subfolders, up to"
 msgstr "_Subcarpetas, hasta"
 
-#: src/find.c:671
 msgid "Levels below the folder (0: all), like find -maxdepth"
 msgstr "Niveles por debajo de la carpeta (0: todos), como find -maxdepth"
 
-#: src/find.c:673
 msgid "levels (0: all)"
 msgstr "niveles (0: todos)"
 
-#: src/find.c:681
 msgid "Include _hidden"
 msgstr "Incluir _ocultos"
 
-#: src/find.c:683
 msgid "Stay on this _disk"
 msgstr "No salir de este _disco"
 
-#: src/find.c:685
 msgid "Don't go into other mounted disks, like find -xdev"
 msgstr "No entrar en otros discos montados, como find -xdev"
 
-#: src/shortcuts.c:98
 msgid "Other keys"
 msgstr "Otras teclas"
 
-#: src/shortcuts.c:99
 msgid "Open"
 msgstr "Abrir"
 
-#: src/shortcuts.c:99
 msgid "Enter, double click"
 msgstr "Enter, doble clic"
 
-#: src/shortcuts.c:100
 msgid "Go up one folder"
 msgstr "Subir una carpeta"
 
-#: src/shortcuts.c:100
 msgid "Backspace"
 msgstr "Retroceso"
 
-#: src/shortcuts.c:101
 msgid "Next / previous tab"
 msgstr "Pestaña siguiente / anterior"
 
-#: src/shortcuts.c:101
 msgid "Ctrl+Tab / Shift+Ctrl+Tab"
 msgstr "Ctrl+Tab / Mayús+Ctrl+Tab"
 
-#: src/shortcuts.c:102
 msgid "Go to tab 1…9"
 msgstr "Ir a la pestaña 1…9"
 
-#: src/shortcuts.c:102
 msgid "Alt+1…9"
 msgstr "Alt+1…9"
 
-#: src/shortcuts.c:103
 msgid "Right-click menu"
 msgstr "Menú del clic derecho"
 
-#: src/shortcuts.c:103
 msgid "Menu, Shift+F10"
 msgstr "Menú, Mayús+F10"
 
-#: src/shortcuts.c:104
 msgid "Back / forward (mouse)"
 msgstr "Atrás / adelante (mouse)"
 
-#: src/shortcuts.c:104
 msgid "Buttons 8 and 9"
 msgstr "Botones 8 y 9"
 
-#: src/shortcuts.c:106
 msgid "In the side panel"
 msgstr "En el panel lateral"
 
-#: src/shortcuts.c:107
 msgid "Eject the device"
 msgstr "Expulsar el dispositivo"
 
-#: src/shortcuts.c:107
 msgid "Ctrl+E"
 msgstr "Ctrl+E"
 
-#: src/shortcuts.c:108
 msgid "Rename the bookmark"
 msgstr "Renombrar el marcador"
 
-#: src/shortcuts.c:108
 msgid "F2"
 msgstr "F2"
 
-#: src/shortcuts.c:109
 msgid "Remove the bookmark"
 msgstr "Quitar el marcador"
 
-#: src/shortcuts.c:109
 msgid "Delete"
 msgstr "Supr"
 
-#: src/shortcuts.c:110
 msgid "Move the bookmark up / down"
 msgstr "Subir / bajar el marcador"
 
-#: src/shortcuts.c:110
 msgid "Alt+Up / Alt+Down"
 msgstr "Alt+↑ / Alt+↓"
 
-#: src/shortcuts.c:112
 msgid "In the terminal"
 msgstr "En la terminal"
 
-#: src/shortcuts.c:113
 msgid "Hide the terminal"
 msgstr "Esconder la terminal"
 
-#: src/shortcuts.c:113
 msgid "F4"
 msgstr "F4"
 
-#: src/shortcuts.c:114
 msgid "Copy / paste"
 msgstr "Copiar / pegar"
 
-#: src/shortcuts.c:114
 msgid "Shift+Ctrl+C / Shift+Ctrl+V"
 msgstr "Mayús+Ctrl+C / Mayús+Ctrl+V"
 
-#: src/shortcuts.c:116
 msgid "In the filter and the search"
 msgstr "En el filtro y la búsqueda"
 
-#: src/shortcuts.c:117
 msgid "Remove the filter"
 msgstr "Quitar el filtro"
 
-#: src/shortcuts.c:117 src/shortcuts.c:118
 msgid "Esc"
 msgstr "Esc"
 
-#: src/shortcuts.c:118
 msgid "Stop the search (what was found stays)"
 msgstr "Detener la búsqueda (queda lo encontrado)"
 
-#: src/shortcuts.c:119
 msgid "Search again"
 msgstr "Buscar de nuevo"
 
-#: src/shortcuts.c:119
 msgid "F5"
 msgstr "F5"
 
-#: src/shortcuts.c:153
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"

@@ -84,6 +84,21 @@ msgid "“%s” added to the bookmarks"
 msgstr "«%s» quedó en los marcadores"
 
 #, c-format
+msgid "Path copied"
+msgid_plural "%d paths copied"
+msgstr[0] "Ruta copiada"
+msgstr[1] "%d rutas copiadas"
+
+#, c-format
+msgid "%d folder added to the bookmarks"
+msgid_plural "%d folders added to the bookmarks"
+msgstr[0] "%d carpeta agregada a los marcadores"
+msgstr[1] "%d carpetas agregadas a los marcadores"
+
+msgid "Already in the bookmarks"
+msgstr "Ya está en los marcadores"
+
+#, c-format
 msgid "Move “%s” to the trash?"
 msgstr "¿Mandar «%s» a la papelera?"
 
@@ -148,6 +163,15 @@ msgstr "_Abrir"
 msgid "Open in New _Tab"
 msgstr "Abrir en una _pestaña nueva"
 
+msgid "Open in New _Window"
+msgstr "Abrir en una ventana nue_va"
+
+msgid "Open in Termina_l"
+msgstr "Abrir en una termina_l"
+
+msgid "A terminal window in the selected folder"
+msgstr "Una ventana de terminal en la carpeta elegida"
+
 msgid "Open With _Other Application…"
 msgstr "Abrir con _otra aplicación…"
 
@@ -204,6 +228,18 @@ msgstr "_Copiar"
 
 msgid "_Paste"
 msgstr "_Pegar"
+
+msgid "Paste _Into Folder"
+msgstr "Pegar a_dentro de la carpeta"
+
+msgid "Paste inside the selected folder"
+msgstr "Pegar adentro de la carpeta elegida"
+
+msgid "Copy _Path(s)"
+msgstr "Copiar r_uta(s)"
+
+msgid "The full path of the selected items, as text"
+msgstr "La ruta completa de lo elegido, como texto"
 
 msgid "_Close Tab"
 msgstr "_Cerrar pestaña"
@@ -282,6 +318,12 @@ msgstr "_Ubicación…"
 
 msgid "_Bookmark This Folder"
 msgstr "_Agregar a marcadores"
+
+msgid "_Add to Bookmarks"
+msgstr "Agregar lo _elegido a marcadores"
+
+msgid "Add the selected folders to the bookmarks"
+msgstr "Agregar las carpetas elegidas a los marcadores"
 
 msgid "Go to the Side _Panel"
 msgstr "Ir al _panel lateral"
@@ -1054,6 +1096,15 @@ msgstr "_Extraer"
 
 msgid "Could not open the archive"
 msgstr "No se pudo abrir el comprimido"
+
+msgid "Copy the selected text to the clipboard (Ctrl+Shift+C)"
+msgstr "Copiar el texto marcado al portapapeles (Ctrl+Mayús+C)"
+
+msgid "Paste the clipboard (Ctrl+Shift+V)"
+msgstr "Pegar el portapapeles (Ctrl+Mayús+V)"
+
+msgid "Paste the selection: the last text marked with the mouse, like the middle button (Shift+Insert)"
+msgstr "Pegar la selección: lo último marcado con el mouse, como con el botón del medio (Mayús+Insert)"
 
 msgid "Could not start the terminal"
 msgstr "No se pudo abrir la terminal"

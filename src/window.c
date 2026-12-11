@@ -684,6 +684,114 @@ static void a_open_terminal(GtkAction *a, CrowWindow *w)
     term_open_external(GTK_WINDOW(w->win), t ? t->dir : NULL);
 }
 
+/* Las carpetas elegidas (no los archivos); NULL si no hay ninguna. */
+static GList *
+selected_dirs(CrowTab *t)
+{
+    GList *files = tab_selected_files(t), *l, *dirs = NULL;
+
+    for (l = files; l; l = l->next)
+        if (g_file_query_file_type(l->data, G_FILE_QUERY_INFO_NONE, NULL) == G_FILE_TYPE_DIRECTORY)
+            dirs = g_list_prepend(dirs, g_object_ref(l->data));
+    g_list_free_full(files, g_object_unref);
+    return g_list_reverse(dirs);
+}
+
+/* Abrir las carpetas elegidas, cada una en una ventana nueva. */
+static void a_open_window(GtkAction *a, CrowWindow *w)
+{
+    GList *dirs, *l;
+    CUR(w);
+
+    dirs = selected_dirs(t);
+    for (l = dirs; l; l = l->next) {
+        CrowWindow *nw = crow_window_new();
+        crow_window_add_tab(nw, l->data, TRUE);
+        gtk_widget_show(nw->win);
+    }
+    g_list_free_full(dirs, g_object_unref);
+}
+
+/* Una terminal (afuera) en la carpeta elegida. */
+static void a_open_in_terminal(GtkAction *a, CrowWindow *w)
+{
+    GList *dirs, *l;
+    CUR(w);
+
+    dirs = selected_dirs(t);
+    for (l = dirs; l; l = l->next)
+        term_open_external(GTK_WINDOW(w->win), l->data);
+    g_list_free_full(dirs, g_object_unref);
+}
+
+/* Las rutas de lo elegido, una por renglón, a los dos portapapeles: el
+ * de Ctrl+V y el del botón del medio. */
+static void a_copy_path(GtkAction *a, CrowWindow *w)
+{
+    GList   *files, *l;
+    GString *s = g_string_new(NULL);
+    int      n = 0;
+    char    *msg;
+    CUR(w);
+
+    files = tab_selected_files(t);
+    if (!files)   /* sin nada elegido: la carpeta actual */
+        files = g_list_prepend(NULL, g_object_ref(t->dir));
+    for (l = files; l; l = l->next) {
+        char *p = g_file_get_path(l->data);
+        if (!p)
+            p = g_file_get_uri(l->data);
+        if (s->len)
+            g_string_append_c(s, '\n');
+        g_string_append(s, p);
+        g_free(p);
+        n++;
+    }
+    gtk_clipboard_set_text(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD), s->str, s->len);
+    gtk_clipboard_set_text(gtk_clipboard_get(GDK_SELECTION_PRIMARY), s->str, s->len);
+    msg = g_strdup_printf(ngettext("Path copied", "%d paths copied", n), n);
+    crow_window_flash(w, msg);
+    g_free(msg);
+    g_string_free(s, TRUE);
+    g_list_free_full(files, g_object_unref);
+}
+
+/* Las carpetas elegidas, a los marcadores. */
+static void a_bookmark_selected(GtkAction *a, CrowWindow *w)
+{
+    GList *dirs, *l;
+    int    added = 0;
+    char  *msg;
+    CUR(w);
+
+    dirs = selected_dirs(t);
+    for (l = dirs; l; l = l->next)
+        if (!bookmarks_has(l->data)) {
+            bookmarks_add(l->data);
+            added++;
+        }
+    if (dirs) {
+        msg = added ? g_strdup_printf(ngettext("%d folder added to the bookmarks",
+                                               "%d folders added to the bookmarks", added), added)
+                    : g_strdup(_("Already in the bookmarks"));
+        crow_window_flash(w, msg);
+        g_free(msg);
+    }
+    g_list_free_full(dirs, g_object_unref);
+}
+
+/* Pegar adentro de la carpeta elegida (no en la que se está viendo). */
+static void a_paste_into(GtkAction *a, CrowWindow *w)
+{
+    GList *dirs;
+    CUR(w);
+
+    dirs = selected_dirs(t);
+    if (dirs && !dirs->next)
+        clip_paste(w, dirs->data);
+    g_list_free_full(dirs, g_object_unref);
+}
+
 static void a_sidebar(GtkToggleAction *a, CrowWindow *w)
 {
     prefs.sidebar = gtk_toggle_action_get_active(a);
@@ -956,6 +1064,26 @@ action_item(CrowWindow *w, const char *name)
     return gtk_action_create_menu_item(act(w, name));
 }
 
+/* Las aplicaciones, cada una con su ícono, para abrir lo elegido. */
+static void
+app_items(GtkWidget *shell, GList *apps, CrowWindow *w)
+{
+    GList *l;
+
+    for (l = apps; l; l = l->next) {
+        GAppInfo  *app = l->data;
+        GtkWidget *it = gtk_image_menu_item_new_with_label(g_app_info_get_name(app));
+        GIcon     *icon = g_app_info_get_icon(app);
+        if (icon)
+            gtk_image_menu_item_set_image(GTK_IMAGE_MENU_ITEM(it),
+                gtk_image_new_from_gicon(icon, GTK_ICON_SIZE_MENU));
+        gtk_image_menu_item_set_always_show_image(GTK_IMAGE_MENU_ITEM(it), TRUE);
+        g_object_set_data_full(G_OBJECT(it), "app", g_object_ref(app), g_object_unref);
+        g_signal_connect(it, "activate", G_CALLBACK(on_open_with_app), w);
+        gtk_menu_shell_append(GTK_MENU_SHELL(shell), it);
+    }
+}
+
 /* Menú del clic derecho: sobre elementos o sobre el fondo de la carpeta. */
 void
 crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
@@ -971,56 +1099,63 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
     if (on_item) {
         gboolean has_dir, has_file;
         char    *type = tab_selection_type(t, &has_dir, &has_file);
+        GList   *apps = NULL;
 
-        m = action_item(w, "Open");
-        ADD(m);
-        if (has_dir)
-            ADD(action_item(w, "OpenNewTab"));
-        if (t->find)
-            ADD(action_item(w, "OpenContainer"));
-
-        /* Abrir con ▸ las aplicaciones del tipo, si todos son del mismo */
-        if (has_file && !has_dir && type) {
-            GList     *apps = apps_for_type(type), *l;
+        /* el orden es el de PCManFM, para que pasar de uno al otro sea fácil;
+         * lo que es solo de CrowFiler va en el lugar más parecido */
+        ADD(action_item(w, "Open"));
+        if (has_dir && !has_file) {
+            /* carpetas: Abrir · pestaña nueva · ventana nueva · terminal,
+             * y Abrir con ▸ en un submenú */
             GtkWidget *sub = gtk_menu_new();
-            m = gtk_menu_item_new_with_mnemonic(_("Open Wit_h"));
-            for (l = apps; l; l = l->next) {
-                GAppInfo  *app = l->data;
-                GtkWidget *it = gtk_image_menu_item_new_with_label(g_app_info_get_name(app));
-                GIcon     *icon = g_app_info_get_icon(app);
-                if (icon)
-                    gtk_image_menu_item_set_image(GTK_IMAGE_MENU_ITEM(it),
-                        gtk_image_new_from_gicon(icon, GTK_ICON_SIZE_MENU));
-                gtk_image_menu_item_set_always_show_image(GTK_IMAGE_MENU_ITEM(it), TRUE);
-                g_object_set_data_full(G_OBJECT(it), "app", g_object_ref(app), g_object_unref);
-                g_signal_connect(it, "activate", G_CALLBACK(on_open_with_app), w);
-                gtk_menu_shell_append(GTK_MENU_SHELL(sub), it);
-            }
+            ADD(action_item(w, "OpenNewTab"));
+            ADD(action_item(w, "OpenNewWindow"));
+            ADD(action_item(w, "OpenInTerminal"));
+            if (t->find)
+                ADD(action_item(w, "OpenContainer"));
+            SEP();
+            apps = apps_for_type("inode/directory");
+            app_items(sub, apps, w);
             if (apps)
                 gtk_menu_shell_append(GTK_MENU_SHELL(sub), gtk_separator_menu_item_new());
             gtk_menu_shell_append(GTK_MENU_SHELL(sub), action_item(w, "OpenWith"));
+            m = gtk_menu_item_new_with_mnemonic(_("Open Wit_h"));
             gtk_menu_item_set_submenu(GTK_MENU_ITEM(m), sub);
             ADD(m);
-            g_list_free_full(apps, g_object_unref);
+            SEP();
+            ADD(action_item(w, "BookmarkSelected"));
+            ADD(action_item(w, "Compress"));
         } else {
+            /* archivos: Abrir · las aplicaciones del tipo, a la vista ·
+             * Abrir con otra aplicación… */
+            if (has_file && !has_dir && type) {
+                apps = apps_for_type(type);
+                app_items(menu, apps, w);
+            }
             ADD(action_item(w, "OpenWith"));
+            if (t->find)
+                ADD(action_item(w, "OpenContainer"));
+            SEP();
+            if (gtk_action_get_sensitive(act(w, "ExtractHere"))) {
+                ADD(action_item(w, "ExtractHere"));
+                ADD(action_item(w, "ExtractTo"));
+                if (gtk_action_get_visible(act(w, "OpenArchiver")))
+                    ADD(action_item(w, "OpenArchiver"));
+            }
+            ADD(action_item(w, "Compress"));
         }
+        g_list_free_full(apps, g_object_unref);
         g_free(type);
         SEP();
         ADD(action_item(w, "Cut"));
         ADD(action_item(w, "Copy"));
-        SEP();
-        if (gtk_action_get_sensitive(act(w, "ExtractHere"))) {
-            ADD(action_item(w, "ExtractHere"));
-            ADD(action_item(w, "ExtractTo"));
-            if (gtk_action_get_visible(act(w, "OpenArchiver")))
-                ADD(action_item(w, "OpenArchiver"));
-        }
-        ADD(action_item(w, "Compress"));
-        SEP();
-        ADD(action_item(w, "Rename"));
+        if (has_dir && !has_file && gtk_action_get_sensitive(act(w, "PasteInto")))
+            ADD(action_item(w, "PasteInto"));
         ADD(action_item(w, "Trash"));
         ADD(action_item(w, "Delete"));
+        ADD(action_item(w, "CopyPath"));
+        SEP();
+        ADD(action_item(w, "Rename"));
         SEP();
         ADD(action_item(w, "Properties"));
     } else {
@@ -1076,6 +1211,17 @@ crow_window_update_actions(CrowWindow *w)
     gtk_action_set_visible(act(w, "OpenContainer"), t && t->find);
     gtk_action_set_sensitive(act(w, "OpenContainer"), t && t->find && n > 0);
     gtk_action_set_sensitive(act(w, "NewFolder"), t && !t->find);
+    {   /* lo que es solo para carpetas */
+        gboolean has_dir = FALSE, has_file = FALSE;
+        if (n > 0 && n <= 200)
+            g_free(tab_selection_type(t, &has_dir, &has_file));
+        else if (n > 200)
+            has_dir = TRUE;   /* muchos: se averigua al usarlo */
+        gtk_action_set_sensitive(act(w, "OpenNewWindow"), has_dir);
+        gtk_action_set_sensitive(act(w, "OpenInTerminal"), has_dir);
+        gtk_action_set_sensitive(act(w, "BookmarkSelected"), has_dir);
+        gtk_action_set_sensitive(act(w, "PasteInto"), n == 1 && has_dir);
+    }
     {
         gboolean arc = FALSE;
         if (n > 0 && n <= 200) {
@@ -1126,6 +1272,8 @@ static const GtkActionEntry entries[] = {
     { "NewWindow", "window-new",       N_("New _Window"), "<control>N", NULL, G_CALLBACK(a_new_window) },
     { "Open",      GTK_STOCK_OPEN,     N_("_Open"),       "", NULL, G_CALLBACK(a_open) },
     { "OpenNewTab", "tab-new",         N_("Open in New _Tab"), "<control>Return", NULL, G_CALLBACK(a_open_tab) },
+    { "OpenNewWindow", "window-new",   N_("Open in New _Window"), "<shift>Return", NULL, G_CALLBACK(a_open_window) },
+    { "OpenInTerminal", "utilities-terminal", N_("Open in Termina_l"), "<control><shift>T", N_("A terminal window in the selected folder"), G_CALLBACK(a_open_in_terminal) },
     { "OpenWith",  NULL,               N_("Open With _Other Application…"), "<control><shift>O", NULL, G_CALLBACK(a_open_with) },
     { "OpenContainer", "folder-open",  N_("Open Containing _Folder"), "<control><alt>O", N_("Go to the folder of the result, with it selected"), G_CALLBACK(a_open_container) },
     { "Compress",  "package-x-generic", N_("_Compress…"), "<control><shift>C", N_("Make an archive with the selected items"), G_CALLBACK(a_compress) },
@@ -1142,6 +1290,8 @@ static const GtkActionEntry entries[] = {
     { "Cut",       GTK_STOCK_CUT,      N_("Cu_t"),        "<control>X", NULL, G_CALLBACK(a_cut) },
     { "Copy",      GTK_STOCK_COPY,     N_("_Copy"),       "<control>C", NULL, G_CALLBACK(a_copy) },
     { "Paste",     GTK_STOCK_PASTE,    N_("_Paste"),      "<control>V", NULL, G_CALLBACK(a_paste) },
+    { "PasteInto", GTK_STOCK_PASTE,    N_("Paste _Into Folder"), "<control><shift>V", N_("Paste inside the selected folder"), G_CALLBACK(a_paste_into) },
+    { "CopyPath",  NULL,               N_("Copy _Path(s)"), "<control><alt>C", N_("The full path of the selected items, as text"), G_CALLBACK(a_copy_path) },
     { "CloseTab",  GTK_STOCK_CLOSE,    N_("_Close Tab"),  "<control>W", NULL, G_CALLBACK(a_close_tab) },
     { "CloseWin",  NULL,               N_("Close Win_dow"), "<control><shift>W", NULL, G_CALLBACK(a_close_win) },
     { "Quit",      GTK_STOCK_QUIT,     N_("_Quit"),       "<control>Q", NULL, G_CALLBACK(a_quit) },
@@ -1162,6 +1312,7 @@ static const GtkActionEntry entries[] = {
     { "Home",     GTK_STOCK_HOME,       N_("_Home Folder"), "<alt>Home", N_("Go to your home folder"), G_CALLBACK(a_home) },
     { "Location", NULL,                 N_("_Location…"), "<control>L", NULL, G_CALLBACK(a_location) },
     { "Bookmark", "bookmark-new",       N_("_Bookmark This Folder"), "<control>D", NULL, G_CALLBACK(a_bookmark) },
+    { "BookmarkSelected", "bookmark-new", N_("_Add to Bookmarks"), "<control><shift>D", N_("Add the selected folders to the bookmarks"), G_CALLBACK(a_bookmark_selected) },
     { "FocusSidebar", NULL,             N_("Go to the Side _Panel"), "<control>F6", NULL, G_CALLBACK(a_focus_sidebar) },
     { "NextTab",  NULL,                 N_("_Next Tab"),  "<control>Page_Down", NULL, G_CALLBACK(a_next_tab) },
     { "PrevTab",  NULL,                 N_("_Previous Tab"), "<control>Page_Up", NULL, G_CALLBACK(a_prev_tab) },
@@ -1203,15 +1354,17 @@ static const char *ui_xml =
 " <menubar name='Menu'>"
 "  <menu action='FileMenu'>"
 "   <menuitem action='NewTab'/><menuitem action='NewWindow'/>"
-"   <separator/><menuitem action='Open'/><menuitem action='OpenNewTab'/><menuitem action='OpenWith'/>"
+"   <separator/><menuitem action='Open'/><menuitem action='OpenNewTab'/><menuitem action='OpenNewWindow'/>"
+"   <menuitem action='OpenWith'/>"
 "   <menuitem action='OpenContainer'/>"
 "   <separator/><menuitem action='Compress'/><menuitem action='ExtractHere'/><menuitem action='ExtractTo'/>"
 "   <menuitem action='OpenArchiver'/>"
-"   <separator/><menuitem action='OpenTerminal'/>"
+"   <separator/><menuitem action='OpenTerminal'/><menuitem action='OpenInTerminal'/>"
 "   <separator/><menuitem action='NewFolder'/><menuitem action='Properties'/>"
 "   <separator/><menuitem action='CloseTab'/><menuitem action='CloseWin'/><menuitem action='Quit'/>"
 "  </menu>"
 "  <menu action='EditMenu'><menuitem action='Cut'/><menuitem action='Copy'/><menuitem action='Paste'/>"
+"   <menuitem action='PasteInto'/><menuitem action='CopyPath'/>"
 "   <separator/><menuitem action='Rename'/><menuitem action='Trash'/><menuitem action='Delete'/>"
 "   <separator/><menuitem action='SelectAll'/>"
 "   <separator/><menuitem action='Filter'/><menuitem action='Search'/></menu>"
@@ -1233,7 +1386,7 @@ static const char *ui_xml =
 "  <menu action='GoMenu'>"
 "   <menuitem action='Back'/><menuitem action='Forward'/><menuitem action='Up'/>"
 "   <menuitem action='Home'/><separator/><menuitem action='Location'/>"
-"   <menuitem action='Bookmark'/><menuitem action='FocusSidebar'/>"
+"   <menuitem action='Bookmark'/><menuitem action='BookmarkSelected'/><menuitem action='FocusSidebar'/>"
 "   <separator/><menuitem action='NextTab'/><menuitem action='PrevTab'/>"
 "  </menu>"
 "  <menu action='HelpMenu'><menuitem action='Shortcuts'/><menuitem action='About'/></menu>"

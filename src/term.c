@@ -147,7 +147,7 @@ child_of(GPid parent)
 
 static void term_gone(CrowWindow *w);
 #ifndef HAVE_VTE
-static void xterm_focus(CrowWindow *w, Time when);
+static void xterm_focus(CrowWindow *w, Time when, gboolean click);
 static void xterm_unfocus(CrowWindow *w);
 static GSList *xterms;   /* ventanas con un xterm adentro */
 static gboolean refocus_idle(gpointer data);
@@ -297,9 +297,47 @@ plug_xid(CrowWindow *w)
     return pw ? GDK_WINDOW_XID(pw) : None;
 }
 
-/* El teclado, al xterm (como hace un gestor de ventanas con un clic). */
+/* ¿El foco de X está en esta ventana (en ella o en algo de adentro, como
+ * el xterm)? Si está en otra aplicación, CrowFiler no lo toca nunca. */
+static gboolean
+focus_is_ours(CrowWindow *w)
+{
+    Display     *d;
+    Window       f, top, root, parent, *kids;
+    int          revert;
+    unsigned int n;
+    gboolean     ours = FALSE;
+
+    if (!w->win->window)
+        return FALSE;
+    d = GDK_WINDOW_XDISPLAY(w->win->window);
+    top = GDK_WINDOW_XID(w->win->window);
+    gdk_error_trap_push();
+    XGetInputFocus(d, &f, &revert);
+    while (f != None && f != PointerRoot) {
+        if (f == top) {
+            ours = TRUE;
+            break;
+        }
+        kids = NULL;
+        if (!XQueryTree(d, f, &root, &parent, &kids, &n))
+            break;
+        if (kids)
+            XFree(kids);
+        if (f == root)
+            break;
+        f = parent;
+    }
+    gdk_error_trap_pop();
+    return ours;
+}
+
+/* El teclado, al xterm (como hace un gestor de ventanas con un clic).
+ * Con click, porque el usuario hizo clic en el xterm; si no, solo si el
+ * foco ya es de esta ventana: si no lo es, queda anotado y el xterm lo
+ * recibe cuando la ventana vuelva a estar activa. */
 static void
-xterm_focus(CrowWindow *w, Time when)
+xterm_focus(CrowWindow *w, Time when, gboolean click)
 {
     Window x = plug_xid(w);
 
@@ -308,19 +346,24 @@ xterm_focus(CrowWindow *w, Time when)
     w->term_xfocus = TRUE;   /* antes de grab_focus: así set-focus no lo devuelve */
     if (gtk_window_get_focus(GTK_WINDOW(w->win)) != w->term)
         gtk_widget_grab_focus(w->term);
+    if (!click && !focus_is_ours(w))
+        return;
     gdk_error_trap_push();
     XSetInputFocus(GDK_WINDOW_XDISPLAY(w->win->window), x, RevertToParent, when);
     XSync(GDK_WINDOW_XDISPLAY(w->win->window), False);
     gdk_error_trap_pop();
 }
 
-/* El teclado, de vuelta a la ventana (a los archivos). */
+/* El teclado, de vuelta a la ventana (a los archivos); si el foco ya
+ * está en otra aplicación, se deja donde está. */
 static void
 xterm_unfocus(CrowWindow *w)
 {
     if (!w->term_xfocus || !w->win->window)
         return;
     w->term_xfocus = FALSE;
+    if (!focus_is_ours(w))
+        return;
     gdk_error_trap_push();
     XSetInputFocus(GDK_WINDOW_XDISPLAY(w->win->window), GDK_WINDOW_XID(w->win->window),
                    RevertToParent, CurrentTime);
@@ -335,7 +378,7 @@ map_focus_idle(gpointer data)
     Window      x = plug_xid(w);
     XWindowAttributes at;
 
-    if (!w->term || !x)
+    if (!w->term || !x || !gtk_widget_get_visible(w->term_box))
         return FALSE;
     gdk_error_trap_push();
     if (!XGetWindowAttributes(GDK_WINDOW_XDISPLAY(w->win->window), x, &at) || at.map_state != IsViewable) {
@@ -343,24 +386,40 @@ map_focus_idle(gpointer data)
         return TRUE;   /* todavía no se ve: probar de nuevo */
     }
     gdk_error_trap_pop();
-    xterm_focus(w, CurrentTime);
+    xterm_focus(w, CurrentTime, FALSE);
     return FALSE;
 }
 
 static int     xi_opcode = -1;
 
-/* ¿El puntero está sobre el xterm de esta ventana? */
+/* ¿El clic cayó en el xterm de esta ventana? Se baja desde la raíz por
+ * las ventanas que están de verdad bajo el puntero: si hay otra
+ * aplicación (u otra ventana de CrowFiler) encima, no es el xterm,
+ * aunque las coordenadas coincidan. */
 static gboolean
 pointer_in_xterm(CrowWindow *w)
 {
-    GdkWindow *sw = w->term ? w->term->window : NULL;
-    int        x, y, ox, oy;
+    Display     *d;
+    Window       x = plug_xid(w), cur, root, child;
+    int          rx, ry, wx, wy, depth = 0;
+    unsigned int mask;
+    gboolean     in = FALSE;
 
-    if (!sw || !gtk_widget_get_visible(w->term_box) || !gtk_widget_get_mapped(w->term))
+    if (!x || !gtk_widget_get_visible(w->term_box) || !gtk_widget_get_mapped(w->term))
         return FALSE;
-    gdk_display_get_pointer(gdk_display_get_default(), NULL, &x, &y, NULL);
-    gdk_window_get_origin(sw, &ox, &oy);
-    return x >= ox && y >= oy && x < ox + w->term->allocation.width && y < oy + w->term->allocation.height;
+    d = GDK_WINDOW_XDISPLAY(w->win->window);
+    cur = DefaultRootWindow(d);
+    gdk_error_trap_push();
+    while (depth++ < 32 && XQueryPointer(d, cur, &root, &child, &rx, &ry, &wx, &wy, &mask) &&
+           child != None) {
+        if (child == x) {
+            in = TRUE;
+            break;
+        }
+        cur = child;
+    }
+    gdk_error_trap_pop();
+    return in;
 }
 
 /* Todos los eventos de X pasan por acá: un clic (raw, XInput2) sobre un
@@ -375,7 +434,7 @@ xterm_filter(GdkXEvent *gx, GdkEvent *ev, gpointer data)
         e->xcookie.evtype == XI_RawButtonPress) {
         for (l = xterms; l; l = l->next)
             if (pointer_in_xterm(l->data))
-                xterm_focus(l->data, CurrentTime);
+                xterm_focus(l->data, CurrentTime, TRUE);
         return GDK_FILTER_CONTINUE;
     }
     /* el gestor de ventanas le dio el foco a la ventana (y se lo sacó al
@@ -556,7 +615,7 @@ term_show(CrowWindow *w)
     crow_window_terminal_shown(w, TRUE);
     gtk_widget_grab_focus(w->term);
 #ifndef HAVE_VTE
-    xterm_focus(w, CurrentTime);   /* si el xterm todavía no está, lo hace on_plug_added */
+    xterm_focus(w, CurrentTime, FALSE);   /* si el xterm todavía no está, lo hace on_plug_added */
 #endif
 }
 
@@ -592,7 +651,7 @@ term_toggle(CrowWindow *w)
         term_show(w);
 #ifndef HAVE_VTE
     else if (!w->term_xfocus)
-        xterm_focus(w, CurrentTime);
+        xterm_focus(w, CurrentTime, FALSE);
     else
         term_hide(w);
 #else
@@ -664,7 +723,7 @@ term_key(CrowWindow *w, GdkEventKey *ev)
 #ifndef HAVE_VTE
     /* si la tecla llegó acá, el foco de X no lo tenía el xterm (otra
      * ventana se lo sacó): se lo devuelve, y las que siguen van a él */
-    xterm_focus(w, ev->time);
+    xterm_focus(w, ev->time, FALSE);
     return TRUE;
 #endif
 #ifdef HAVE_VTE
@@ -759,7 +818,7 @@ refocus_idle(gpointer data)
 {
     CrowWindow *w = data;
     if (w->term && w->term_xfocus)
-        xterm_focus(w, CurrentTime);
+        xterm_focus(w, CurrentTime, FALSE);
     return FALSE;
 }
 

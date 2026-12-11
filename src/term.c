@@ -26,6 +26,8 @@
 #include <string.h>
 #include <signal.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <glib/gstdio.h>
 #include "crowfiler.h"
 #ifdef HAVE_VTE
 #include <vte/vte.h>
@@ -33,6 +35,7 @@
 #include <gdk/gdkx.h>
 #include <X11/Xlib.h>
 #include <X11/keysym.h>
+#include <X11/XKBlib.h>
 #include <X11/extensions/XInput2.h>
 #endif
 
@@ -147,8 +150,9 @@ child_of(GPid parent)
 
 static void term_gone(CrowWindow *w);
 #ifndef HAVE_VTE
-static void xterm_focus(CrowWindow *w, Time when);
+static void xterm_focus(CrowWindow *w, Time when, gboolean click);
 static void xterm_unfocus(CrowWindow *w);
+static void xterm_key(CrowWindow *w, KeySym ks, unsigned int state);
 static GSList *xterms;   /* ventanas con un xterm adentro */
 static gboolean refocus_idle(gpointer data);
 #endif
@@ -230,6 +234,100 @@ term_gone(CrowWindow *w)
     }
 }
 
+/* ---- copiar y pegar: los botones al costado de la terminal ------------- */
+
+/* Después de un botón, el teclado sigue en la terminal. */
+static void
+term_back(CrowWindow *w)
+{
+#ifdef HAVE_VTE
+    gtk_widget_grab_focus(w->term);
+#else
+    xterm_focus(w, CurrentTime, FALSE);
+#endif
+}
+
+/* Lo seleccionado en la terminal, al portapapeles (CLIPBOARD). */
+static void
+on_term_copy(GtkButton *b, CrowWindow *w)
+{
+    if (!w->term)
+        return;
+#ifdef HAVE_VTE
+    vte_terminal_copy_clipboard(VTE_TERMINAL(w->term));
+#else
+    {   /* lo seleccionado en xterm es la selección PRIMARY */
+        char *t = gtk_clipboard_wait_for_text(gtk_clipboard_get(GDK_SELECTION_PRIMARY));
+        if (t)
+            gtk_clipboard_set_text(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD), t, -1);
+        g_free(t);
+    }
+#endif
+    term_back(w);
+}
+
+/* Pegar el portapapeles (lo copiado con Ctrl+C en otra aplicación). */
+static void
+on_term_paste(GtkButton *b, CrowWindow *w)
+{
+    if (!w->term)
+        return;
+#ifdef HAVE_VTE
+    vte_terminal_paste_clipboard(VTE_TERMINAL(w->term));
+#else
+    xterm_key(w, XK_v, ControlMask | ShiftMask);   /* insert-selection(CLIPBOARD) */
+#endif
+    term_back(w);
+}
+
+/* Pegar la selección (lo último marcado con el mouse, como el botón del
+ * medio). */
+static void
+on_term_paste_sel(GtkButton *b, CrowWindow *w)
+{
+    if (!w->term)
+        return;
+#ifdef HAVE_VTE
+    vte_terminal_paste_primary(VTE_TERMINAL(w->term));
+#else
+    xterm_key(w, XK_Insert, ShiftMask);   /* insert-selection(PRIMARY) */
+#endif
+    term_back(w);
+}
+
+static GtkWidget *
+term_button(const char *stock, const char *tip, GCallback cb, CrowWindow *w)
+{
+    GtkWidget *b = gtk_button_new();
+    gtk_button_set_relief(GTK_BUTTON(b), GTK_RELIEF_NONE);
+    gtk_button_set_focus_on_click(GTK_BUTTON(b), FALSE);
+    gtk_widget_set_can_focus(b, FALSE);
+    gtk_container_add(GTK_CONTAINER(b), gtk_image_new_from_stock(stock, GTK_ICON_SIZE_SMALL_TOOLBAR));
+    gtk_widget_set_tooltip_text(b, tip);
+    g_signal_connect(b, "clicked", cb, w);
+    return b;
+}
+
+/* La terminal con su columna de botones a la derecha. */
+static void
+term_pack(CrowWindow *w, GtkWidget *term)
+{
+    GtkWidget *hb = gtk_hbox_new(FALSE, 0), *vb = gtk_vbox_new(FALSE, 0);
+
+    gtk_box_pack_start(GTK_BOX(vb), term_button(GTK_STOCK_COPY,
+        _("Copy the selected text to the clipboard (Ctrl+Shift+C)"), G_CALLBACK(on_term_copy), w),
+        FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vb), term_button(GTK_STOCK_PASTE,
+        _("Paste the clipboard (Ctrl+Shift+V)"), G_CALLBACK(on_term_paste), w), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vb), term_button(GTK_STOCK_SELECT_ALL,
+        _("Paste the selection: the last text marked with the mouse, like the middle button "
+          "(Shift+Insert)"), G_CALLBACK(on_term_paste_sel), w), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), term, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), vb, FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(w->term_box), hb);
+    gtk_widget_show_all(hb);
+}
+
 #ifdef HAVE_VTE
 static void
 on_child_exited(VteTerminal *vt, CrowWindow *w)
@@ -273,8 +371,7 @@ build_vte(CrowWindow *w, const char *dir)
     sb = gtk_vscrollbar_new(vte_terminal_get_adjustment(VTE_TERMINAL(vt)));
     gtk_box_pack_start(GTK_BOX(hb), vt, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(hb), sb, FALSE, FALSE, 0);
-    gtk_container_add(GTK_CONTAINER(w->term_box), hb);
-    gtk_widget_show_all(hb);
+    term_pack(w, hb);
     w->term = vt;
     return TRUE;
 }
@@ -297,9 +394,47 @@ plug_xid(CrowWindow *w)
     return pw ? GDK_WINDOW_XID(pw) : None;
 }
 
-/* El teclado, al xterm (como hace un gestor de ventanas con un clic). */
+/* ¿El foco de X está en esta ventana (en ella o en algo de adentro, como
+ * el xterm)? Si está en otra aplicación, CrowFiler no lo toca nunca. */
+static gboolean
+focus_is_ours(CrowWindow *w)
+{
+    Display     *d;
+    Window       f, top, root, parent, *kids;
+    int          revert;
+    unsigned int n;
+    gboolean     ours = FALSE;
+
+    if (!w->win->window)
+        return FALSE;
+    d = GDK_WINDOW_XDISPLAY(w->win->window);
+    top = GDK_WINDOW_XID(w->win->window);
+    gdk_error_trap_push();
+    XGetInputFocus(d, &f, &revert);
+    while (f != None && f != PointerRoot) {
+        if (f == top) {
+            ours = TRUE;
+            break;
+        }
+        kids = NULL;
+        if (!XQueryTree(d, f, &root, &parent, &kids, &n))
+            break;
+        if (kids)
+            XFree(kids);
+        if (f == root)
+            break;
+        f = parent;
+    }
+    gdk_error_trap_pop();
+    return ours;
+}
+
+/* El teclado, al xterm (como hace un gestor de ventanas con un clic).
+ * Con click, porque el usuario hizo clic en el xterm; si no, solo si el
+ * foco ya es de esta ventana: si no lo es, queda anotado y el xterm lo
+ * recibe cuando la ventana vuelva a estar activa. */
 static void
-xterm_focus(CrowWindow *w, Time when)
+xterm_focus(CrowWindow *w, Time when, gboolean click)
 {
     Window x = plug_xid(w);
 
@@ -308,23 +443,178 @@ xterm_focus(CrowWindow *w, Time when)
     w->term_xfocus = TRUE;   /* antes de grab_focus: así set-focus no lo devuelve */
     if (gtk_window_get_focus(GTK_WINDOW(w->win)) != w->term)
         gtk_widget_grab_focus(w->term);
+    if (!click && !focus_is_ours(w))
+        return;
     gdk_error_trap_push();
     XSetInputFocus(GDK_WINDOW_XDISPLAY(w->win->window), x, RevertToParent, when);
     XSync(GDK_WINDOW_XDISPLAY(w->win->window), False);
     gdk_error_trap_pop();
 }
 
-/* El teclado, de vuelta a la ventana (a los archivos). */
+/* El teclado, de vuelta a la ventana (a los archivos); si el foco ya
+ * está en otra aplicación, se deja donde está. */
 static void
 xterm_unfocus(CrowWindow *w)
 {
     if (!w->term_xfocus || !w->win->window)
         return;
     w->term_xfocus = FALSE;
+    if (!focus_is_ours(w))
+        return;
     gdk_error_trap_push();
     XSetInputFocus(GDK_WINDOW_XDISPLAY(w->win->window), GDK_WINDOW_XID(w->win->window),
                    RevertToParent, CurrentTime);
     XSync(GDK_WINDOW_XDISPLAY(w->win->window), False);
+    gdk_error_trap_pop();
+}
+
+/* La máscara del modificador AltGr (ISO_Level3_Shift), casi siempre Mod5. */
+static unsigned int
+altgr_mask(Display *d)
+{
+    XModifierKeymap *mm = XGetModifierMapping(d);
+    KeyCode          kc = XKeysymToKeycode(d, XK_ISO_Level3_Shift);
+    unsigned int     mask = Mod5Mask;
+    int              m, k;
+
+    for (m = 0; mm && kc && m < 8; m++)
+        for (k = 0; k < mm->max_keypermod; k++)
+            if (mm->modifiermap[m * mm->max_keypermod + k] == kc)
+                mask = 1u << m;
+    if (mm)
+        XFreeModifiermap(mm);
+    return mask;
+}
+
+/* El archivo por el que el shell del xterm lee una carpeta que no se
+ * puede teclear: en una carpeta solo del usuario y con nombre ASCII. */
+static char *
+cd_file(void)
+{
+    const char *bases[] = { g_get_user_runtime_dir(), g_get_tmp_dir() };
+    guint       i;
+
+    for (i = 0; i < G_N_ELEMENTS(bases); i++) {
+        char       *dir = g_strdup_printf("%s/crowfiler-%u", bases[i], (unsigned)getuid());
+        char       *file = g_strdup_printf("%s/cd-%d", dir, (int)getpid());
+        const char *c;
+        GStatBuf    st;
+        gboolean    ascii = TRUE;
+
+        for (c = file; *c; c++)
+            if ((unsigned char)*c < 0x20 || (unsigned char)*c >= 0x7f)
+                ascii = FALSE;
+        g_mkdir(dir, 0700);
+        if (ascii && g_lstat(dir, &st) == 0 && S_ISDIR(st.st_mode) && st.st_uid == getuid() &&
+            !(st.st_mode & 077)) {
+            g_free(dir);
+            return file;
+        }
+        g_free(dir);
+        g_free(file);
+    }
+    return NULL;
+}
+
+/* Escribirle texto ASCII al xterm como si fueran teclas (el xterm se abre
+ * con allowSendEvents). Primero se busca la tecla de cada letra en el
+ * teclado actual; si alguna no está, no se manda nada y da FALSE. */
+static gboolean
+xterm_type(CrowWindow *w, const char *text)
+{
+    Display     *d;
+    Window       x = plug_xid(w);
+    guint        n = strlen(text), i;
+    KeyCode     *codes;
+    unsigned int *states, altgr;
+    gboolean     ok = TRUE;
+
+    if (!x || !n)
+        return FALSE;
+    d = GDK_WINDOW_XDISPLAY(w->win->window);
+    altgr = altgr_mask(d);
+    codes = g_new0(KeyCode, n);
+    states = g_new0(unsigned int, n);
+    for (i = 0; i < n && ok; i++) {
+        unsigned char c = text[i];
+        KeySym        ks;
+        int           lvl;
+
+        if (c == '\n')
+            ks = XK_Return;
+        else if (c >= 1 && c <= 26) {   /* Ctrl+letra */
+            ks = XK_a + c - 1;
+            states[i] = ControlMask;
+        } else if (c >= 0x20 && c < 0x7f)
+            ks = c;   /* en ASCII, el keysym es el mismo carácter */
+        else {
+            ok = FALSE;
+            break;
+        }
+        codes[i] = XKeysymToKeycode(d, ks);
+        if (!codes[i]) {
+            ok = FALSE;
+            break;
+        }
+        for (lvl = 0; lvl < 4; lvl++)
+            if (XkbKeycodeToKeysym(d, codes[i], 0, lvl) == ks)
+                break;
+        if (lvl == 4) {
+            ok = FALSE;
+            break;
+        }
+        states[i] |= (lvl & 1 ? ShiftMask : 0) | (lvl & 2 ? altgr : 0);
+    }
+    gdk_error_trap_push();
+    for (i = 0; ok && i < n; i++) {
+        XKeyEvent e = { 0 };
+        e.type = KeyPress;
+        e.display = d;
+        e.window = x;
+        e.root = DefaultRootWindow(d);
+        e.time = CurrentTime;
+        e.x = e.y = e.x_root = e.y_root = 1;
+        e.state = states[i];
+        e.keycode = codes[i];
+        e.same_screen = True;
+        XSendEvent(d, x, True, KeyPressMask, (XEvent *)&e);
+        e.type = KeyRelease;
+        XSendEvent(d, x, True, KeyReleaseMask, (XEvent *)&e);
+    }
+    XSync(d, False);
+    gdk_error_trap_pop();
+    g_free(codes);
+    g_free(states);
+    return ok;
+}
+
+/* Una tecla con modificadores, al xterm (para sus atajos de pegar). */
+static void
+xterm_key(CrowWindow *w, KeySym ks, unsigned int state)
+{
+    Display  *d;
+    Window    x = plug_xid(w);
+    XKeyEvent e = { 0 };
+
+    if (!x)
+        return;
+    d = GDK_WINDOW_XDISPLAY(w->win->window);
+    e.display = d;
+    e.window = x;
+    e.root = DefaultRootWindow(d);
+    e.time = CurrentTime;
+    e.x = e.y = e.x_root = e.y_root = 1;
+    e.state = state;
+    e.keycode = XKeysymToKeycode(d, ks);
+    e.same_screen = True;
+    if (!e.keycode)
+        return;
+    gdk_error_trap_push();
+    e.type = KeyPress;
+    XSendEvent(d, x, True, KeyPressMask, (XEvent *)&e);
+    e.type = KeyRelease;
+    XSendEvent(d, x, True, KeyReleaseMask, (XEvent *)&e);
+    XSync(d, False);
     gdk_error_trap_pop();
 }
 
@@ -335,7 +625,7 @@ map_focus_idle(gpointer data)
     Window      x = plug_xid(w);
     XWindowAttributes at;
 
-    if (!w->term || !x)
+    if (!w->term || !x || !gtk_widget_get_visible(w->term_box))
         return FALSE;
     gdk_error_trap_push();
     if (!XGetWindowAttributes(GDK_WINDOW_XDISPLAY(w->win->window), x, &at) || at.map_state != IsViewable) {
@@ -343,24 +633,40 @@ map_focus_idle(gpointer data)
         return TRUE;   /* todavía no se ve: probar de nuevo */
     }
     gdk_error_trap_pop();
-    xterm_focus(w, CurrentTime);
+    xterm_focus(w, CurrentTime, FALSE);
     return FALSE;
 }
 
 static int     xi_opcode = -1;
 
-/* ¿El puntero está sobre el xterm de esta ventana? */
+/* ¿El clic cayó en el xterm de esta ventana? Se baja desde la raíz por
+ * las ventanas que están de verdad bajo el puntero: si hay otra
+ * aplicación (u otra ventana de CrowFiler) encima, no es el xterm,
+ * aunque las coordenadas coincidan. */
 static gboolean
 pointer_in_xterm(CrowWindow *w)
 {
-    GdkWindow *sw = w->term ? w->term->window : NULL;
-    int        x, y, ox, oy;
+    Display     *d;
+    Window       x = plug_xid(w), cur, root, child;
+    int          rx, ry, wx, wy, depth = 0;
+    unsigned int mask;
+    gboolean     in = FALSE;
 
-    if (!sw || !gtk_widget_get_visible(w->term_box) || !gtk_widget_get_mapped(w->term))
+    if (!x || !gtk_widget_get_visible(w->term_box) || !gtk_widget_get_mapped(w->term))
         return FALSE;
-    gdk_display_get_pointer(gdk_display_get_default(), NULL, &x, &y, NULL);
-    gdk_window_get_origin(sw, &ox, &oy);
-    return x >= ox && y >= oy && x < ox + w->term->allocation.width && y < oy + w->term->allocation.height;
+    d = GDK_WINDOW_XDISPLAY(w->win->window);
+    cur = DefaultRootWindow(d);
+    gdk_error_trap_push();
+    while (depth++ < 32 && XQueryPointer(d, cur, &root, &child, &rx, &ry, &wx, &wy, &mask) &&
+           child != None) {
+        if (child == x) {
+            in = TRUE;
+            break;
+        }
+        cur = child;
+    }
+    gdk_error_trap_pop();
+    return in;
 }
 
 /* Todos los eventos de X pasan por acá: un clic (raw, XInput2) sobre un
@@ -375,7 +681,7 @@ xterm_filter(GdkXEvent *gx, GdkEvent *ev, gpointer data)
         e->xcookie.evtype == XI_RawButtonPress) {
         for (l = xterms; l; l = l->next)
             if (pointer_in_xterm(l->data))
-                xterm_focus(l->data, CurrentTime);
+                xterm_focus(l->data, CurrentTime, TRUE);
         return GDK_FILTER_CONTINUE;
     }
     /* el gestor de ventanas le dio el foco a la ventana (y se lo sacó al
@@ -468,7 +774,7 @@ build_xterm(CrowWindow *w, const char *dir)
     GdkColor    fg, bg;
     PangoFontDescription *fd = pango_font_description_from_string(prefs.terminal_font);
     GError     *err = NULL;
-    char       *argv[20];
+    char       *argv[32];
     int         n = 0, size;
 
     if (!xterm) {
@@ -480,8 +786,7 @@ build_xterm(CrowWindow *w, const char *dir)
         return FALSE;
     }
     gtk_widget_set_can_focus(sock, TRUE);
-    gtk_container_add(GTK_CONTAINER(w->term_box), sock);
-    gtk_widget_show(sock);
+    term_pack(w, sock);
     gtk_widget_realize(sock);
     size = pango_font_description_get_size(fd) / PANGO_SCALE;
     xid = g_strdup_printf("%lu", (unsigned long)gtk_socket_get_id(GTK_SOCKET(sock)));
@@ -499,12 +804,18 @@ build_xterm(CrowWindow *w, const char *dir)
     argv[n++] = "-cr";        argv[n++] = fgs;   /* el cursor, del color del texto */
     argv[n++] = "-sb";        argv[n++] = "-rightbar";
     argv[n++] = "-sl";        argv[n++] = "5000";
-    argv[n++] = "-xrm";       argv[n++] = "XTerm*selectToClipboard: true";
+    /* lo seleccionado va a PRIMARY (el botón del medio lo pega, también en
+     * otras aplicaciones); Ctrl+Mayús+C / Ctrl+Mayús+V con CLIPBOARD; y
+     * acepta teclas de CrowFiler (para seguir a la carpeta de la pestaña) */
+    argv[n++] = "-xrm";       argv[n++] = "XTerm*allowSendEvents: true";
+    argv[n++] = "-xrm";       argv[n++] = "XTerm*VT100.translations: #override "
+                                              "Ctrl Shift <Key>C: copy-selection(CLIPBOARD)\\n"
+                                              "Ctrl Shift <Key>V: insert-selection(CLIPBOARD)";
     argv[n] = NULL;
     if (!g_spawn_async(dir, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD, NULL, NULL, &w->term_pid, &err)) {
         error_dialog(GTK_WINDOW(w->win), _("Could not start the terminal"), err->message);
         g_error_free(err);
-        gtk_widget_destroy(sock);
+        gtk_widget_destroy(gtk_widget_get_parent(sock));   /* con sus botones */
         w->term_pid = 0;
     } else {
         w->term_is_vte = FALSE;
@@ -550,13 +861,19 @@ term_show(CrowWindow *w)
         g_free(w->term_dir);
         w->term_dir = dir;
         w->term_poll = g_timeout_add(700, poll_cwd, w);
+    } else {
+        /* ya estaba: que vaya a la carpeta de la pestaña (si el shell está
+         * libre; si corre algo, como un ssh, se lo deja tranquilo) */
+        CrowTab *t = crow_window_current_tab(w);
+        if (t)
+            term_follow(w, t->dir);
     }
     gtk_widget_show(w->term_box);
     prefs.terminal = TRUE;
     crow_window_terminal_shown(w, TRUE);
     gtk_widget_grab_focus(w->term);
 #ifndef HAVE_VTE
-    xterm_focus(w, CurrentTime);   /* si el xterm todavía no está, lo hace on_plug_added */
+    xterm_focus(w, CurrentTime, FALSE);   /* si el xterm todavía no está, lo hace on_plug_added */
 #endif
 }
 
@@ -592,7 +909,7 @@ term_toggle(CrowWindow *w)
         term_show(w);
 #ifndef HAVE_VTE
     else if (!w->term_xfocus)
-        xterm_focus(w, CurrentTime);
+        xterm_focus(w, CurrentTime, FALSE);
     else
         term_hide(w);
 #else
@@ -617,30 +934,56 @@ term_set_visible(CrowWindow *w, gboolean on)
 void
 term_follow(CrowWindow *w, GFile *dir)
 {
-#ifdef HAVE_VTE
     char *path, *q, *cmd;
+    GPid  sh;
 
-    if (!w->term || !w->term_is_vte || !dir)
+    if (!w->term || !dir)
         return;
+    sh = w->term_shell;
+#ifndef HAVE_VTE
+    if (!sh && w->term_pid)   /* xterm: el shell es su hijo */
+        sh = w->term_shell = child_of(w->term_pid);
+#endif
     path = g_file_get_path(dir);
-    if (!path || (w->term_dir && !strcmp(path, w->term_dir)) || !shell_idle(w->term_pid)) {
+    if (!path || !sh || (w->term_dir && !strcmp(path, w->term_dir)) || !shell_idle(sh)) {
         g_free(path);
-        return;
+        return;   /* ya está ahí, o hay un programa corriendo (ssh, un editor…) */
     }
     q = g_shell_quote(path);
     /* Ctrl+E Ctrl+U borran lo que hubiera a medio escribir (como Dolphin);
      * el espacio adelante lo deja fuera del historial en bash */
     cmd = g_strdup_printf("\005\025 cd -- %s\n", q);
+#ifdef HAVE_VTE
     vte_terminal_feed_child(VTE_TERMINAL(w->term), cmd, strlen(cmd));
+#else
+    if (!xterm_type(w, cmd)) {
+        /* un nombre con letras que no se pueden teclear (acentos, ñ…): el
+         * shell lo lee de un archivo */
+        char *file = cd_file();
+        g_free(cmd);
+        cmd = NULL;
+        if (file && g_file_set_contents(file, path, -1, NULL)) {
+            char *fq = g_shell_quote(file);
+            cmd = g_strdup_printf("\005\025 cd -- \"$(cat %s)\"\n", fq);
+            g_free(fq);
+            if (!xterm_type(w, cmd)) {
+                g_free(cmd);
+                cmd = NULL;
+            }
+        }
+        g_free(file);
+        if (!cmd) {
+            g_free(q);
+            g_free(path);
+            return;
+        }
+    }
+#endif
     g_free(w->term_dir);
     w->term_dir = path;
     w->term_expect_until = g_get_monotonic_time() + 2 * G_USEC_PER_SEC;
     g_free(cmd);
     g_free(q);
-#else
-    (void)w;
-    (void)dir;
-#endif
 }
 
 /* Teclas con el foco en la terminal: todas son de la terminal (Ctrl+C
@@ -664,7 +1007,7 @@ term_key(CrowWindow *w, GdkEventKey *ev)
 #ifndef HAVE_VTE
     /* si la tecla llegó acá, el foco de X no lo tenía el xterm (otra
      * ventana se lo sacó): se lo devuelve, y las que siguen van a él */
-    xterm_focus(w, ev->time);
+    xterm_focus(w, ev->time, FALSE);
     return TRUE;
 #endif
 #ifdef HAVE_VTE
@@ -759,7 +1102,7 @@ refocus_idle(gpointer data)
 {
     CrowWindow *w = data;
     if (w->term && w->term_xfocus)
-        xterm_focus(w, CurrentTime);
+        xterm_focus(w, CurrentTime, FALSE);
     return FALSE;
 }
 

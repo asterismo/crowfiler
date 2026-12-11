@@ -120,11 +120,24 @@ y buscar.
   - Antes de ejecutar un programa, pregunta si querés *Ejecutarlo* o
     *Abrirlo* (en el editor).
 - **Menú del clic derecho** (o la tecla *Menú* / *Mayús+F10*):
-  - Sobre archivos: *Abrir*, *Abrir en una pestaña nueva* (carpetas),
-    *Abrir con ▸* con las aplicaciones de ese tipo (la predeterminada
-    primero) y *Abrir con otra aplicación…*, *Comprimir…* (y *Extraer* si
-    son comprimidos), *Renombrar*, *Mandar a la papelera* y *Propiedades*. Si el clic cae sobre un archivo que no estaba
-    elegido, queda elegido solo ese, como en Thunar.
+  - Las opciones están en el **mismo orden que en PCManFM**, para pasar de
+    uno al otro sin buscar.
+  - Sobre archivos: *Abrir*, las aplicaciones de ese tipo a la vista, con
+    su ícono (la predeterminada primero), *Abrir con otra aplicación…*;
+    *Comprimir…* (y *Extraer* si son comprimidos); *Cortar*, *Copiar*,
+    *Mandar a la papelera*, *Borrar definitivamente*, *Copiar ruta(s)*;
+    *Renombrar…*; *Propiedades*.
+  - Sobre carpetas: *Abrir*, *Abrir en una pestaña nueva*, *Abrir en una
+    ventana nueva* (*Mayús+Enter*), *Abrir en una terminal*
+    (*Ctrl+Mayús+T*); *Abrir con ▸*; *Agregar lo elegido a marcadores*
+    (*Ctrl+Mayús+D*), *Comprimir…*; *Cortar*, *Copiar*, *Pegar adentro de
+    la carpeta* (*Ctrl+Mayús+V*), *Mandar a la papelera*, *Borrar
+    definitivamente*, *Copiar ruta(s)*; *Renombrar…*; *Propiedades*.
+  - **Copiar ruta(s)** (*Ctrl+Alt+C*): la ruta completa de lo elegido, una
+    por renglón, a los dos portapapeles (el de *Ctrl+V* y el del botón del
+    medio). Sin nada elegido, la de la carpeta actual.
+  - Si el clic cae sobre un archivo que no estaba elegido, queda elegido
+    solo ese, como en Thunar.
   - Sobre el fondo: *Carpeta nueva*, *Seleccionar todo*, *Archivos ocultos*,
     *Ordenar por ▸*, *Actualizar* y las propiedades de la carpeta.
 - **Abrir con otra aplicación** (*Ctrl+Mayús+O*): el diálogo de PelicanMail,
@@ -221,19 +234,27 @@ y buscar.
     programa está corriendo, no se la toca. Y al revés: un `cd` en la
     terminal lleva la pestaña a esa carpeta.
   - Con el foco en la terminal, las teclas son de la terminal: *Ctrl+C*
-    corta un programa (no copia archivos) y *Supr* borra una letra. Para
-    copiar y pegar, *Ctrl+Mayús+C* y *Ctrl+Mayús+V*.
+    corta un programa (no copia archivos) y *Supr* borra una letra.
   - *F4*: si la terminal no está, aparece; si está, el foco va a ella; si
     ya estás escribiendo en ella, se esconde (el shell sigue vivo y al
     volver está igual). `exit` la cierra.
   - Sin vte2 se usa un **xterm** metido en la ventana, sin dependencias
-    nuevas. Arranca en la carpeta de la pestaña y un `cd` en el xterm
-    lleva la pestaña atrás, pero no al revés (a un xterm no se le puede
-    escribir desde afuera). Como xterm no maneja el foco por su cuenta
+    nuevas. También sigue a la pestaña: al navegar o al mostrarla con
+    *F4*, si el shell está libre se le escribe el `cd` (con teclas
+    simuladas; por eso el xterm se abre con `allowSendEvents`), y si corre
+    un programa (un `ssh`, un editor) no se lo toca. Un `cd` en el xterm
+    lleva la pestaña atrás. Como xterm no maneja el foco por su cuenta
     dentro de otra ventana, CrowFiler se lo da: al abrirla con *F4* o con
     un clic adentro, el cursor se enciende y se escribe ahí; un clic en
-    los archivos devuelve el teclado a la ventana. *F4* adentro del xterm
-    la esconde.
+    los archivos devuelve el teclado a la ventana. Solo toca el foco
+    cuando el clic cae de verdad en el xterm: nunca se lo saca a otra
+    aplicación que esté encima. *F4* adentro del xterm la esconde.
+  - **Copiar y pegar**: lo que se marca con el mouse se pega con el botón
+    del medio (también desde y hacia otras aplicaciones), y *Ctrl+Mayús+C*
+    / *Ctrl+Mayús+V* usan el portapapeles. Al costado hay tres botones:
+    *Copiar* (lo marcado, al portapapeles), *Pegar* (el portapapeles) y
+    *Pegar la selección* (lo último marcado con el mouse, como el botón
+    del medio; *Mayús+Insert*).
   - **Apariencia** (*Ver → Apariencia de la terminal*, *Ctrl+Mayús+F4*):
     color del texto y del fondo, letra (familia, estilo y tamaño) y
     esquemas listos (Tango oscuro, claro, fósforo verde, ámbar, Solarized
@@ -243,7 +264,8 @@ y buscar.
     abierta al salir, vuelve.
 - **Abrir una terminal aquí** (*Ctrl+Alt+T*): la terminal del escritorio
   (`x-terminal-emulator`, `xfce4-terminal`, `mate-terminal`, `lxterminal`…
-  o la que pongas en `terminal_command`) en la carpeta actual.
+  o la que pongas en `terminal_command`) en la carpeta actual. Sobre una
+  carpeta elegida, *Abrir en una terminal* (*Ctrl+Mayús+T*) la abre ahí.
 - **Filtrar** (*Ctrl+F*): mientras escribís, quedan solo los nombres que
   contienen ese texto, sin importar mayúsculas ni tildes («arbol» encuentra
   «Árbol»). *Enter* o *↓* van a los archivos con el filtro puesto; *Esc* lo

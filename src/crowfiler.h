@@ -134,6 +134,8 @@ struct _CrowTab {
     GtkAdjustment *vadj;            /* del scroll, para pedir miniaturas al bajar */
     GtkWidget *iconview;            /* vista de íconos y compacta */
     GtkWidget *treeview;            /* vista detallada */
+    GtkTreePath *click_path;        /* un solo clic en la vista detallada: dónde se apretó */
+    gboolean   click_dragged;       /* … y si después se arrastró (entonces no abre) */
     GtkTreeViewColumn *cols[N_SORTS];
     GtkWidget *label, *label_box, *spinner;
     guint      thumb_idle;          /* pedir las miniaturas de lo visible */
@@ -185,6 +187,7 @@ typedef struct {
     gboolean maximized;
     int      col_width[N_SORTS];    /* anchos de la vista detallada */
     gboolean thumbnails;            /* miniaturas en la vista de íconos */
+    gboolean single_click;          /* abrir con un solo clic (como en ROX o KDE) */
     int      thumb_max_mb;          /* no hacer miniaturas de archivos más grandes */
     int      archive_format;        /* el último elegido al comprimir */
     int      density;               /* espaciado: 0 compacto, 1 normal, 2 amplio */
@@ -319,6 +322,8 @@ GdkPixbuf *thumbs_lookup(const char *uri, gint64 mtime, gboolean large);
 GdkPixbuf *thumbs_decorate(GdkPixbuf *src, int size);
 void       tab_request_thumbs(CrowTab *t);
 void       tab_apply_thumbnails(CrowTab *t);
+void       tab_apply_click(CrowTab *t);
+int        tab_selection_single(CrowTab *t, char **name, gboolean *is_dir, goffset *size, char **type);
 
 /* ---- lugares (places.c) --------------------------------------------- */
 GtkWidget *places_new(CrowWindow *w);

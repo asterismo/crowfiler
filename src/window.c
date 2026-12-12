@@ -267,6 +267,21 @@ status_idle_cb(gpointer data)
     n = tab_selection_info(t, &size);
     if (w->flash) {
         s = g_strdup(w->flash);
+    } else if (n == 1) {   /* uno solo: "nombre" (tamaño, tipo), como en PCManFM */
+        char    *name, *type;
+        gboolean dir = FALSE;
+        goffset  one = 0;
+        tab_selection_single(t, &name, &dir, &one, &type);
+        if (dir)
+            s = g_strdup_printf(_("“%s” (%s)"), name ? name : "", type && *type ? type : _("folder"));
+        else {
+            sz = format_size(one);
+            s = type && *type ? g_strdup_printf(_("“%s” (%s, %s)"), name ? name : "", sz, type)
+                              : g_strdup_printf(_("“%s” (%s)"), name ? name : "", sz);
+            g_free(sz);
+        }
+        g_free(name);
+        g_free(type);
     } else if (n == 0) {
         s = g_strdup("");
     } else if (size == 0) {   /* solo carpetas: no se suman tamaños */
@@ -303,6 +318,7 @@ sync_view_controls(CrowWindow *w)
     gtk_action_set_sensitive(act(w, "Thumbnails"), prefs.view == VIEW_ICONS);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "SortDesc")), prefs.sort_desc);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "DirsFirst")), prefs.dirs_first);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "SingleClick")), prefs.single_click);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Sidebar")), prefs.sidebar);
     gtk_radio_action_set_current_value(GTK_RADIO_ACTION(act(w, "SortName")), prefs.sort);
     for (i = 0; i < (int)G_N_ELEMENTS(zoom_steps); i++)
@@ -635,6 +651,25 @@ static void a_dirs_first(GtkToggleAction *a, CrowWindow *w)
         return;
     prefs.dirs_first = gtk_toggle_action_get_active(a);
     crow_window_for_each_tab(w, each_sort);
+}
+
+/* Abrir con un solo clic: para todas las ventanas. */
+static void a_single_click(GtkToggleAction *a, CrowWindow *w)
+{
+    GList *l;
+
+    if (w->syncing)
+        return;
+    prefs.single_click = gtk_toggle_action_get_active(a);
+    for (l = windows; l; l = l->next) {
+        CrowWindow *o = l->data;
+        o->syncing = TRUE;
+        gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(o, "SingleClick")), prefs.single_click);
+        o->syncing = FALSE;
+        crow_window_for_each_tab(o, tab_apply_click);
+    }
+    crow_window_flash(w, prefs.single_click ? _("One click opens files and folders")
+                                            : _("Double click opens files and folders"));
 }
 
 static void a_hidden(GtkToggleAction *a, CrowWindow *w)
@@ -1328,6 +1363,7 @@ static const GtkToggleActionEntry toggles[] = {
     { "Terminal",   "utilities-terminal", N_("T_erminal"), "F4", N_("A terminal below, in this folder"), G_CALLBACK(a_terminal), FALSE },
     { "SortDesc",   NULL, N_("_Descending"),    NULL, NULL, G_CALLBACK(a_sort_desc), FALSE },
     { "DirsFirst",  NULL, N_("_Folders First"), NULL, NULL, G_CALLBACK(a_dirs_first), TRUE },
+    { "SingleClick", NULL, N_("Open With a Single C_lick"), "<control><alt>U", N_("One click opens files and folders, like links; Ctrl or Shift + click only selects"), G_CALLBACK(a_single_click), FALSE },
 };
 
 static const GtkRadioActionEntry view_entries[] = {
@@ -1380,7 +1416,7 @@ static const char *ui_xml =
 "   </menu>"
 "   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/><menuitem action='Terminal'/>"
 "   <menuitem action='TerminalPrefs'/>"
-"   <menuitem action='ToolbarCompact'/>"
+"   <menuitem action='ToolbarCompact'/><menuitem action='SingleClick'/>"
 "   <separator/><menuitem action='Reload'/>"
 "  </menu>"
 "  <menu action='GoMenu'>"
@@ -1864,7 +1900,7 @@ crow_window_new(void)
     w->st_free = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(w->st_items), 0, 0.5);
     gtk_misc_set_alignment(GTK_MISC(w->st_sel), 0, 0.5);
-    gtk_label_set_ellipsize(GTK_LABEL(w->st_sel), PANGO_ELLIPSIZE_END);
+    gtk_label_set_ellipsize(GTK_LABEL(w->st_sel), PANGO_ELLIPSIZE_END);   /* si no entra, se corta el tipo */
     gtk_box_pack_start(GTK_BOX(status), w->st_items, FALSE, FALSE, 4);
     gtk_box_pack_start(GTK_BOX(status), w->st_sel, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(status), w->st_free, FALSE, FALSE, 0);

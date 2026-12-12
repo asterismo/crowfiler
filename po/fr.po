@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-11 21:08-0300\n"
+"POT-Creation-Date: 2026-12-12 00:42-0300\n"
 "PO-Revision-Date: 2026-12-08 10:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: French\n"
@@ -616,70 +616,70 @@ msgstr "Tapez un dossier et appuyez sur Entrée (~ est votre dossier personnel)"
 msgid "Icon size"
 msgstr "Taille des icônes"
 
-#: src/tab.c:158 src/tab.c:1479
+#: src/tab.c:158 src/tab.c:1484
 msgid "Folder"
 msgstr "Dossier"
 
-#: src/tab.c:716
+#: src/tab.c:719
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr "Vous n'avez pas la permission d'ouvrir « %s »."
 
-#: src/tab.c:718
+#: src/tab.c:721
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr "« %s » n'existe pas."
 
-#: src/tab.c:720
+#: src/tab.c:723
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr "Impossible d'ouvrir « %s » : %s"
 
-#: src/tab.c:893 src/find.c:367
+#: src/tab.c:898 src/find.c:367
 msgid "searching…"
 msgstr "recherche…"
 
-#: src/tab.c:1003
+#: src/tab.c:1008
 #, c-format
 msgid "Search: %s"
 msgstr "Recherche : %s"
 
-#: src/tab.c:1012 src/places.c:318
+#: src/tab.c:1017 src/places.c:318
 msgid "Home"
 msgstr "Dossier personnel"
 
-#: src/tab.c:1014 src/places.c:329
+#: src/tab.c:1019 src/places.c:329
 msgid "Trash"
 msgstr "Corbeille"
 
-#: src/tab.c:1205
+#: src/tab.c:1210
 msgid "Could not open the file"
 msgstr "Impossible d'ouvrir le fichier"
 
-#: src/tab.c:1235
+#: src/tab.c:1240
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] "Ouvrir %d élément ?"
 msgstr[1] "Ouvrir %d éléments ?"
 
-#: src/tab.c:1438
+#: src/tab.c:1443
 msgid "Name"
 msgstr "Nom"
 
-#: src/tab.c:1439
+#: src/tab.c:1444
 msgid "Size"
 msgstr "Taille"
 
-#: src/tab.c:1440
+#: src/tab.c:1445
 msgid "Type"
 msgstr "Type"
 
-#: src/tab.c:1441
+#: src/tab.c:1446
 msgid "Modified"
 msgstr "Modification"
 
-#: src/tab.c:1733
+#: src/tab.c:1738
 msgid "stopped"
 msgstr "arrêtée"
 
@@ -1350,6 +1350,37 @@ msgstr[1] "Supprimer %d éléments définitivement ?"
 #: src/jobs.c:1225
 msgid "They won't go to the trash and can't be recovered."
 msgstr "Ils n'iront pas à la corbeille et ne pourront pas être récupérés."
+
+#: src/clip.c:312
+#, fuzzy, c-format
+msgid "Move “%s” into “%s”?"
+msgstr "Mettre à la _corbeille"
+
+#: src/clip.c:315
+#, fuzzy, c-format
+msgid "Move %d item into “%s”?"
+msgid_plural "Move %d items into “%s”?"
+msgstr[0] "Mettre à la _corbeille"
+msgstr[1] "Mettre à la _corbeille"
+
+#: src/clip.c:320
+#, c-format
+msgid "Destination: %s"
+msgstr ""
+
+#: src/clip.c:321
+#, fuzzy
+msgid "Move"
+msgstr "Déplacer vers le _haut"
+
+#: src/clip.c:323
+msgid "C_opy"
+msgstr ""
+
+#: src/clip.c:323
+#, fuzzy
+msgid "_Move"
+msgstr "Déplacer vers le _haut"
 
 #: src/archive.c:45
 msgid "the usual one on Linux"

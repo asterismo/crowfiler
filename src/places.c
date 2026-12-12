@@ -1054,6 +1054,7 @@ on_drag_received(GtkWidget *tv, GdkDragContext *ctx, int x, int y, GtkSelectionD
     GtkTreePath *p;
     gboolean     bm, ok = FALSE;
     GdkModifierType mods;
+    GFile       *move_dest = NULL;
 
     g_signal_stop_emission_by_name(tv, "drag-data-received");
     gtk_tree_view_set_drag_dest_row(GTK_TREE_VIEW(tv), NULL, 0);
@@ -1074,9 +1075,12 @@ on_drag_received(GtkWidget *tv, GdkDragContext *ctx, int x, int y, GtkSelectionD
                 /* a la papelera: siempre mover a la papelera */
                 if (g_file_has_uri_scheme(dest, "trash"))
                     trash_files(GTK_WINDOW(w->win), files);
-                else
-                    job_start(GTK_WINDOW(w->win), (mods & GDK_SHIFT_MASK) ? JOB_MOVE : JOB_COPY,
-                              files, dest);
+                else if (!(mods & GDK_SHIFT_MASK))
+                    job_start(GTK_WINDOW(w->win), JOB_COPY, files, dest);
+                else {
+                    /* mover: se pregunta, después de terminar el arrastre */
+                    move_dest = g_object_ref(dest);
+                }
                 g_object_unref(dest);
                 g_free(uri);
                 ok = TRUE;
@@ -1086,6 +1090,13 @@ on_drag_received(GtkWidget *tv, GdkDragContext *ctx, int x, int y, GtkSelectionD
             gtk_tree_path_free(p);
     }
     gtk_drag_finish(ctx, ok, FALSE, time);
+    if (move_dest) {
+        GdkDragAction act = confirm_move(GTK_WINDOW(w->win), files, move_dest);
+        if (act)
+            job_start(GTK_WINDOW(w->win), act == GDK_ACTION_MOVE ? JOB_MOVE : JOB_COPY,
+                      files, move_dest);
+        g_object_unref(move_dest);
+    }
     g_list_free_full(files, g_object_unref);
     g_strfreev(uris);
 }

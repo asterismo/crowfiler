@@ -305,6 +305,7 @@ void     clip_set(GList *files, gboolean cut);
 void     clip_paste(CrowWindow *w, GFile *dest);
 GList   *uris_to_files(const char *const *uris);
 void     tab_setup_dnd(CrowTab *t, GtkWidget *view);
+GdkDragAction confirm_move(GtkWindow *parent, GList *files, GFile *dest);
 
 /* ---- operaciones (ops.c) y propiedades (props.c) --------------------- */
 char *rename_file(GtkWindow *parent, GFile *file);

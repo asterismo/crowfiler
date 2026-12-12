@@ -295,6 +295,46 @@ same_filesystem(GFile *a, GFile *b)
     return same;
 }
 
+/* Antes de mover con un arrastre: un arrastre sin querer puede mandar
+ * algo adentro de otra carpeta y después no se sabe adónde fue. Devuelve
+ * la acción elegida (mover, copiar) o 0 si se canceló. */
+GdkDragAction
+confirm_move(GtkWindow *parent, GList *files, GFile *dest)
+{
+    char      *where = g_file_get_parse_name(dest);
+    char      *dname = g_file_get_basename(dest);
+    char      *msg;
+    GtkWidget *d;
+    int        r;
+
+    if (files && !files->next) {
+        char *name = g_file_get_basename(files->data);
+        msg = g_strdup_printf(_("Move “%s” into “%s”?"), name, dname);
+        g_free(name);
+    } else
+        msg = g_strdup_printf(ngettext("Move %d item into “%s”?", "Move %d items into “%s”?",
+                                       g_list_length(files)),
+                              g_list_length(files), dname);
+    d = gtk_message_dialog_new(parent, GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                               GTK_MESSAGE_QUESTION, GTK_BUTTONS_NONE, "%s", msg);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(d), _("Destination: %s"), where);
+    gtk_window_set_title(GTK_WINDOW(d), _("Move"));
+    gtk_dialog_add_buttons(GTK_DIALOG(d), GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                           _("C_opy"), 1, _("_Move"), 2, NULL);
+    gtk_dialog_set_default_response(GTK_DIALOG(d), 2);
+    /* la ventana activa suele ser la de origen del arrastre: que la
+     * pregunta quede al frente y con el teclado (Enter mueve, Esc cancela) */
+    gtk_window_set_keep_above(GTK_WINDOW(d), TRUE);
+    gtk_widget_show_all(d);
+    gtk_window_present_with_time(GTK_WINDOW(d), gtk_get_current_event_time());
+    r = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+    g_free(msg);
+    g_free(dname);
+    g_free(where);
+    return r == 2 ? GDK_ACTION_MOVE : r == 1 ? GDK_ACTION_COPY : 0;
+}
+
 static void
 on_drag_received(GtkWidget *view, GdkDragContext *ctx, int x, int y, GtkSelectionData *sd,
                  guint info, guint time, CrowTab *t)
@@ -308,13 +348,16 @@ on_drag_received(GtkWidget *view, GdkDragContext *ctx, int x, int y, GtkSelectio
 
     g_signal_stop_emission_by_name(view, "drag-data-received");
     highlight(view, NULL);
-    if (files) {
-        if (GPOINTER_TO_INT(g_object_get_data(G_OBJECT(view), "dnd-auto")))
-            act = same_filesystem(files->data, dest) ? GDK_ACTION_MOVE : GDK_ACTION_COPY;
-        job_start(GTK_WINDOW(t->win->win), act == GDK_ACTION_MOVE ? JOB_MOVE : JOB_COPY, files, dest);
-    }
-    /* el movimiento lo hace CrowFiler: al origen no se le pide borrar */
+    if (files && GPOINTER_TO_INT(g_object_get_data(G_OBJECT(view), "dnd-auto")))
+        act = same_filesystem(files->data, dest) ? GDK_ACTION_MOVE : GDK_ACTION_COPY;
+    /* el movimiento lo hace CrowFiler: al origen no se le pide borrar. Se
+     * termina el arrastre antes de preguntar, para no dejar colgado al
+     * programa de donde vino */
     gtk_drag_finish(ctx, ok, FALSE, time);
+    if (files && act == GDK_ACTION_MOVE)
+        act = confirm_move(GTK_WINDOW(t->win->win), files, dest);
+    if (files && act)
+        job_start(GTK_WINDOW(t->win->win), act == GDK_ACTION_MOVE ? JOB_MOVE : JOB_COPY, files, dest);
     if (p)
         gtk_tree_path_free(p);
     g_object_unref(dest);

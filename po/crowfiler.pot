@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler 0.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-11 21:08-0300\n"
+"POT-Creation-Date: 2026-12-12 00:42-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -599,70 +599,70 @@ msgstr ""
 msgid "Icon size"
 msgstr ""
 
-#: src/tab.c:158 src/tab.c:1479
+#: src/tab.c:158 src/tab.c:1484
 msgid "Folder"
 msgstr ""
 
-#: src/tab.c:716
+#: src/tab.c:719
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr ""
 
-#: src/tab.c:718
+#: src/tab.c:721
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr ""
 
-#: src/tab.c:720
+#: src/tab.c:723
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr ""
 
-#: src/tab.c:893 src/find.c:367
+#: src/tab.c:898 src/find.c:367
 msgid "searching…"
 msgstr ""
 
-#: src/tab.c:1003
+#: src/tab.c:1008
 #, c-format
 msgid "Search: %s"
 msgstr ""
 
-#: src/tab.c:1012 src/places.c:318
+#: src/tab.c:1017 src/places.c:318
 msgid "Home"
 msgstr ""
 
-#: src/tab.c:1014 src/places.c:329
+#: src/tab.c:1019 src/places.c:329
 msgid "Trash"
 msgstr ""
 
-#: src/tab.c:1205
+#: src/tab.c:1210
 msgid "Could not open the file"
 msgstr ""
 
-#: src/tab.c:1235
+#: src/tab.c:1240
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/tab.c:1438
+#: src/tab.c:1443
 msgid "Name"
 msgstr ""
 
-#: src/tab.c:1439
+#: src/tab.c:1444
 msgid "Size"
 msgstr ""
 
-#: src/tab.c:1440
+#: src/tab.c:1445
 msgid "Type"
 msgstr ""
 
-#: src/tab.c:1441
+#: src/tab.c:1446
 msgid "Modified"
 msgstr ""
 
-#: src/tab.c:1733
+#: src/tab.c:1738
 msgid "stopped"
 msgstr ""
 
@@ -1316,6 +1316,35 @@ msgstr[1] ""
 
 #: src/jobs.c:1225
 msgid "They won't go to the trash and can't be recovered."
+msgstr ""
+
+#: src/clip.c:312
+#, c-format
+msgid "Move “%s” into “%s”?"
+msgstr ""
+
+#: src/clip.c:315
+#, c-format
+msgid "Move %d item into “%s”?"
+msgid_plural "Move %d items into “%s”?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/clip.c:320
+#, c-format
+msgid "Destination: %s"
+msgstr ""
+
+#: src/clip.c:321
+msgid "Move"
+msgstr ""
+
+#: src/clip.c:323
+msgid "C_opy"
+msgstr ""
+
+#: src/clip.c:323
+msgid "_Move"
 msgstr ""
 
 #: src/archive.c:45

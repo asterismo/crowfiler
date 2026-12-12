@@ -341,7 +341,10 @@ y buscar.
   - Con el foco en el panel, *Supr* y *F2* son del panel: nunca mandan
     archivos a la papelera.
 - **Carpetas grandes sin trabarse**: el listado es asíncrono y por tandas,
-  así que los archivos van apareciendo. Si algo cambia en la carpeta
+  así que la ventana no se traba mientras lee. La carpeta se muestra
+  entera y ya ordenada cuando termina (como PCManFM), para que la grilla no
+  se reacomode mientras la mirás; solo si tarda más de 3 segundos (red,
+  disco lento) se ve lo que va habiendo. Si algo cambia en la carpeta
   (otro programa crea, borra o modifica archivos), se actualiza sola.
 - **Barra de estado**: cantidad de elementos y de ocultos, cuántos
   seleccionados y cuánto pesan, y el espacio libre del disco.

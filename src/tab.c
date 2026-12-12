@@ -5,7 +5,7 @@
  *
  * El listado es asíncrono y por lotes (g_file_enumerate_children_async
  * + next_files_async), así una carpeta con miles de archivos no traba la
- * ventana: los archivos van apareciendo. Después, un GFileMonitor avisa
+ * ventana; se muestra cuando termina, ya ordenada. Después, un GFileMonitor avisa
  * de los cambios y se actualiza solo lo que cambió.
  *
  * Para no leer el contenido de cada archivo se usa el tipo "rápido"
@@ -439,7 +439,10 @@ setup_iconview_geometry(CrowTab *t)
         exo_icon_view_set_spacing(iv, 4);
     } else {
         w = size < 96 ? size + dens[d].label : size + dens[d].label / 2;
-        gtk_cell_renderer_set_fixed_size(pix, size + 4, size + 4);
+        /* la celda del ícono, tan ancha como la del nombre (como en PCManFM):
+         * así un clic a los costados del dibujo también agarra el archivo
+         * y se puede arrastrar sin apuntar justo al ícono */
+        gtk_cell_renderer_set_fixed_size(pix, MAX(size, w) + 4, size + 4);
         g_object_set(text, "wrap-width", w,
                      "max-lines", size < 96 ? dens[d].lines : dens[d].lines + 1,
                      "wrap-mode", PANGO_WRAP_WORD_CHAR, "alignment", PANGO_ALIGN_CENTER,
@@ -871,7 +874,12 @@ load(CrowTab *t)
     detach_model(t);
     if (t->attach_id)
         g_source_remove(t->attach_id);
-    t->attach_id = g_timeout_add(400, attach_timeout, t);
+    /* la carpeta se muestra entera y ya ordenada cuando termina de leerse
+     * (como PCManFM), así la grilla no se reacomoda mientras se mira; solo
+     * si tarda mucho (una carpeta de red, un disco lento) se muestra lo que
+     * va habiendo. Las búsquedas sí muestran los resultados a medida que
+     * aparecen. */
+    t->attach_id = g_timeout_add(t->find ? 400 : 3000, attach_timeout, t);
     t->n_items = t->n_hidden = 0;
     t->total_size = 0;
     show_error(t, NULL);

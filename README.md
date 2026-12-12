@@ -119,6 +119,10 @@ y buscar.
     ninguna, se prueba con `xdg-open`.
   - Antes de ejecutar un programa, pregunta si querés *Ejecutarlo* o
     *Abrirlo* (en el editor).
+- **Abrir con un solo clic** (*Ver → Abrir con un solo clic*,
+  *Ctrl+Alt+U*; viene apagado): un clic abre archivos y carpetas, como un
+  enlace; con *Ctrl* o *Mayús* + clic solo se elige, y arrastrar sigue
+  andando. Vale para todas las vistas y se guarda en `single_click`.
 - **Menú del clic derecho** (o la tecla *Menú* / *Mayús+F10*):
   - Las opciones están en el **mismo orden que en PCManFM**, para pasar de
     uno al otro sin buscar.
@@ -309,7 +313,7 @@ y buscar.
   - *Alt+↑* o *Retroceso* para subir; al subir queda marcada la carpeta de
     la que venías.
   - *Alt+Inicio* para ir a la carpeta personal y *F5* para actualizar.
-- **Panel lateral** (*F9*; *Ctrl+F6* pone el foco ahí):
+- **Panel lateral** (*F9*; *Ctrl+F6* pone el foco ahí), con íconos de 20 px:
   - **Lugares**: carpeta personal, Escritorio, Documentos, Descargas,
     Imágenes, Música, Videos, sistema de archivos y papelera. Salen de
     `~/.config/user-dirs.dirs`; si ese archivo no existe, se muestran las
@@ -344,7 +348,9 @@ y buscar.
   así que los archivos van apareciendo. Si algo cambia en la carpeta
   (otro programa crea, borra o modifica archivos), se actualiza sola.
 - **Barra de estado**: cantidad de elementos y de ocultos, cuántos
-  seleccionados y cuánto pesan, y el espacio libre del disco.
+  seleccionados y cuánto pesan, y el espacio libre del disco. Con uno solo
+  elegido, como en PCManFM, su nombre, tamaño y tipo: «notas.txt» (3,2 KB,
+  documento de texto sin formato).
 - **Archivos de más de 2 GB** también en 32 bits (`-D_FILE_OFFSET_BITS=64`).
 - Recuerda la vista, el tamaño de los íconos, las miniaturas, el orden, los
   ocultos, el panel, la terminal, el último formato de compresión y el

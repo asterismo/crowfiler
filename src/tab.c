@@ -483,6 +483,14 @@ tab_apply_thumbnails(CrowTab *t)
     tab_apply_icon_size(t);
 }
 
+/* Abrir con un solo clic o con doble clic, según la preferencia. */
+void
+tab_apply_click(CrowTab *t)
+{
+    if (t->iconview)
+        exo_icon_view_set_single_click(EXO_ICON_VIEW(t->iconview), prefs.single_click);
+}
+
 static CrowTab *tab_from_cancel(GCancellable *c);
 
 static void
@@ -1067,6 +1075,26 @@ tab_selection_info(CrowTab *t, goffset *size)
     return n;
 }
 
+/* Si hay exactamente un elemento elegido: su nombre, si es carpeta, su
+ * tamaño y la descripción del tipo. Devuelve cuántos hay elegidos. */
+int
+tab_selection_single(CrowTab *t, char **name, gboolean *is_dir, goffset *size, char **type)
+{
+    GList      *paths = selected_paths(t);
+    int         n = g_list_length(paths);
+    GtkTreeIter it;
+
+    *name = *type = NULL;
+    if (n == 1 && gtk_tree_model_get_iter(t->filter, &it, paths->data)) {
+        gint64 s;
+        gtk_tree_model_get(t->filter, &it, COL_NAME, name, COL_IS_DIR, is_dir, COL_SIZE, &s,
+                           COL_TYPE_STR, type, -1);
+        *size = s;
+    }
+    g_list_free_full(paths, (GDestroyNotify)gtk_tree_path_free);
+    return n;
+}
+
 void
 tab_select_all(CrowTab *t)
 {
@@ -1310,6 +1338,22 @@ on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
 
     if (ev->type == GDK_BUTTON_PRESS && ev->button == 3)
         return popup_at(t, w, ev);
+    if (ev->button == 1 && t->treeview == w) {
+        /* un solo clic en la vista detallada: se anota dónde, y se abre al
+         * soltar si no se arrastró (con Ctrl o Mayús solo se elige) */
+        if (t->click_path) {
+            gtk_tree_path_free(t->click_path);
+            t->click_path = NULL;
+        }
+        if (prefs.single_click && ev->type == GDK_BUTTON_PRESS &&
+            !(ev->state & (GDK_CONTROL_MASK | GDK_SHIFT_MASK)))
+            gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y,
+                                          &t->click_path, NULL, NULL, NULL);
+        t->click_dragged = FALSE;
+        /* con un solo clic, el doble clic no abre otra vez (ya se abrió con
+         * el primero y lo que quedó bajo el puntero es otra cosa) */
+        return prefs.single_click && ev->type == GDK_2BUTTON_PRESS;
+    }
     if (ev->type != GDK_BUTTON_PRESS || ev->button != 2)
         return FALSE;
     if (t->iconview)
@@ -1330,6 +1374,38 @@ on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
     }
     gtk_tree_path_free(p);
     return TRUE;
+}
+
+static gboolean
+on_tree_release(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
+{
+    GtkTreePath *p = NULL;
+
+    if (ev->button != 1 || !t->click_path)
+        return FALSE;
+    if (!t->click_dragged &&
+        gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y, &p, NULL, NULL, NULL) &&
+        !gtk_tree_path_compare(p, t->click_path)) {
+        GtkTreeSelection *sel = gtk_tree_view_get_selection(GTK_TREE_VIEW(w));
+        gtk_tree_selection_unselect_all(sel);
+        gtk_tree_selection_select_path(sel, p);
+        gtk_tree_view_set_cursor(GTK_TREE_VIEW(w), p, NULL, FALSE);
+        gtk_tree_path_free(t->click_path);
+        t->click_path = NULL;
+        gtk_tree_path_free(p);
+        tab_activate_selection(t, FALSE);
+        return FALSE;
+    }
+    gtk_tree_path_free(p);
+    gtk_tree_path_free(t->click_path);
+    t->click_path = NULL;
+    return FALSE;
+}
+
+static void
+on_tree_drag_begin(GtkWidget *w, GdkDragContext *ctx, CrowTab *t)
+{
+    t->click_dragged = TRUE;
 }
 
 static void
@@ -1418,6 +1494,8 @@ make_treeview(CrowTab *t)
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(tv)), "changed",
                      G_CALLBACK(on_selection_changed), t);
     g_signal_connect(tv, "button-press-event", G_CALLBACK(on_button_press), t);
+    g_signal_connect(tv, "button-release-event", G_CALLBACK(on_tree_release), t);
+    g_signal_connect(tv, "drag-begin", G_CALLBACK(on_tree_drag_begin), t);
     g_signal_connect(tv, "popup-menu", G_CALLBACK(on_popup_menu), t);
     tab_setup_dnd(t, tv);
     return tv;
@@ -1483,6 +1561,7 @@ make_iconview(CrowTab *t, gboolean compact)
     g_signal_connect(iv, "selection-changed", G_CALLBACK(on_selection_changed), t);
     g_signal_connect(iv, "button-press-event", G_CALLBACK(on_button_press), t);
     g_signal_connect(iv, "popup-menu", G_CALLBACK(on_popup_menu), t);
+    exo_icon_view_set_single_click(EXO_ICON_VIEW(iv), prefs.single_click);
     tab_setup_dnd(t, iv);
     g_signal_connect_after(iv, "size-allocate", G_CALLBACK(on_iconview_size), t);
     return iv;
@@ -1712,6 +1791,8 @@ tab_free(CrowTab *t)
         g_source_remove(t->attach_id);
     if (t->find)
         find_free(t->find);
+    if (t->click_path)
+        gtk_tree_path_free(t->click_path);
     g_free(t->find_status);
     g_signal_handlers_disconnect_by_data(t->vadj, t);
     g_object_unref(t->vadj);

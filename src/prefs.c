@@ -78,6 +78,7 @@ prefs_load(void)
     prefs.win_h         = 560;
     prefs.maximized     = FALSE;
     prefs.thumbnails    = TRUE;
+    prefs.single_click  = FALSE;
     prefs.thumb_max_mb  = 40;
     prefs.archive_format = 0;
     prefs.density       = 1;
@@ -103,6 +104,7 @@ prefs_load(void)
         prefs.sort          = get_enum(kf, "sort", sort_names, N_SORTS, SORT_NAME);
         prefs.sort_desc     = get_int(kf, "sort_descending", 0) != 0;
         prefs.show_hidden   = get_int(kf, "show_hidden", 0) != 0;
+        prefs.single_click  = get_int(kf, "single_click", 0) != 0;
         prefs.dirs_first    = get_int(kf, "folders_first", 1) != 0;
         prefs.sidebar       = get_int(kf, "sidebar", 1) != 0;
         prefs.sidebar_width = CLAMP(get_int(kf, "sidebar_width", 190), 80, 600);
@@ -144,6 +146,7 @@ prefs_save(void)
     g_key_file_set_string(kf, GROUP, "sort", sort_names[prefs.sort]);
     g_key_file_set_integer(kf, GROUP, "sort_descending", prefs.sort_desc);
     g_key_file_set_integer(kf, GROUP, "show_hidden", prefs.show_hidden);
+    g_key_file_set_integer(kf, GROUP, "single_click", prefs.single_click);
     g_key_file_set_integer(kf, GROUP, "folders_first", prefs.dirs_first);
     g_key_file_set_integer(kf, GROUP, "sidebar", prefs.sidebar);
     g_key_file_set_integer(kf, GROUP, "sidebar_width", prefs.sidebar_width);

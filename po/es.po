@@ -64,6 +64,17 @@ msgstr[0] "%d elemento"
 msgstr[1] "%d elementos"
 
 #, c-format
+msgid "“%s” (%s)"
+msgstr "«%s» (%s)"
+
+msgid "folder"
+msgstr "carpeta"
+
+#, c-format
+msgid "“%s” (%s, %s)"
+msgstr "«%s» (%s, %s)"
+
+#, c-format
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "%d seleccionado"
@@ -82,6 +93,12 @@ msgstr "«%s» ya está en los marcadores"
 #, c-format
 msgid "“%s” added to the bookmarks"
 msgstr "«%s» quedó en los marcadores"
+
+msgid "One click opens files and folders"
+msgstr "Un clic abre archivos y carpetas"
+
+msgid "Double click opens files and folders"
+msgstr "Doble clic abre archivos y carpetas"
 
 #, c-format
 msgid "Path copied"
@@ -363,6 +380,12 @@ msgstr "_Descendente"
 
 msgid "_Folders First"
 msgstr "_Carpetas primero"
+
+msgid "Open With a Single C_lick"
+msgstr "Abrir con un so_lo clic"
+
+msgid "One click opens files and folders, like links; Ctrl or Shift + click only selects"
+msgstr "Un clic abre archivos y carpetas, como un enlace; Ctrl o Mayús + clic solo elige"
 
 msgid "_Icons"
 msgstr "Í_conos"
@@ -901,9 +924,6 @@ msgstr "%s de %s (%s/s) — %u de %u elementos — faltan %s"
 #, c-format
 msgid "%s of %s — %u of %u items"
 msgstr "%s de %s — %u de %u elementos"
-
-msgid "folder"
-msgstr "carpeta"
 
 msgid "Confirm folder merge"
 msgstr "Confirmar la combinación de carpetas"

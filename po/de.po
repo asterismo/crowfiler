@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-11 21:08-0300\n"
+"POT-Creation-Date: 2026-12-12 00:42-0300\n"
 "PO-Revision-Date: 2026-12-08 10:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: German\n"
@@ -616,70 +616,70 @@ msgstr ""
 msgid "Icon size"
 msgstr "Symbolgröße"
 
-#: src/tab.c:158 src/tab.c:1479
+#: src/tab.c:158 src/tab.c:1484
 msgid "Folder"
 msgstr "Ordner"
 
-#: src/tab.c:716
+#: src/tab.c:719
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr "Keine Berechtigung, „%s“ zu öffnen."
 
-#: src/tab.c:718
+#: src/tab.c:721
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr "„%s“ existiert nicht."
 
-#: src/tab.c:720
+#: src/tab.c:723
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr "„%s“ konnte nicht geöffnet werden: %s"
 
-#: src/tab.c:893 src/find.c:367
+#: src/tab.c:898 src/find.c:367
 msgid "searching…"
 msgstr "suche…"
 
-#: src/tab.c:1003
+#: src/tab.c:1008
 #, c-format
 msgid "Search: %s"
 msgstr "Suche: %s"
 
-#: src/tab.c:1012 src/places.c:318
+#: src/tab.c:1017 src/places.c:318
 msgid "Home"
 msgstr "Persönlicher Ordner"
 
-#: src/tab.c:1014 src/places.c:329
+#: src/tab.c:1019 src/places.c:329
 msgid "Trash"
 msgstr "Papierkorb"
 
-#: src/tab.c:1205
+#: src/tab.c:1210
 msgid "Could not open the file"
 msgstr "Die Datei konnte nicht geöffnet werden"
 
-#: src/tab.c:1235
+#: src/tab.c:1240
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] "%d Element öffnen?"
 msgstr[1] "%d Elemente öffnen?"
 
-#: src/tab.c:1438
+#: src/tab.c:1443
 msgid "Name"
 msgstr "Name"
 
-#: src/tab.c:1439
+#: src/tab.c:1444
 msgid "Size"
 msgstr "Größe"
 
-#: src/tab.c:1440
+#: src/tab.c:1445
 msgid "Type"
 msgstr "Typ"
 
-#: src/tab.c:1441
+#: src/tab.c:1446
 msgid "Modified"
 msgstr "Geändert"
 
-#: src/tab.c:1733
+#: src/tab.c:1738
 msgid "stopped"
 msgstr "angehalten"
 
@@ -1352,6 +1352,37 @@ msgstr[1] "%d Elemente endgültig löschen?"
 msgid "They won't go to the trash and can't be recovered."
 msgstr ""
 "Sie kommen nicht in den Papierkorb und können nicht wiederhergestellt werden."
+
+#: src/clip.c:312
+#, fuzzy, c-format
+msgid "Move “%s” into “%s”?"
+msgstr "In den _Papierkorb verschieben"
+
+#: src/clip.c:315
+#, fuzzy, c-format
+msgid "Move %d item into “%s”?"
+msgid_plural "Move %d items into “%s”?"
+msgstr[0] "In den _Papierkorb verschieben"
+msgstr[1] "In den _Papierkorb verschieben"
+
+#: src/clip.c:320
+#, c-format
+msgid "Destination: %s"
+msgstr ""
+
+#: src/clip.c:321
+#, fuzzy
+msgid "Move"
+msgstr "Nach _oben"
+
+#: src/clip.c:323
+msgid "C_opy"
+msgstr ""
+
+#: src/clip.c:323
+#, fuzzy
+msgid "_Move"
+msgstr "Nach _oben"
 
 #: src/archive.c:45
 msgid "the usual one on Linux"

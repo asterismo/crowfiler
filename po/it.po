@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-11 21:08-0300\n"
+"POT-Creation-Date: 2026-12-12 00:42-0300\n"
 "PO-Revision-Date: 2026-12-08 10:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Italian\n"
@@ -615,70 +615,70 @@ msgstr "Scrivi una cartella e premi Invio (~ è la tua cartella home)"
 msgid "Icon size"
 msgstr "Dimensione delle icone"
 
-#: src/tab.c:158 src/tab.c:1479
+#: src/tab.c:158 src/tab.c:1484
 msgid "Folder"
 msgstr "Cartella"
 
-#: src/tab.c:716
+#: src/tab.c:719
 #, c-format
 msgid "You don't have permission to open “%s”."
 msgstr "Non hai il permesso di aprire «%s»."
 
-#: src/tab.c:718
+#: src/tab.c:721
 #, c-format
 msgid "“%s” doesn't exist."
 msgstr "«%s» non esiste."
 
-#: src/tab.c:720
+#: src/tab.c:723
 #, c-format
 msgid "Could not open “%s”: %s"
 msgstr "Impossibile aprire «%s»: %s"
 
-#: src/tab.c:893 src/find.c:367
+#: src/tab.c:898 src/find.c:367
 msgid "searching…"
 msgstr "ricerca…"
 
-#: src/tab.c:1003
+#: src/tab.c:1008
 #, c-format
 msgid "Search: %s"
 msgstr "Ricerca: %s"
 
-#: src/tab.c:1012 src/places.c:318
+#: src/tab.c:1017 src/places.c:318
 msgid "Home"
 msgstr "Home"
 
-#: src/tab.c:1014 src/places.c:329
+#: src/tab.c:1019 src/places.c:329
 msgid "Trash"
 msgstr "Cestino"
 
-#: src/tab.c:1205
+#: src/tab.c:1210
 msgid "Could not open the file"
 msgstr "Impossibile aprire il file"
 
-#: src/tab.c:1235
+#: src/tab.c:1240
 #, c-format
 msgid "Open %d item?"
 msgid_plural "Open %d items?"
 msgstr[0] "Aprire %d elemento?"
 msgstr[1] "Aprire %d elementi?"
 
-#: src/tab.c:1438
+#: src/tab.c:1443
 msgid "Name"
 msgstr "Nome"
 
-#: src/tab.c:1439
+#: src/tab.c:1444
 msgid "Size"
 msgstr "Dimensione"
 
-#: src/tab.c:1440
+#: src/tab.c:1445
 msgid "Type"
 msgstr "Tipo"
 
-#: src/tab.c:1441
+#: src/tab.c:1446
 msgid "Modified"
 msgstr "Modificato"
 
-#: src/tab.c:1733
+#: src/tab.c:1738
 msgid "stopped"
 msgstr "interrotta"
 
@@ -1348,6 +1348,37 @@ msgstr[1] "Eliminare %d elementi definitivamente?"
 #: src/jobs.c:1225
 msgid "They won't go to the trash and can't be recovered."
 msgstr "Non andranno nel cestino e non potranno essere recuperati."
+
+#: src/clip.c:312
+#, fuzzy, c-format
+msgid "Move “%s” into “%s”?"
+msgstr "Sposta nel _cestino"
+
+#: src/clip.c:315
+#, fuzzy, c-format
+msgid "Move %d item into “%s”?"
+msgid_plural "Move %d items into “%s”?"
+msgstr[0] "Sposta nel _cestino"
+msgstr[1] "Sposta nel _cestino"
+
+#: src/clip.c:320
+#, c-format
+msgid "Destination: %s"
+msgstr ""
+
+#: src/clip.c:321
+#, fuzzy
+msgid "Move"
+msgstr "Sposta _su"
+
+#: src/clip.c:323
+msgid "C_opy"
+msgstr ""
+
+#: src/clip.c:323
+#, fuzzy
+msgid "_Move"
+msgstr "Sposta _su"
 
 #: src/archive.c:45
 msgid "the usual one on Linux"

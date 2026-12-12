@@ -1017,6 +1017,29 @@ msgstr[1] "¿Borrar %d elementos definitivamente?"
 msgid "They won't go to the trash and can't be recovered."
 msgstr "No van a la papelera y no se pueden recuperar."
 
+#, c-format
+msgid "Move “%s” into “%s”?"
+msgstr "¿Mover «%s» adentro de «%s»?"
+
+#, c-format
+msgid "Move %d item into “%s”?"
+msgid_plural "Move %d items into “%s”?"
+msgstr[0] "¿Mover %d elemento adentro de «%s»?"
+msgstr[1] "¿Mover %d elementos adentro de «%s»?"
+
+#, c-format
+msgid "Destination: %s"
+msgstr "Destino: %s"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "C_opy"
+msgstr "C_opiar"
+
+msgid "_Move"
+msgstr "_Mover"
+
 msgid "the usual one on Linux"
 msgstr "el de siempre en Linux"
 

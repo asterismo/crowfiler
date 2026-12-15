@@ -439,10 +439,11 @@ setup_iconview_geometry(CrowTab *t)
         exo_icon_view_set_spacing(iv, 4);
     } else {
         w = size < 96 ? size + dens[d].label : size + dens[d].label / 2;
-        /* la celda del ícono, tan ancha como la del nombre (como en PCManFM):
-         * así un clic a los costados del dibujo también agarra el archivo
-         * y se puede arrastrar sin apuntar justo al ícono */
-        gtk_cell_renderer_set_fixed_size(pix, MAX(size, w) + 4, size + 4);
+        /* la celda del ícono, un poco más ancha que el dibujo (12 px de cada
+         * lado): un clic apenas al costado también agarra el archivo y se
+         * puede arrastrar sin apuntar justo; más allá, entre un archivo y
+         * otro, queda lugar libre para empezar un rectángulo de selección */
+        gtk_cell_renderer_set_fixed_size(pix, MIN(MAX(size, w), size + 24) + 4, size + 4);
         g_object_set(text, "wrap-width", w,
                      "max-lines", size < 96 ? dens[d].lines : dens[d].lines + 1,
                      "wrap-mode", PANGO_WRAP_WORD_CHAR, "alignment", PANGO_ALIGN_CENTER,
@@ -1156,6 +1157,34 @@ tab_selection_type(CrowTab *t, gboolean *has_dir, gboolean *has_file)
         type = NULL;
     }
     return type;
+}
+
+/* Los tipos distintos de los archivos elegidos (sin las carpetas). */
+char **
+tab_selection_types(CrowTab *t)
+{
+    GList     *paths = selected_paths(t), *l;
+    GPtrArray *a = g_ptr_array_new();
+
+    for (l = paths; l; l = l->next) {
+        GtkTreeIter it;
+        gboolean    dir;
+        char       *ty;
+        guint       i;
+        if (!gtk_tree_model_get_iter(t->filter, &it, l->data))
+            continue;
+        gtk_tree_model_get(t->filter, &it, COL_IS_DIR, &dir, COL_TYPE, &ty, -1);
+        for (i = 0; ty && !dir && i < a->len; i++)
+            if (g_str_equal(a->pdata[i], ty))
+                break;
+        if (ty && !dir && i == a->len)
+            g_ptr_array_add(a, ty);
+        else
+            g_free(ty);
+    }
+    g_list_free_full(paths, (GDestroyNotify)gtk_tree_path_free);
+    g_ptr_array_add(a, NULL);
+    return (char **)g_ptr_array_free(a, FALSE);
 }
 
 static void

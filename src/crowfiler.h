@@ -267,6 +267,7 @@ void     tab_focus(CrowTab *t);
 void     tab_activate_selection(CrowTab *t, gboolean new_tab);
 char    *tab_title(CrowTab *t);
 void     tab_select_when_ready(CrowTab *t, const char *name);
+char     **tab_selection_types(CrowTab *t);
 char    *tab_selection_type(CrowTab *t, gboolean *has_dir, gboolean *has_file);
 void     tab_set_filter(CrowTab *t, const char *text);
 void     tab_apply_density(CrowTab *t);
@@ -274,9 +275,10 @@ int      tab_visible_count(CrowTab *t);
 
 /* ---- abrir con (openwith.c) ----------------------------------------- */
 GList    *apps_for_type(const char *type);
+GList    *apps_for_types(char **types);
 gboolean  launch_with(GtkWindow *parent, GAppInfo *app, GList *files);
 GAppInfo *choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *remember);
-void      open_with_dialog(GtkWindow *parent, GList *files, const char *type);
+void      open_with_dialog(GtkWindow *parent, GList *files, const char *type, char **types);
 
 /* ---- nombre bajo el ícono, como en PCManFM (celltext.c) ------------- */
 GtkCellRenderer *crow_cell_text_new(void);

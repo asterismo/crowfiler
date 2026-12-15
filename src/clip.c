@@ -222,6 +222,75 @@ from_here(GdkDragContext *ctx, GtkWidget *view)
     return gtk_drag_get_source_widget(ctx) == view;
 }
 
+/* ---- desplazarse solo al arrastrar cerca del borde ------------------- */
+
+#define EDGE 36   /* píxeles junto al borde donde la vista se desplaza */
+
+/* Cuánto desplazar según qué tan cerca del borde está el puntero: más
+ * rápido cuanto más cerca; 0 si está lejos. */
+static double
+edge_step(int pos, int size)
+{
+    if (pos < EDGE)
+        return -(2 + (EDGE - MAX(pos, 0)) * 0.6);
+    if (pos > size - EDGE)
+        return 2 + (MIN(pos, size) - (size - EDGE)) * 0.6;
+    return 0;
+}
+
+static gboolean
+autoscroll_tick(gpointer data)
+{
+    GtkWidget     *view = data;
+    CrowTab       *t = g_object_get_data(G_OBJECT(view), "crow-tab");
+    GtkAllocation  a;
+    int            x, y;
+    double         dy, dx;
+    GtkAdjustment *adj;
+
+    gtk_widget_get_pointer(view, &x, &y);
+    gtk_widget_get_allocation(view, &a);
+    /* compacta: las columnas van de costado, se desplaza en horizontal */
+    if (t->mode == VIEW_COMPACT) {
+        adj = gtk_scrolled_window_get_hadjustment(GTK_SCROLLED_WINDOW(t->scroll));
+        dx = edge_step(x, a.width);
+        dy = dx;
+    } else {
+        adj = t->vadj;
+        dy = edge_step(y, a.height);
+    }
+    if (dy == 0 || x < 0 || y < 0 || x > a.width || y > a.height) {
+        g_object_set_data(G_OBJECT(view), "crow-autoscroll", NULL);
+        return FALSE;
+    }
+    gtk_adjustment_set_value(adj, CLAMP(gtk_adjustment_get_value(adj) + dy,
+                                        gtk_adjustment_get_lower(adj),
+                                        gtk_adjustment_get_upper(adj) - gtk_adjustment_get_page_size(adj)));
+    return TRUE;
+}
+
+static void
+autoscroll_stop(gpointer id)
+{
+    g_source_remove(GPOINTER_TO_UINT(id));
+}
+
+/* Al arrastrar archivos hasta el borde de arriba o de abajo, la vista se
+ * desplaza para llegar a las carpetas que no se ven. */
+static void
+autoscroll_check(GtkWidget *view, CrowTab *t, int x, int y)
+{
+    GtkAllocation a;
+    gboolean      near;
+
+    gtk_widget_get_allocation(view, &a);
+    near = t->mode == VIEW_COMPACT ? edge_step(x, a.width) != 0 : edge_step(y, a.height) != 0;
+    if (near && !g_object_get_data(G_OBJECT(view), "crow-autoscroll"))
+        g_object_set_data_full(G_OBJECT(view), "crow-autoscroll",
+                               GUINT_TO_POINTER(g_timeout_add(30, autoscroll_tick, view)),
+                               autoscroll_stop);
+}
+
 static gboolean
 on_drag_motion(GtkWidget *view, GdkDragContext *ctx, int x, int y, guint time, CrowTab *t)
 {
@@ -230,6 +299,7 @@ on_drag_motion(GtkWidget *view, GdkDragContext *ctx, int x, int y, guint time, C
     GdkModifierType mods;
     GdkDragAction   act;
 
+    autoscroll_check(view, t, x, y);
     gdk_window_get_pointer(gtk_widget_get_window(view), NULL, NULL, &mods);
     /* soltar sobre la carpeta de la pestaña lo que salió de ella: nada */
     if (from_here(ctx, view) && g_file_equal(dest, t->dir)) {
@@ -270,6 +340,7 @@ on_drag_motion(GtkWidget *view, GdkDragContext *ctx, int x, int y, guint time, C
 static void
 on_drag_leave(GtkWidget *view, GdkDragContext *ctx, guint time, CrowTab *t)
 {
+    g_object_set_data(G_OBJECT(view), "crow-autoscroll", NULL);
     highlight(view, NULL);
 }
 
@@ -404,6 +475,7 @@ tab_setup_dnd(CrowTab *t, GtkWidget *view)
                       GDK_ACTION_COPY | GDK_ACTION_MOVE);
     g_signal_connect_after(view, "drag-data-get", G_CALLBACK(on_drag_get), t);
     g_signal_connect(view, "drag-data-delete", G_CALLBACK(on_drag_delete), t);
+    g_object_set_data(G_OBJECT(view), "crow-tab", t);
     g_signal_connect(view, "drag-motion", G_CALLBACK(on_drag_motion), t);
     g_signal_connect(view, "drag-leave", G_CALLBACK(on_drag_leave), t);
     g_signal_connect(view, "drag-drop", G_CALLBACK(on_drag_drop), t);

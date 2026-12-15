@@ -846,8 +846,13 @@ static void a_open_with(GtkAction *a, CrowWindow *w)
 
     files = tab_selected_files(t);
     type = tab_selection_type(t, &has_dir, &has_file);
-    if (files)
-        open_with_dialog(GTK_WINDOW(w->win), files, has_dir && !has_file ? "inode/directory" : type);
+    if (files) {
+        /* tipos distintos (un JPG y un PNG): arriba, las que sirven para todos */
+        char **types = !type && has_file && !has_dir ? tab_selection_types(t) : NULL;
+        open_with_dialog(GTK_WINDOW(w->win), files, has_dir && !has_file ? "inode/directory" : type,
+                         types);
+        g_strfreev(types);
+    }
     g_free(type);
     g_list_free_full(files, g_object_unref);
 }
@@ -1163,8 +1168,15 @@ crow_window_popup(CrowWindow *w, GdkEventButton *ev, gboolean on_item)
         } else {
             /* archivos: Abrir · las aplicaciones del tipo, a la vista ·
              * Abrir con otra aplicación… */
-            if (has_file && !has_dir && type) {
-                apps = apps_for_type(type);
+            if (has_file && !has_dir) {
+                if (type)
+                    apps = apps_for_type(type);
+                else {   /* tipos distintos: las que sirven para todos (el GIMP para
+                          * un JPG, un PNG y un TIFF juntos) */
+                    char **types = tab_selection_types(t);
+                    apps = apps_for_types(types);
+                    g_strfreev(types);
+                }
                 app_items(menu, apps, w);
             }
             ADD(action_item(w, "OpenWith"));

@@ -1410,6 +1410,131 @@ on_button_press(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
     return TRUE;
 }
 
+/* ---- el dibujo que acompaña al puntero al arrastrar varios ------------ */
+
+/* cairo (ARGB premultiplicado) → GdkPixbuf (RGBA) */
+static GdkPixbuf *
+surface_to_pixbuf(cairo_surface_t *cs)
+{
+    int        w = cairo_image_surface_get_width(cs), h = cairo_image_surface_get_height(cs);
+    int        ss = cairo_image_surface_get_stride(cs), x, y;
+    guchar    *src = cairo_image_surface_get_data(cs);
+    GdkPixbuf *pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, w, h);
+    int        ds = gdk_pixbuf_get_rowstride(pb);
+    guchar    *dst = gdk_pixbuf_get_pixels(pb);
+
+    cairo_surface_flush(cs);
+    for (y = 0; y < h; y++)
+        for (x = 0; x < w; x++) {
+            guint32 v = *(guint32 *)(src + y * ss + x * 4);
+            guchar  a = v >> 24, *d = dst + y * ds + x * 4;
+            d[0] = a ? ((v >> 16) & 0xff) * 255 / a : 0;
+            d[1] = a ? ((v >> 8) & 0xff) * 255 / a : 0;
+            d[2] = a ? (v & 0xff) * 255 / a : 0;
+            d[3] = a;
+        }
+    return pb;
+}
+
+/* Con varios elegidos, en vez del ícono de uno solo: hasta tres íconos
+ * apilados, corridos, y un globito con la cantidad. Así se ve que se
+ * arrastran todos. NULL si hay uno solo (queda el dibujo de siempre). */
+static GdkPixbuf *
+drag_stack_icon(CrowTab *t, int *hot_x, int *hot_y)
+{
+    GList           *paths = selected_paths(t), *l;
+    int              n = g_list_length(paths), shown = MIN(n, 3), i, size, off, W, H, bw;
+    GdkPixbuf       *icons[3] = { NULL, NULL, NULL }, *pb;
+    cairo_surface_t *cs;
+    cairo_t         *cr;
+    PangoLayout     *lay;
+    PangoFontDescription *fd;
+    char             num[16];
+    int              tw, th;
+
+    if (n < 2) {
+        g_list_free_full(paths, (GDestroyNotify)gtk_tree_path_free);
+        return NULL;
+    }
+    size = MIN(current_icon_size(t), 64);
+    off = MAX(size / 8, 4);
+    for (l = paths, i = 0; l && i < shown; l = l->next, i++) {
+        GtkTreeIter it;
+        GdkPixbuf  *p = NULL;
+        if (gtk_tree_model_get_iter(t->filter, &it, l->data))
+            gtk_tree_model_get(t->filter, &it, COL_ICON, &p, -1);
+        if (p && (gdk_pixbuf_get_width(p) > size || gdk_pixbuf_get_height(p) > size)) {
+            double     k = (double)size / MAX(gdk_pixbuf_get_width(p), gdk_pixbuf_get_height(p));
+            GdkPixbuf *q = gdk_pixbuf_scale_simple(p, MAX(1, gdk_pixbuf_get_width(p) * k),
+                                                   MAX(1, gdk_pixbuf_get_height(p) * k),
+                                                   GDK_INTERP_BILINEAR);
+            g_object_unref(p);
+            p = q;
+        }
+        icons[i] = p;
+    }
+    g_list_free_full(paths, (GDestroyNotify)gtk_tree_path_free);
+
+    g_snprintf(num, sizeof num, "%d", n);
+    W = size + off * (shown - 1) + 14;
+    H = size + off * (shown - 1) + 10;
+    cs = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, W, H);
+    cr = cairo_create(cs);
+    /* de atrás para adelante: el primero elegido queda adelante, abajo a la izquierda */
+    for (i = shown - 1; i >= 0; i--) {
+        int x = off * i, y = 10 + off * (shown - 1 - i);
+        if (!icons[i])
+            continue;
+        x += (size - gdk_pixbuf_get_width(icons[i])) / 2;
+        y += (size - gdk_pixbuf_get_height(icons[i])) / 2;
+        gdk_cairo_set_source_pixbuf(cr, icons[i], x, y);
+        cairo_paint_with_alpha(cr, i == 0 ? 1.0 : 0.85);
+        g_object_unref(icons[i]);
+    }
+    /* el globito con la cantidad, arriba a la derecha */
+    lay = pango_cairo_create_layout(cr);
+    fd = pango_font_description_from_string("Sans Bold 8");
+    pango_layout_set_font_description(lay, fd);
+    pango_layout_set_text(lay, num, -1);
+    pango_layout_get_pixel_size(lay, &tw, &th);
+    bw = MAX(tw + 8, th + 2);
+    {
+        double bx = W - bw - 0.5, by = 0.5, bh = th + 2, r = bh / 2;
+        cairo_new_path(cr);
+        cairo_arc(cr, bx + r, by + r, r, G_PI / 2, 3 * G_PI / 2);
+        cairo_arc(cr, bx + bw - r, by + r, r, -G_PI / 2, G_PI / 2);
+        cairo_close_path(cr);
+        cairo_set_source_rgb(cr, 0.80, 0.13, 0.13);
+        cairo_fill_preserve(cr);
+        cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_set_line_width(cr, 1);
+        cairo_stroke(cr);
+        cairo_move_to(cr, bx + (bw - tw) / 2.0, by + 1);
+        pango_cairo_show_layout(cr, lay);
+    }
+    pango_font_description_free(fd);
+    g_object_unref(lay);
+    cairo_destroy(cr);
+    pb = surface_to_pixbuf(cs);
+    cairo_surface_destroy(cs);
+    *hot_x = size / 2;
+    *hot_y = 10 + off * (shown - 1) + size / 2;
+    return pb;
+}
+
+/* Después del de la vista (que pone el dibujo de un solo archivo). */
+static void
+on_drag_begin_stack(GtkWidget *w, GdkDragContext *ctx, CrowTab *t)
+{
+    int        hx, hy;
+    GdkPixbuf *pb = drag_stack_icon(t, &hx, &hy);
+
+    if (pb) {
+        gtk_drag_set_icon_pixbuf(ctx, pb, hx, hy);
+        g_object_unref(pb);
+    }
+}
+
 static gboolean
 on_tree_release(GtkWidget *w, GdkEventButton *ev, CrowTab *t)
 {
@@ -1530,6 +1655,7 @@ make_treeview(CrowTab *t)
     g_signal_connect(tv, "button-press-event", G_CALLBACK(on_button_press), t);
     g_signal_connect(tv, "button-release-event", G_CALLBACK(on_tree_release), t);
     g_signal_connect(tv, "drag-begin", G_CALLBACK(on_tree_drag_begin), t);
+    g_signal_connect_after(tv, "drag-begin", G_CALLBACK(on_drag_begin_stack), t);
     g_signal_connect(tv, "popup-menu", G_CALLBACK(on_popup_menu), t);
     tab_setup_dnd(t, tv);
     return tv;
@@ -1595,6 +1721,7 @@ make_iconview(CrowTab *t, gboolean compact)
     g_signal_connect(iv, "selection-changed", G_CALLBACK(on_selection_changed), t);
     g_signal_connect(iv, "button-press-event", G_CALLBACK(on_button_press), t);
     g_signal_connect(iv, "popup-menu", G_CALLBACK(on_popup_menu), t);
+    g_signal_connect_after(iv, "drag-begin", G_CALLBACK(on_drag_begin_stack), t);
     exo_icon_view_set_single_click(EXO_ICON_VIEW(iv), prefs.single_click);
     tab_setup_dnd(t, iv);
     g_signal_connect_after(iv, "size-allocate", G_CALLBACK(on_iconview_size), t);

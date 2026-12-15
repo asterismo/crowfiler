@@ -1207,8 +1207,8 @@ places_new(CrowWindow *w)
 
     c = gtk_tree_view_column_new();
     r = gtk_cell_renderer_pixbuf_new();
-    /* íconos de 20 px: entre los 16 de antes (chicos) y los 24 de la barra */
-    g_object_set(r, "stock-size", gtk_icon_size_register("crowfiler-panel", 20, 20),
+    /* íconos de 16 px, como en PCManFM y en los menús */
+    g_object_set(r, "stock-size", gtk_icon_size_register("crowfiler-panel", 16, 16),
                  "xpad", 4, "ypad", 2, NULL);
     gtk_tree_view_column_pack_start(c, r, FALSE);
     gtk_tree_view_column_add_attribute(c, r, "gicon", P_ICON);

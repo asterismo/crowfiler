@@ -324,7 +324,7 @@ y buscar.
   - *Alt+↑* o *Retroceso* para subir; al subir queda marcada la carpeta de
     la que venías.
   - *Alt+Inicio* para ir a la carpeta personal y *F5* para actualizar.
-- **Panel lateral** (*F9*; *Ctrl+F6* pone el foco ahí), con íconos de 20 px:
+- **Panel lateral** (*F9*; *Ctrl+F6* pone el foco ahí), con íconos de 16 px:
   - **Lugares**: carpeta personal, Escritorio, Documentos, Descargas,
     Imágenes, Música, Videos, sistema de archivos y papelera. Salen de
     `~/.config/user-dirs.dirs`; si ese archivo no existe, se muestran las

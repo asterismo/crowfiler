@@ -42,6 +42,36 @@ apps_for_type(const char *type)
     return apps;
 }
 
+/* Las aplicaciones que sirven para todos esos tipos a la vez (p. ej. un
+ * JPG, un PNG y un TIFF elegidos juntos: el GIMP, el visor de imágenes…),
+ * con la predeterminada del primero adelante. */
+GList *
+apps_for_types(char **types)
+{
+    GList *apps, *l, *next;
+    guint  i;
+
+    if (!types || !types[0])
+        return NULL;
+    apps = apps_for_type(types[0]);
+    for (i = 1; types[i] && apps; i++) {
+        GList *other = g_app_info_get_all_for_type(types[i]);
+        for (l = apps; l; l = next) {
+            GList *o;
+            next = l->next;
+            for (o = other; o; o = o->next)
+                if (g_app_info_equal(l->data, o->data))
+                    break;
+            if (!o) {
+                g_object_unref(l->data);
+                apps = g_list_delete_link(apps, l);
+            }
+        }
+        g_list_free_full(other, g_object_unref);
+    }
+    return apps;
+}
+
 gboolean
 launch_with(GtkWindow *parent, GAppInfo *app, GList *files)
 {
@@ -104,8 +134,19 @@ on_cmd_changed(GtkEditable *e, GtkTreeView *tv)
 
 /* Diálogo para elegir la aplicación. Devuelve una referencia nueva o NULL;
  * *remember dice si hay que dejarla como predeterminada para ese tipo. */
+static GAppInfo *choose_app_full(GtkWindow *parent, const char *what, const char *type,
+                                 char **types, gboolean *remember);
+
 GAppInfo *
 choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *remember)
+{
+    return choose_app_full(parent, what, type, NULL, remember);
+}
+
+/* Con varios tipos distintos (types), arriba van las que sirven para todos. */
+static GAppInfo *
+choose_app_full(GtkWindow *parent, const char *what, const char *type, char **types,
+                gboolean *remember)
 {
     GtkWidget    *dlg, *sw, *tv, *chk, *lbl, *area, *cmd, *hb, *cl;
     GtkListStore *store = gtk_list_store_new(A_N, G_TYPE_ICON, G_TYPE_STRING, G_TYPE_APP_INFO);
@@ -117,7 +158,7 @@ choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *reme
 
     *remember = FALSE;
     /* las recomendadas para el tipo arriba, después todas las demás */
-    rec = apps_for_type(type);
+    rec = type ? apps_for_type(type) : apps_for_types(types);
     for (l = rec; l; l = l->next) {
         GtkTreeIter it;
         gtk_list_store_insert_with_values(store, &it, -1, A_ICON, g_app_info_get_icon(l->data),
@@ -227,7 +268,7 @@ choose_app(GtkWindow *parent, const char *what, const char *type, gboolean *reme
 
 /* «Abrir con» completo sobre una lista de archivos del mismo tipo. */
 void
-open_with_dialog(GtkWindow *parent, GList *files, const char *type)
+open_with_dialog(GtkWindow *parent, GList *files, const char *type, char **types)
 {
     gboolean  remember;
     GAppInfo *app;
@@ -243,7 +284,7 @@ open_with_dialog(GtkWindow *parent, GList *files, const char *type)
         what = g_filename_display_name(b);
         g_free(b);
     }
-    app = choose_app(parent, what, type, &remember);
+    app = choose_app_full(parent, what, type, types, &remember);
     if (app) {
         if (remember && type) {
             GError *err = NULL;

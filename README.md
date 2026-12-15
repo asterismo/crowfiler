@@ -69,7 +69,10 @@ y buscar.
     columnas que se leen de arriba abajo (la rueda del mouse las corre de
     costado).
   - En íconos y compacta se selecciona **arrastrando un rectángulo**, y
-    **escribir el principio de un nombre** salta a ese archivo.
+    **escribir el principio de un nombre** salta a ese archivo. El
+    rectángulo se puede empezar también en el pasillo entre dos íconos;
+    con *Ctrl* se suma a lo que ya estaba elegido (para elegir dos grupos
+    en zonas distintas).
   - **Columnas justificadas**: al agrandar o achicar la ventana, el espacio
     que sobra se reparte entre las columnas, en vez de quedar un hueco a la
     derecha que crece hasta que entra otra columna.
@@ -127,7 +130,9 @@ y buscar.
   - Las opciones están en el **mismo orden que en PCManFM**, para pasar de
     uno al otro sin buscar.
   - Sobre archivos: *Abrir*, las aplicaciones de ese tipo a la vista, con
-    su ícono (la predeterminada primero), *Abrir con otra aplicación…*;
+    su ícono (la predeterminada primero; si se eligieron tipos distintos,
+    como un JPG, un PNG y un TIFF, las que sirven para todos, como el
+    GIMP), *Abrir con otra aplicación…*;
     *Comprimir…* (y *Extraer* si son comprimidos); *Cortar*, *Copiar*,
     *Mandar a la papelera*, *Borrar definitivamente*, *Copiar ruta(s)*;
     *Renombrar…*; *Propiedades*.
@@ -172,7 +177,9 @@ y buscar.
 - **Arrastrar y soltar**, dentro de CrowFiler y desde y hacia otros
   programas. Soltar sobre una carpeta la usa de destino (se resalta).
   Sin teclas, en el mismo disco se mueve y entre discos se copia;
-  con *Ctrl* se copia y con *Mayús* se mueve.
+  con *Ctrl* se copia y con *Mayús* se mueve. Al llegar con el arrastre
+  al borde de arriba o de abajo de la vista, se desplaza sola (más rápido
+  cuanto más cerca del borde) para alcanzar las carpetas que no se ven.
   - **Antes de mover, pregunta**: «¿Mover «x» adentro de «carpeta»?», con
     el destino completo y los botones *Cancelar*, *Copiar* y *Mover*
     (*Enter* mueve, *Esc* cancela). Así un arrastre sin querer no manda

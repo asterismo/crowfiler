@@ -602,6 +602,11 @@ struct _ExoIconViewPrivate
   gint pressed_button;
   gint press_start_x;
   gint press_start_y;
+  /* CrowFiler: la fila apretada, guardada al apretar. Al empezar el
+   * arrastre no se vuelve a buscar por coordenadas: si en el medio llegó
+   * una miniatura, esa fila queda "sin acomodar" hasta el próximo layout y
+   * la búsqueda no la encontraba (el arrastre no empezaba). */
+  GtkTreeRowReference *press_ref;
 
   GtkTargetList *source_targets;
   GdkDragAction source_actions;
@@ -1316,6 +1321,12 @@ static void
 exo_icon_view_dispose (GObject *object)
 {
   ExoIconView *icon_view = EXO_ICON_VIEW (object);
+
+  if (icon_view->priv->press_ref)
+    {
+      gtk_tree_row_reference_free (icon_view->priv->press_ref);
+      icon_view->priv->press_ref = NULL;
+    }
 
   /* cancel any pending search timeout */
   if (G_UNLIKELY (icon_view->priv->search_timeout_id != 0))
@@ -2576,6 +2587,15 @@ exo_icon_view_button_press_event (GtkWidget      *widget,
             }
           icon_view->priv->dnd_locked = FALSE;
         }
+      /* CrowFiler: si quedó un reacomodo pendiente (llegó una miniatura y
+       * esa fila está "sin acomodar"), se hace ya, para que el clic
+       * encuentre el archivo que está bajo el puntero */
+      if (icon_view->priv->layout_idle_id != 0)
+        {
+          g_source_remove (icon_view->priv->layout_idle_id);
+          icon_view->priv->layout_idle_id = 0;
+          exo_icon_view_layout (icon_view);
+        }
       item = exo_icon_view_get_item_at_coords (icon_view,
                                                event->x, event->y,
                                                TRUE,
@@ -2642,6 +2662,11 @@ exo_icon_view_button_press_event (GtkWidget      *widget,
               icon_view->priv->pressed_button = event->button;
               icon_view->priv->press_start_x = event->x;
               icon_view->priv->press_start_y = event->y;
+              if (icon_view->priv->press_ref)
+                gtk_tree_row_reference_free (icon_view->priv->press_ref);
+              path = gtk_tree_path_new_from_indices (item->index, -1);
+              icon_view->priv->press_ref = gtk_tree_row_reference_new (icon_view->priv->model, path);
+              gtk_tree_path_free (path);
             }
 
           if (G_LIKELY (icon_view->priv->last_single_clicked == NULL))
@@ -2763,6 +2788,11 @@ exo_icon_view_button_release_event (GtkWidget      *widget,
 
       /* reset the pressed_button state */
       icon_view->priv->pressed_button = -1;
+    }
+  if (icon_view->priv->press_ref)
+    {
+      gtk_tree_row_reference_free (icon_view->priv->press_ref);
+      icon_view->priv->press_ref = NULL;
     }
 
   exo_icon_view_stop_rubberbanding (icon_view);
@@ -5999,6 +6029,13 @@ exo_icon_view_set_model (ExoIconView  *icon_view,
   if (G_UNLIKELY (icon_view->priv->model == model))
     return;
 
+  /* CrowFiler: la fila apretada era del modelo anterior */
+  if (icon_view->priv->press_ref)
+    {
+      gtk_tree_row_reference_free (icon_view->priv->press_ref);
+      icon_view->priv->press_ref = NULL;
+    }
+
   /* verify the new model */
   if (G_LIKELY (model != NULL))
     {
@@ -7421,9 +7458,17 @@ exo_icon_view_maybe_begin_drag (ExoIconView    *icon_view,
   button = icon_view->priv->pressed_button;
   icon_view->priv->pressed_button = -1;
 
-  path = exo_icon_view_get_path_at_pos (icon_view,
-                                        icon_view->priv->press_start_x,
-                                        icon_view->priv->press_start_y);
+  if (icon_view->priv->press_ref && gtk_tree_row_reference_valid (icon_view->priv->press_ref))
+    path = gtk_tree_row_reference_get_path (icon_view->priv->press_ref);
+  else
+    path = exo_icon_view_get_path_at_pos (icon_view,
+                                          icon_view->priv->press_start_x,
+                                          icon_view->priv->press_start_y);
+  if (icon_view->priv->press_ref)
+    {
+      gtk_tree_row_reference_free (icon_view->priv->press_ref);
+      icon_view->priv->press_ref = NULL;
+    }
 
   if (path == NULL)
     goto out;

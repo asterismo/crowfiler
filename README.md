@@ -177,7 +177,9 @@ y buscar.
 - **Arrastrar y soltar**, dentro de CrowFiler y desde y hacia otros
   programas. Soltar sobre una carpeta la usa de destino (se resalta).
   Sin teclas, en el mismo disco se mueve y entre discos se copia;
-  con *Ctrl* se copia y con *Mayús* se mueve. Al llegar con el arrastre
+  con *Ctrl* se copia y con *Mayús* se mueve. Si se arrastran varios, el
+  dibujo que acompaña al puntero muestra hasta tres íconos apilados y un
+  globito con la cantidad. Al llegar con el arrastre
   al borde de arriba o de abajo de la vista, se desplaza sola (más rápido
   cuanto más cerca del borde) para alcanzar las carpetas que no se ven.
   - **Antes de mover, pregunta**: «¿Mover «x» adentro de «carpeta»?», con

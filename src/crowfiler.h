@@ -188,6 +188,7 @@ typedef struct {
     int      col_width[N_SORTS];    /* anchos de la vista detallada */
     gboolean thumbnails;            /* miniaturas en la vista de íconos */
     gboolean single_click;          /* abrir con un solo clic (como en ROX o KDE) */
+    gboolean terminal_follow;       /* la terminal de abajo sigue a la pestaña al navegar */
     int      thumb_max_mb;          /* no hacer miniaturas de archivos más grandes */
     int      archive_format;        /* el último elegido al comprimir */
     int      density;               /* espaciado: 0 compacto, 1 normal, 2 amplio */
@@ -225,6 +226,7 @@ void        crow_window_terminal_shown(CrowWindow *w, gboolean on);
 void     term_toggle(CrowWindow *w);
 void     term_set_visible(CrowWindow *w, gboolean on);
 void     term_follow(CrowWindow *w, GFile *dir);
+void     term_go_here(CrowWindow *w);
 gboolean term_key(CrowWindow *w, GdkEventKey *ev);
 gboolean term_has_focus(CrowWindow *w);
 void     term_destroy(CrowWindow *w);

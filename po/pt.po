@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: crowfiler\n"
 "Report-Msgid-Bugs-To: https://github.com/asterismo/crowfiler/issues\n"
-"POT-Creation-Date: 2026-12-15 00:55-0300\n"
+"POT-Creation-Date: 2026-12-29 10:25-0300\n"
 "PO-Revision-Date: 2026-12-08 10:30-0300\n"
 "Last-Translator: Santiago Roland Alvarez (@asterismo)\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -30,11 +30,11 @@ msgstr ""
 "indicada).\n"
 "Um arquivo abre sua pasta com o arquivo selecionado.\n"
 
-#: src/tbstyle.c:225 src/window.c:1373
+#: src/tbstyle.c:225 src/window.c:1401
 msgid "_Compact Toolbar"
 msgstr "Barra de ferramentas _compacta"
 
-#: src/tbstyle.c:229 src/window.c:1373
+#: src/tbstyle.c:229 src/window.c:1401
 msgid "Only small icons in the toolbar, without the names"
 msgstr "Só ícones pequenos na barra, sem os nomes"
 
@@ -103,80 +103,89 @@ msgid_plural "%d selected (%s)"
 msgstr[0] "%d selecionado (%s)"
 msgstr[1] "%d selecionados (%s)"
 
-#: src/window.c:565
+#: src/window.c:567
 #, c-format
 msgid "“%s” is already in the bookmarks"
 msgstr "“%s” já está nos favoritos"
 
-#: src/window.c:568
+#: src/window.c:570
 #, c-format
 msgid "“%s” added to the bookmarks"
 msgstr "“%s” adicionado aos favoritos"
 
-#: src/window.c:671
+#: src/window.c:673
 #, fuzzy
 msgid "One click opens files and folders"
 msgstr "Arquivos e pastas"
 
-#: src/window.c:672
+#: src/window.c:674
 #, fuzzy
 msgid "Double click opens files and folders"
 msgstr "Arquivos e pastas"
 
-#: src/window.c:787
+#: src/window.c:692
+#, fuzzy
+msgid "The terminal follows the folder you browse"
+msgstr "Um terminal embaixo, nesta pasta"
+
+#: src/window.c:693
+msgid "The terminal stays where it is (Shift+F4 brings it here)"
+msgstr ""
+
+#: src/window.c:814
 #, c-format
 msgid "Path copied"
 msgid_plural "%d paths copied"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/window.c:809
+#: src/window.c:836
 #, fuzzy, c-format
 msgid "%d folder added to the bookmarks"
 msgid_plural "%d folders added to the bookmarks"
 msgstr[0] "“%s” adicionado aos favoritos"
 msgstr[1] "“%s” adicionado aos favoritos"
 
-#: src/window.c:811
+#: src/window.c:838
 #, fuzzy
 msgid "Already in the bookmarks"
 msgstr "“%s” já está nos favoritos"
 
-#: src/window.c:894
+#: src/window.c:921
 #, fuzzy, c-format
 msgid "Move “%s” to the trash?"
 msgstr "Mover para a _lixeira"
 
-#: src/window.c:899
+#: src/window.c:926
 #, fuzzy, c-format
 msgid "Move %d item to the trash?"
 msgid_plural "Move %d items to the trash?"
 msgstr[0] "Mover para a _lixeira"
 msgstr[1] "Mover para a _lixeira"
 
-#: src/window.c:903
+#: src/window.c:930
 msgid ""
 "They can be recovered from the trash. Shift+Delete deletes them for good, "
 "without asking."
 msgstr ""
 
-#: src/window.c:906 src/window.c:1335
+#: src/window.c:933 src/window.c:1363
 msgid "Move to the _Trash"
 msgstr "Mover para a _lixeira"
 
-#: src/window.c:1162
+#: src/window.c:1189
 msgid "Open Wit_h"
 msgstr "Abrir co_m"
 
-#: src/window.c:1224 src/window.c:1313
+#: src/window.c:1251 src/window.c:1340
 msgid "_Sort by"
 msgstr "_Ordenar por"
 
-#: src/window.c:1290
+#: src/window.c:1317
 msgid "License: GNU GPL version 3 or later"
 msgstr "Licença: GNU GPL versão 3 ou posterior"
 
-#: src/window.c:1298
+#: src/window.c:1325
 msgid ""
 "The crow remembers where it stashed every thing.\n"
 "A lightweight file manager in GTK2."
@@ -184,438 +193,459 @@ msgstr ""
 "O corvo lembra onde guardou cada coisa.\n"
 "Gerenciador de arquivos leve em GTK2."
 
-#: src/window.c:1310
+#: src/window.c:1337
 msgid "_File"
 msgstr "_Arquivo"
 
-#: src/window.c:1311
+#: src/window.c:1338
 msgid "_Edit"
 msgstr "_Editar"
 
-#: src/window.c:1312
+#: src/window.c:1339
 msgid "_View"
 msgstr "_Ver"
 
-#: src/window.c:1314
+#: src/window.c:1341
 msgid "S_pacing"
 msgstr "_Espaçamento"
 
-#: src/window.c:1315
+#: src/window.c:1342
 msgid "_Go"
 msgstr "_Ir"
 
-#: src/window.c:1316
+#: src/window.c:1343
 msgid "_Help"
 msgstr "Aj_uda"
 
-#: src/window.c:1318
+#: src/window.c:1345
 msgid "New _Tab"
 msgstr "Nova _aba"
 
-#: src/window.c:1318
+#: src/window.c:1345
 msgid "Open a new tab here"
 msgstr "Abrir uma nova aba aqui"
 
-#: src/window.c:1319
+#: src/window.c:1346
 msgid "New _Window"
 msgstr "Nova _janela"
 
-#: src/window.c:1320 src/places.c:827 src/util.c:254
+#: src/window.c:1347 src/places.c:827 src/util.c:254
 msgid "_Open"
 msgstr "_Abrir"
 
-#: src/window.c:1321 src/places.c:828
+#: src/window.c:1348 src/places.c:828
 msgid "Open in New _Tab"
 msgstr "Abrir em nova _aba"
 
-#: src/window.c:1322
+#: src/window.c:1349
 #, fuzzy
 msgid "Open in New _Window"
 msgstr "Abrir em nova _aba"
 
-#: src/window.c:1323
+#: src/window.c:1350
 #, fuzzy
 msgid "Open in Termina_l"
 msgstr "Abrir um te_rminal aqui"
 
-#: src/window.c:1323
+#: src/window.c:1350
 #, fuzzy
 msgid "A terminal window in the selected folder"
 msgstr "Um terminal embaixo, nesta pasta"
 
-#: src/window.c:1324
+#: src/window.c:1351
 msgid "Open With _Other Application…"
 msgstr "Abrir com _outro aplicativo…"
 
-#: src/window.c:1325
+#: src/window.c:1352
 msgid "Open Containing _Folder"
 msgstr "Abrir a _pasta onde está"
 
-#: src/window.c:1325
+#: src/window.c:1352
 msgid "Go to the folder of the result, with it selected"
 msgstr "Ir para a pasta do resultado, com ele selecionado"
 
-#: src/window.c:1326
+#: src/window.c:1353
 msgid "_Compress…"
 msgstr "_Compactar…"
 
-#: src/window.c:1326
+#: src/window.c:1353
 msgid "Make an archive with the selected items"
 msgstr "Criar um arquivo compactado com os itens selecionados"
 
-#: src/window.c:1327
+#: src/window.c:1354
 msgid "E_xtract Here"
 msgstr "E_xtrair aqui"
 
-#: src/window.c:1328
+#: src/window.c:1355
 msgid "Extract _To…"
 msgstr "Extrair _para…"
 
-#: src/window.c:1329
+#: src/window.c:1356
 msgid "Open in the Archive Manager"
 msgstr "Abrir no gerenciador de arquivos compactados"
 
-#: src/window.c:1330
+#: src/window.c:1357
 msgid "Open a Te_rminal Here"
 msgstr "Abrir um te_rminal aqui"
 
-#: src/window.c:1331
+#: src/window.c:1358
 msgid "Terminal _Appearance…"
 msgstr ""
 
-#: src/window.c:1331
+#: src/window.c:1358
 #, fuzzy
 msgid "Colors and font of the terminal below"
 msgstr "Não foi possível abrir o terminal"
 
-#: src/window.c:1332
+#: src/window.c:1359
+#, fuzzy
+msgid "Terminal to This _Folder"
+msgstr "Um terminal embaixo, nesta pasta"
+
+#: src/window.c:1359
+#, fuzzy
+msgid "The terminal below goes to the folder of this tab (cd)"
+msgstr "Um terminal embaixo, nesta pasta"
+
+#: src/window.c:1360
 msgid "New _Folder…"
 msgstr "Nova _pasta…"
 
-#: src/window.c:1333 src/places.c:852
+#: src/window.c:1361 src/places.c:852
 msgid "P_roperties"
 msgstr "P_ropriedades"
 
-#: src/window.c:1334 src/places.c:832
+#: src/window.c:1362 src/places.c:832
 msgid "_Rename…"
 msgstr "_Renomear…"
 
-#: src/window.c:1336
+#: src/window.c:1364
 #, fuzzy
 msgid "_Delete Permanently"
 msgstr "_Excluir permanentemente…"
 
-#: src/window.c:1336
+#: src/window.c:1364
 msgid "Without going through the trash (Shift+Delete doesn't ask)"
 msgstr ""
 
-#: src/window.c:1337
+#: src/window.c:1365
 msgid "Cu_t"
 msgstr "Recor_tar"
 
-#: src/window.c:1338
+#: src/window.c:1366
 msgid "_Copy"
 msgstr "_Copiar"
 
-#: src/window.c:1339
+#: src/window.c:1367
 msgid "_Paste"
 msgstr "C_olar"
 
-#: src/window.c:1340
+#: src/window.c:1368
 #, fuzzy
 msgid "Paste _Into Folder"
 msgstr "Pasta _pessoal"
 
-#: src/window.c:1340
+#: src/window.c:1368
 msgid "Paste inside the selected folder"
 msgstr ""
 
-#: src/window.c:1341
+#: src/window.c:1369
 msgid "Copy _Path(s)"
 msgstr ""
 
-#: src/window.c:1341
+#: src/window.c:1369
 #, fuzzy
 msgid "The full path of the selected items, as text"
 msgstr "Criar um arquivo compactado com os itens selecionados"
 
-#: src/window.c:1342
+#: src/window.c:1370
 msgid "_Close Tab"
 msgstr "_Fechar aba"
 
-#: src/window.c:1343
+#: src/window.c:1371
 msgid "Close Win_dow"
 msgstr "Fechar _janela"
 
-#: src/window.c:1344
+#: src/window.c:1372
 msgid "_Quit"
 msgstr "_Sair"
 
-#: src/window.c:1346
+#: src/window.c:1374
 msgid "Select _All"
 msgstr "Selecionar _tudo"
 
-#: src/window.c:1347
+#: src/window.c:1375
 msgid "_Filter…"
 msgstr "_Filtrar…"
 
-#: src/window.c:1347
+#: src/window.c:1375
 msgid "Show only the names that contain a text"
 msgstr "Mostrar só os nomes que contêm um texto"
 
-#: src/window.c:1348
+#: src/window.c:1376
 msgid "_Search Files…"
 msgstr "_Buscar arquivos…"
 
-#: src/window.c:1348
+#: src/window.c:1376
 msgid "Search by name, text, size or date, like find"
 msgstr "Buscar por nome, texto, tamanho ou data, como o find"
 
-#: src/window.c:1349
+#: src/window.c:1377
 msgid "_Keyboard Shortcuts"
 msgstr "_Atalhos de teclado"
 
-#: src/window.c:1351
+#: src/window.c:1379
 msgid "_Larger Icons"
 msgstr "Ícones _maiores"
 
-#: src/window.c:1351
+#: src/window.c:1379
 msgid "Larger icons"
 msgstr "Ícones maiores"
 
-#: src/window.c:1352
+#: src/window.c:1380
 msgid "S_maller Icons"
 msgstr "Ícones m_enores"
 
-#: src/window.c:1352
+#: src/window.c:1380
 msgid "Smaller icons"
 msgstr "Ícones menores"
 
-#: src/window.c:1353
+#: src/window.c:1381
 msgid "_Normal Size"
 msgstr "Tamanho _normal"
 
-#: src/window.c:1354
+#: src/window.c:1382
 msgid "_Reload"
 msgstr "_Recarregar"
 
-#: src/window.c:1354
+#: src/window.c:1382
 msgid "Reload this folder"
 msgstr "Recarregar esta pasta"
 
-#: src/window.c:1356
+#: src/window.c:1384
 msgid "_Back"
 msgstr "_Voltar"
 
-#: src/window.c:1356
+#: src/window.c:1384
 msgid "Go to the previous folder"
 msgstr "Ir para a pasta anterior"
 
-#: src/window.c:1357
+#: src/window.c:1385
 msgid "_Forward"
 msgstr "_Avançar"
 
-#: src/window.c:1357
+#: src/window.c:1385
 msgid "Go to the next folder"
 msgstr "Ir para a pasta seguinte"
 
-#: src/window.c:1358
+#: src/window.c:1386
 msgid "_Up"
 msgstr "A_cima"
 
-#: src/window.c:1358
+#: src/window.c:1386
 msgid "Go to the parent folder"
 msgstr "Ir para a pasta superior"
 
-#: src/window.c:1359
+#: src/window.c:1387
 msgid "_Home Folder"
 msgstr "Pasta _pessoal"
 
-#: src/window.c:1359
+#: src/window.c:1387
 msgid "Go to your home folder"
 msgstr "Ir para a sua pasta pessoal"
 
-#: src/window.c:1360
+#: src/window.c:1388
 msgid "_Location…"
 msgstr "_Local…"
 
-#: src/window.c:1361
+#: src/window.c:1389
 msgid "_Bookmark This Folder"
 msgstr "Adicionar esta pasta aos _favoritos"
 
-#: src/window.c:1362
+#: src/window.c:1390
 #, fuzzy
 msgid "_Add to Bookmarks"
 msgstr "Favoritos"
 
-#: src/window.c:1362
+#: src/window.c:1390
 msgid "Add the selected folders to the bookmarks"
 msgstr ""
 
-#: src/window.c:1363
+#: src/window.c:1391
 msgid "Go to the Side _Panel"
 msgstr "Ir para o _painel lateral"
 
-#: src/window.c:1364
+#: src/window.c:1392
 msgid "_Next Tab"
 msgstr "_Próxima aba"
 
-#: src/window.c:1365
+#: src/window.c:1393
 msgid "_Previous Tab"
 msgstr "Aba _anterior"
 
-#: src/window.c:1367
+#: src/window.c:1395
 msgid "_About"
 msgstr "_Sobre"
 
-#: src/window.c:1371
+#: src/window.c:1399
 msgid "_Thumbnails"
 msgstr "_Miniaturas"
 
-#: src/window.c:1371
+#: src/window.c:1399
 msgid "Show image and video thumbnails"
 msgstr "Mostrar miniaturas de imagens e vídeos"
 
-#: src/window.c:1372
+#: src/window.c:1400
 msgid "_Hidden Files"
 msgstr "Arquivos _ocultos"
 
-#: src/window.c:1372
+#: src/window.c:1400
 msgid "Show hidden files"
 msgstr "Mostrar arquivos ocultos"
 
-#: src/window.c:1374
+#: src/window.c:1402
 msgid "Side _Panel"
 msgstr "_Painel lateral"
 
-#: src/window.c:1375
+#: src/window.c:1403
 msgid "T_erminal"
 msgstr "T_erminal"
 
-#: src/window.c:1375
+#: src/window.c:1403
 msgid "A terminal below, in this folder"
 msgstr "Um terminal embaixo, nesta pasta"
 
-#: src/window.c:1376
+#: src/window.c:1404
 msgid "_Descending"
 msgstr "_Decrescente"
 
-#: src/window.c:1377
+#: src/window.c:1405
 msgid "_Folders First"
 msgstr "_Pastas primeiro"
 
-#: src/window.c:1378
+#: src/window.c:1406
+#, fuzzy
+msgid "Terminal _Follows the Folder"
+msgstr "Um terminal embaixo, nesta pasta"
+
+#: src/window.c:1406
+msgid ""
+"When you browse, the terminal below changes folder too (it erases what you "
+"were typing)"
+msgstr ""
+
+#: src/window.c:1407
 msgid "Open With a Single C_lick"
 msgstr ""
 
-#: src/window.c:1378
+#: src/window.c:1407
 msgid ""
 "One click opens files and folders, like links; Ctrl or Shift + click only "
 "selects"
 msgstr ""
 
-#: src/window.c:1382
+#: src/window.c:1411
 msgid "_Icons"
 msgstr "Í_cones"
 
-#: src/window.c:1382
+#: src/window.c:1411
 msgid "Icon view"
 msgstr "Visualização em ícones"
 
-#: src/window.c:1383
+#: src/window.c:1412
 msgid "_Details"
 msgstr "_Detalhes"
 
-#: src/window.c:1383
+#: src/window.c:1412
 msgid "Detailed list"
 msgstr "Lista detalhada"
 
-#: src/window.c:1384
+#: src/window.c:1413
 msgid "_Compact"
 msgstr "_Compacta"
 
-#: src/window.c:1384
+#: src/window.c:1413
 msgid "Compact list"
 msgstr "Lista compacta"
 
-#: src/window.c:1388
+#: src/window.c:1417
 msgid "_Tight"
 msgstr "_Justo"
 
-#: src/window.c:1388
+#: src/window.c:1417
 msgid "Less space between icons"
 msgstr "Menos espaço entre os ícones"
 
-#: src/window.c:1389
+#: src/window.c:1418
 msgid "_Normal"
 msgstr "_Normal"
 
-#: src/window.c:1389
+#: src/window.c:1418
 msgid "Spacing like PCManFM"
 msgstr "Espaçamento como o PCManFM"
 
-#: src/window.c:1390
+#: src/window.c:1419
 msgid "_Loose"
 msgstr "_Amplo"
 
-#: src/window.c:1390
+#: src/window.c:1419
 msgid "More space between icons"
 msgstr "Mais espaço entre os ícones"
 
-#: src/window.c:1394
+#: src/window.c:1423
 msgid "_Name"
 msgstr "_Nome"
 
-#: src/window.c:1395
+#: src/window.c:1424
 msgid "_Size"
 msgstr "_Tamanho"
 
-#: src/window.c:1396
+#: src/window.c:1425
 msgid "_Type"
 msgstr "_Tipo"
 
-#: src/window.c:1397
+#: src/window.c:1426
 msgid "_Modified"
 msgstr "_Modificado"
 
-#: src/window.c:1637
+#: src/window.c:1666
 msgid "_Filter:"
 msgstr "_Filtro:"
 
-#: src/window.c:1640
+#: src/window.c:1669
 msgid "Shows only the names that contain this text. Esc removes the filter."
 msgstr "Mostra só os nomes que contêm este texto. Esc remove o filtro."
 
-#: src/window.c:1647
+#: src/window.c:1676
 msgid "Remove the filter (Esc)"
 msgstr "Remover o filtro (Esc)"
 
-#: src/window.c:1828
+#: src/window.c:1857
 msgid "Tab"
 msgstr "Aba"
 
-#: src/window.c:1830
+#: src/window.c:1859
 msgid "Personal"
 msgstr "Pessoal"
 
-#: src/window.c:1842
+#: src/window.c:1871
 msgid "Hidden"
 msgstr "Ocultos"
 
-#: src/window.c:1845
+#: src/window.c:1874
 #, c-format
 msgid "Open with %s"
 msgstr "Abrir com %s"
 
-#: src/window.c:1865
+#: src/window.c:1894
 msgid "Type a folder and press Enter (~ is your home folder)"
 msgstr "Digite uma pasta e pressione Enter (~ é a sua pasta pessoal)"
 
-#: src/window.c:1924
+#: src/window.c:1953
 msgid "Icon size"
 msgstr "Tamanho dos ícones"
 
-#: src/tab.c:158 src/tab.c:1513
+#: src/tab.c:158 src/tab.c:1638
 msgid "Folder"
 msgstr "Pasta"
 
@@ -662,23 +692,23 @@ msgid_plural "Open %d items?"
 msgstr[0] "Abrir %d item?"
 msgstr[1] "Abrir %d itens?"
 
-#: src/tab.c:1472
+#: src/tab.c:1597
 msgid "Name"
 msgstr "Nome"
 
-#: src/tab.c:1473
+#: src/tab.c:1598
 msgid "Size"
 msgstr "Tamanho"
 
-#: src/tab.c:1474
+#: src/tab.c:1599
 msgid "Type"
 msgstr "Tipo"
 
-#: src/tab.c:1475
+#: src/tab.c:1600
 msgid "Modified"
 msgstr "Modificado"
 
-#: src/tab.c:1767
+#: src/tab.c:1894
 msgid "stopped"
 msgstr "interrompida"
 
@@ -1531,15 +1561,15 @@ msgid ""
 "button (Shift+Insert)"
 msgstr ""
 
-#: src/term.c:359 src/term.c:816
+#: src/term.c:359 src/term.c:821
 msgid "Could not start the terminal"
 msgstr "Não foi possível iniciar o terminal"
 
-#: src/term.c:781
+#: src/term.c:786
 msgid "There's no terminal to show"
 msgstr "Não há terminal para mostrar"
 
-#: src/term.c:782
+#: src/term.c:787
 msgid ""
 "Install xterm, or compile CrowFiler with vte2 (VTE 0.28 for GTK2) for a "
 "built-in terminal."
@@ -1547,11 +1577,11 @@ msgstr ""
 "Instale o xterm, ou compile o CrowFiler com vte2 (VTE 0.28 para GTK2) para "
 "ter um terminal integrado."
 
-#: src/term.c:1064 src/term.c:1076 src/term.c:1081
+#: src/term.c:1089 src/term.c:1101 src/term.c:1106
 msgid "Could not open the terminal"
 msgstr "Não foi possível abrir o terminal"
 
-#: src/term.c:1077
+#: src/term.c:1102
 msgid ""
 "No terminal program was found. Set one in “terminal_command” in ~/.config/"
 "crowfiler/crowfiler.conf."
@@ -1559,70 +1589,70 @@ msgstr ""
 "Nenhum programa de terminal foi encontrado. Defina um em “terminal_command” "
 "em ~/.config/crowfiler/crowfiler.conf."
 
-#: src/term.c:1167
+#: src/term.c:1192
 msgid "Tango (dark)"
 msgstr ""
 
-#: src/term.c:1168
+#: src/term.c:1193
 #, fuzzy
 msgid "Light"
 msgstr "_Justo"
 
-#: src/term.c:1169
+#: src/term.c:1194
 msgid "Green phosphor"
 msgstr ""
 
-#: src/term.c:1170
+#: src/term.c:1195
 msgid "Amber"
 msgstr ""
 
-#: src/term.c:1171
+#: src/term.c:1196
 msgid "Solarized dark"
 msgstr ""
 
-#: src/term.c:1172
+#: src/term.c:1197
 msgid "White on black"
 msgstr ""
 
-#: src/term.c:1244
+#: src/term.c:1269
 #, fuzzy
 msgid "Terminal Appearance"
 msgstr "Abrir um te_rminal aqui"
 
-#: src/term.c:1246
+#: src/term.c:1271
 msgid "_Defaults"
 msgstr ""
 
-#: src/term.c:1260
+#: src/term.c:1285
 msgid "_Scheme:"
 msgstr ""
 
-#: src/term.c:1264
+#: src/term.c:1289
 msgid "Text Color"
 msgstr ""
 
-#: src/term.c:1265
+#: src/term.c:1290
 msgid "_Text:"
 msgstr ""
 
-#: src/term.c:1267
+#: src/term.c:1292
 msgid "Background Color"
 msgstr ""
 
-#: src/term.c:1268
+#: src/term.c:1293
 msgid "_Background:"
 msgstr ""
 
-#: src/term.c:1272
+#: src/term.c:1297
 #, fuzzy
 msgid "Terminal Font"
 msgstr "T_erminal"
 
-#: src/term.c:1274
+#: src/term.c:1299
 msgid "_Font:"
 msgstr ""
 
-#: src/term.c:1287
+#: src/term.c:1312
 msgid "With xterm, the terminal reopens to show the changes."
 msgstr ""
 

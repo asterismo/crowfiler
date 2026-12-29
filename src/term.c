@@ -698,7 +698,10 @@ xterm_filter(GdkXEvent *gx, GdkEvent *ev, gpointer data)
             CrowWindow *w = l->data;
             Window      x = plug_xid(w);
             if (x && e->xkey.window == x) {
-                term_toggle(w);
+                if (e->xkey.state & ShiftMask)
+                    term_go_here(w);   /* Mayús+F4: a la carpeta de la pestaña */
+                else
+                    term_toggle(w);
                 return GDK_FILTER_REMOVE;
             }
         }
@@ -745,8 +748,10 @@ on_plug_added(GtkSocket *s, CrowWindow *w)
     f4 = XKeysymToKeycode(d, XK_F4);
     gdk_error_trap_push();
     xi_setup(d);
-    for (i = 0; f4 && i < G_N_ELEMENTS(locks); i++)
+    for (i = 0; f4 && i < G_N_ELEMENTS(locks); i++) {
         XGrabKey(d, f4, locks[i], x, False, GrabModeAsync, GrabModeAsync);
+        XGrabKey(d, f4, locks[i] | ShiftMask, x, False, GrabModeAsync, GrabModeAsync);
+    }
     XSync(d, False);
     gdk_error_trap_pop();
     if (xi_opcode < 0)   /* sin XInput2: igual hace falta ver F4 */
@@ -930,6 +935,22 @@ term_set_visible(CrowWindow *w, gboolean on)
         term_hide(w);
 }
 
+/* Shift+F4: la terminal, a la carpeta de la pestaña (mostrándola si
+ * estaba escondida). Lo que hubiera a medio escribir se borra, pero es a
+ * pedido. */
+void
+term_go_here(CrowWindow *w)
+{
+    CrowTab *t = crow_window_current_tab(w);
+
+    if (!w->term || !gtk_widget_get_visible(w->term_box)) {
+        term_show(w);   /* recién abierta o escondida: term_show ya la lleva */
+        return;
+    }
+    if (t)
+        term_follow(w, t->dir);
+}
+
 /* La pestaña cambió de carpeta: si el shell espera un comando, "cd". */
 void
 term_follow(CrowWindow *w, GFile *dir)
@@ -998,6 +1019,10 @@ term_key(CrowWindow *w, GdkEventKey *ev)
         return FALSE;
     if (ev->keyval == GDK_F4 && mods == 0) {
         term_toggle(w);
+        return TRUE;
+    }
+    if (ev->keyval == GDK_F4 && mods == GDK_SHIFT_MASK) {
+        term_go_here(w);   /* también desde adentro de la terminal */
         return TRUE;
     }
     if (ev->keyval == GDK_F4 && mods == (GDK_CONTROL_MASK | GDK_SHIFT_MASK)) {

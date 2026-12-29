@@ -246,18 +246,25 @@ y buscar.
 - **Terminal abajo** (*F4*, o *Ver → Terminal*), en la carpeta de la
   pestaña:
   - Con **vte2** (VTE 0.28, la de GTK2) es una terminal de verdad dentro de
-    la ventana. **Sigue a la pestaña**: al cambiar de carpeta, si la
-    terminal está esperando un comando, se le escribe el `cd`; si un
-    programa está corriendo, no se la toca. Y al revés: un `cd` en la
-    terminal lleva la pestaña a esa carpeta.
+    la ventana. Un `cd` en la terminal lleva la pestaña a esa carpeta.
+  - **La terminal no se mueve sola al navegar**: podés ir a otra carpeta
+    (por ejemplo a copiar una ruta con *Ctrl+Alt+C* para un `rsync`) sin
+    perder lo que estabas escribiendo. Para llevarla a la carpeta de la
+    pestaña: *Mayús+F4* (*Ver → Llevar la terminal a esta carpeta*, también
+    desde adentro de la terminal), o mostrarla con *F4* si estaba
+    escondida. Si preferís que la siga siempre, *Ver → La terminal sigue a
+    la carpeta* (*Ctrl+Alt+F*; se guarda en `terminal_follow`). En los dos
+    casos el `cd` se escribe solo si el shell está esperando un comando
+    (si corre un programa, como un `ssh`, no se la toca) y borra lo que
+    hubiera a medio escribir.
   - Con el foco en la terminal, las teclas son de la terminal: *Ctrl+C*
     corta un programa (no copia archivos) y *Supr* borra una letra.
   - *F4*: si la terminal no está, aparece; si está, el foco va a ella; si
     ya estás escribiendo en ella, se esconde (el shell sigue vivo y al
     volver está igual). `exit` la cierra.
   - Sin vte2 se usa un **xterm** metido en la ventana, sin dependencias
-    nuevas. También sigue a la pestaña: al navegar o al mostrarla con
-    *F4*, si el shell está libre se le escribe el `cd` (con teclas
+    nuevas. Va a la carpeta de la pestaña igual que con vte2: se le
+    escribe el `cd` (con teclas
     simuladas; por eso el xterm se abre con `allowSendEvents`), y si corre
     un programa (un `ssh`, un editor) no se lo toca. Un `cd` en el xterm
     lleva la pestaña atrás. Como xterm no maneja el foco por su cuenta

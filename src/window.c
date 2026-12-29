@@ -319,6 +319,7 @@ sync_view_controls(CrowWindow *w)
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "SortDesc")), prefs.sort_desc);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "DirsFirst")), prefs.dirs_first);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "SingleClick")), prefs.single_click);
+    gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "TerminalFollow")), prefs.terminal_follow);
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(w, "Sidebar")), prefs.sidebar);
     gtk_radio_action_set_current_value(GTK_RADIO_ACTION(act(w, "SortName")), prefs.sort);
     for (i = 0; i < (int)G_N_ELEMENTS(zoom_steps); i++)
@@ -365,7 +366,8 @@ crow_window_tab_changed(CrowWindow *w, CrowTab *t)
             tab_set_view(t, prefs.view);
         query_free_space(w, t);
         places_select_current(w);
-        term_follow(w, t->dir);
+        if (prefs.terminal_follow)   /* si no, la terminal queda donde está */
+            term_follow(w, t->dir);
         filter_sync(w, t);
         crow_window_update_status(w);
     }
@@ -670,6 +672,31 @@ static void a_single_click(GtkToggleAction *a, CrowWindow *w)
     }
     crow_window_flash(w, prefs.single_click ? _("One click opens files and folders")
                                             : _("Double click opens files and folders"));
+}
+
+/* La terminal sigue (o no) a la pestaña al navegar: para todas las ventanas. */
+static void a_terminal_follow(GtkToggleAction *a, CrowWindow *w)
+{
+    GList *l;
+
+    if (w->syncing)
+        return;
+    prefs.terminal_follow = gtk_toggle_action_get_active(a);
+    for (l = windows; l; l = l->next) {
+        CrowWindow *o = l->data;
+        o->syncing = TRUE;
+        gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(act(o, "TerminalFollow")), prefs.terminal_follow);
+        o->syncing = FALSE;
+    }
+    crow_window_flash(w, prefs.terminal_follow
+                         ? _("The terminal follows the folder you browse")
+                         : _("The terminal stays where it is (Shift+F4 brings it here)"));
+}
+
+/* Llevar la terminal a la carpeta de la pestaña, a pedido. */
+static void a_terminal_here(GtkAction *a, CrowWindow *w)
+{
+    term_go_here(w);
 }
 
 static void a_hidden(GtkToggleAction *a, CrowWindow *w)
@@ -1329,6 +1356,7 @@ static const GtkActionEntry entries[] = {
     { "OpenArchiver", NULL,            N_("Open in the Archive Manager"), "<control><shift>A", NULL, G_CALLBACK(a_open_archiver) },
     { "OpenTerminal", "utilities-terminal", N_("Open a Te_rminal Here"), "<control><alt>T", NULL, G_CALLBACK(a_open_terminal) },
     { "TerminalPrefs", "preferences-desktop-font", N_("Terminal _Appearance…"), "<control><shift>F4", N_("Colors and font of the terminal below"), G_CALLBACK(a_terminal_prefs) },
+    { "TerminalHere", NULL, N_("Terminal to This _Folder"), "<shift>F4", N_("The terminal below goes to the folder of this tab (cd)"), G_CALLBACK(a_terminal_here) },
     { "NewFolder", "folder-new",       N_("New _Folder…"), "<control><shift>N", NULL, G_CALLBACK(a_new_folder) },
     { "Properties", GTK_STOCK_PROPERTIES, N_("P_roperties"), "<alt>Return", NULL, G_CALLBACK(a_properties) },
     { "Rename",    NULL,               N_("_Rename…"),    "F2", NULL, G_CALLBACK(a_rename) },
@@ -1375,6 +1403,7 @@ static const GtkToggleActionEntry toggles[] = {
     { "Terminal",   "utilities-terminal", N_("T_erminal"), "F4", N_("A terminal below, in this folder"), G_CALLBACK(a_terminal), FALSE },
     { "SortDesc",   NULL, N_("_Descending"),    NULL, NULL, G_CALLBACK(a_sort_desc), FALSE },
     { "DirsFirst",  NULL, N_("_Folders First"), NULL, NULL, G_CALLBACK(a_dirs_first), TRUE },
+    { "TerminalFollow", NULL, N_("Terminal _Follows the Folder"), "<control><alt>F", N_("When you browse, the terminal below changes folder too (it erases what you were typing)"), G_CALLBACK(a_terminal_follow), FALSE },
     { "SingleClick", NULL, N_("Open With a Single C_lick"), "<control><alt>U", N_("One click opens files and folders, like links; Ctrl or Shift + click only selects"), G_CALLBACK(a_single_click), FALSE },
 };
 
@@ -1427,7 +1456,7 @@ static const char *ui_xml =
 "    <separator/><menuitem action='SortDesc'/><menuitem action='DirsFirst'/>"
 "   </menu>"
 "   <menuitem action='ShowHidden'/><menuitem action='Sidebar'/><menuitem action='Terminal'/>"
-"   <menuitem action='TerminalPrefs'/>"
+"   <menuitem action='TerminalHere'/><menuitem action='TerminalFollow'/><menuitem action='TerminalPrefs'/>"
 "   <menuitem action='ToolbarCompact'/><menuitem action='SingleClick'/>"
 "   <separator/><menuitem action='Reload'/>"
 "  </menu>"

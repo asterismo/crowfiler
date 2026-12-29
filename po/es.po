@@ -100,6 +100,12 @@ msgstr "Un clic abre archivos y carpetas"
 msgid "Double click opens files and folders"
 msgstr "Doble clic abre archivos y carpetas"
 
+msgid "The terminal follows the folder you browse"
+msgstr "La terminal sigue a la carpeta por la que navegás"
+
+msgid "The terminal stays where it is (Shift+F4 brings it here)"
+msgstr "La terminal se queda donde está (Mayús+F4 la trae acá)"
+
 #, c-format
 msgid "Path copied"
 msgid_plural "%d paths copied"
@@ -221,6 +227,12 @@ msgstr "Apar_iencia de la terminal…"
 
 msgid "Colors and font of the terminal below"
 msgstr "Colores y letra de la terminal de abajo"
+
+msgid "Terminal to This _Folder"
+msgstr "Llevar la terminal a esta _carpeta"
+
+msgid "The terminal below goes to the folder of this tab (cd)"
+msgstr "La terminal de abajo va a la carpeta de esta pestaña (cd)"
 
 msgid "New _Folder…"
 msgstr "_Carpeta nueva…"
@@ -380,6 +392,12 @@ msgstr "_Descendente"
 
 msgid "_Folders First"
 msgstr "_Carpetas primero"
+
+msgid "Terminal _Follows the Folder"
+msgstr "La terminal _sigue a la carpeta"
+
+msgid "When you browse, the terminal below changes folder too (it erases what you were typing)"
+msgstr "Al navegar, la terminal de abajo también cambia de carpeta (borra lo que estabas escribiendo)"
 
 msgid "Open With a Single C_lick"
 msgstr "Abrir con un so_lo clic"
